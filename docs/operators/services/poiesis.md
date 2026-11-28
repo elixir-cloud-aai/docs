@@ -54,7 +54,9 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
   can't refresh access tokens (`auth.apiKeys.*`; the issuer's
   `keyMinting` lists the clients whose tokens may mint them). A key
   carries its owner's claims as of minting, until it expires (see [API
-  keys][poiesis-api-keys] in its docs). We use them for smoke tests.
+  keys][poiesis-api-keys] in its docs). We use them for smoke tests,
+  and the [gateway](protes.md#api-keys-for-poiesis) calls Poiesis with
+  one.
 - We recommend `name: Poiesis` and the organization that hosts the
   service, for example, `CSC – IT Center for Science` (see [Names and
   organizations](../service-info.md#names-and-organizations)).
@@ -65,12 +67,13 @@ As of 26 November 2026, where and how Poiesis runs may change:
 
 | Node | TES API | Status |
 |---|---|---|
-| Czech Republic (CZ), at CERIT-SC | `https://poiesis.dyn.cloud.e-infra.cz/ga4gh/tes/v1` | default branch; service info with the ID `cz.e-infra.cloud.dyn.poiesis`, environment `test`; jobs only with an access token; not behind the gateway, not in the registry yet |
-| Finland (FI), on Rahti at CSC | `https://poiesis.rahtiapp.fi/ga4gh/tes/v1` | default branch at `fc72419` since 26 November 2026; service info with the ID `fi.rahtiapp.poiesis`, name `Poiesis`, organization `CSC – IT Center for Science`, environment `test`; LS Login tokens of `ECP_CLN:EOC-Compute` members only, checked through tes-authz; API keys on; not behind the gateway, not in the registry yet |
+| Czech Republic (CZ), at CERIT-SC | `https://poiesis.dyn.cloud.e-infra.cz/ga4gh/tes/v1` | default branch; service info with the ID `cz.e-infra.cloud.dyn.poiesis`, environment `test`; jobs only with an access token; behind the gateway since `<DATE>`, with an API key; not in the registry yet |
+| Finland (FI), on Rahti at CSC | `https://poiesis.rahtiapp.fi/ga4gh/tes/v1` | default branch at `fc72419` since 26 November 2026; service info with the ID `fi.rahtiapp.poiesis`, name `Poiesis`, organization `CSC – IT Center for Science`, environment `test`; LS Login tokens of `ECP_CLN:EOC-Compute` members only, checked through tes-authz; API keys on; behind the gateway since `<DATE>`, with an API key; not in the registry yet |
 
-Poiesis joins the TES services of the [gateway](protes.md) once
-[generic-issues#21][gi-21] is done. Find the
-current entries in the [Cloud Registry][elixir-cloud-registry].
+Since `<DATE>`, both are TES services of the [gateway](protes.md), which
+calls them with an API key of its own (see [API keys for
+Poiesis](protes.md#api-keys-for-poiesis)). Find the current entries in
+the [Cloud Registry][elixir-cloud-registry].
 
 [poiesis-020-auth]: <https://github.com/JaeAeich/poiesis/blob/v0.2.0/docs/app/docs/deploy/authentication.md>
 [poiesis-020-deploy]: <https://github.com/JaeAeich/poiesis/blob/v0.2.0/docs/app/docs/deploy/deploying-poiesis.md>

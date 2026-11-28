@@ -36,11 +36,11 @@ As of November 2026:
 | What | Value |
 |---|---|
 | Address | TES API at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1` (the host itself has no page); the old address `protes.rahtiapp.fi` keeps working |
-| Version | proTES 0.6.0 |
+| Version | since `<DATE>`, an image of the `dev` branch at commit `<COMMIT>`, pinned by digest: proTES 0.7.0 with API keys for TES services (see [API keys for Poiesis](#api-keys-for-poiesis)). proTES 0.8.0 replaces it once its release is out |
 | Access | LS Login access tokens of members of the group `ECP_CLN:EOC-Compute`, issued to a client that it accepts, such as Krini's (see [Researchers](../../researchers/index.md#before-you-start)). Members of `ECP_CLN:ADMIN` can't create tasks: admins who run tasks join `ECP_CLN:EOC-Compute` (see the role `admin` below) |
 | LS Login client | client ID `7c0c1fc0-e8ca-47d6-a9b2-bdc843961146`, issuer `https://login.aai.lifescience-ri.eu/oidc/`: a TES service behind proTES lists this client ID and accepts it as audience (see [Access control for compute](../policies.md#access-control-for-compute)) |
 | Environment | `test`; its service info calls it "ELIXIR On-Cloud TES Gateway" |
-| TES services | listed in its configuration and in the `backends` of its service info: the TESK of the FI Node, at CSC (`https://tesk.rahtiapp.fi`), and the TESK of the CZ Node, at CERIT-SC (`https://tesk.dyn.cloud.e-infra.cz`); proTES calls both with an LS Login token of its own client since 26 November 2026 ([generic-issues#111][gi-111]) |
+| TES services | listed in its configuration and in the `backends` of its service info: the TESK of the FI Node, at CSC (`https://tesk.rahtiapp.fi`), and the TESK of the CZ Node, at CERIT-SC (`https://tesk.dyn.cloud.e-infra.cz`), which proTES calls with an LS Login token of its own client since 26 November 2026 ([generic-issues#111][gi-111]); since `<DATE>`, also the Poiesis of the FI Node (`https://poiesis.rahtiapp.fi`) and of the CZ Node (`https://poiesis.dyn.cloud.e-infra.cz`), which proTES calls with an API key ([generic-issues#163][gi-163]) |
 | Discovery in the Cloud Registry | off |
 
 A Node's TES service is added to the configuration when its admins ask for
@@ -59,7 +59,7 @@ roles may do):
 
 | Setting | Value |
 |---|---|
-| Deployment | Helm chart `protes-0.6.0.tgz` of the [v0.6.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.6.0) on CSC's Rahti, image `elixircloud/protes:0.6.0` pinned by digest, with MongoDB 7.0 and RabbitMQ 4.3 from the chart |
+| Deployment | since `<DATE>`: the Helm chart in `deployment/` of the `dev` commit `<COMMIT>` on CSC's Rahti, image `elixircloud/protes:sha-<COMMIT>` pinned by digest (signed and attested by proTES' CI), with MongoDB 7.0 and RabbitMQ 4.3 from the chart. Before: the chart and image of the [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0) |
 | Token issuer | LS Login only: `https://login.aai.lifescience-ri.eu/oidc/` |
 | Audience | the LS Login clients of Krini and of the Cloud Registry UI |
 | Groups | read from LS Login's userinfo endpoint, claim `eduperson_entitlement` |
@@ -67,7 +67,7 @@ roles may do):
 | Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: the permissions API (`/admin/access-control/permissions`, on the public address) and the provenance of all tasks. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute` |
 | Other tokens | valid tokens without either group get `403 Forbidden` on tasks and plugins; the service info is public |
 | Own tasks | only the user who created a task can read and cancel it; admins can read the provenance of any task, not the task |
-| TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above) |
+| TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since `<DATE>`: the Poiesis of the FI Node at `https://poiesis.rahtiapp.fi` and of the CZ Node at `https://poiesis.dyn.cloud.e-infra.cz`, both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)) |
 | Plugins | none configured (the service info lists no capabilities) |
 
 LS Login releases only the groups assigned to the client's facility, so a
@@ -86,7 +86,64 @@ proTES has an LS Login client of its own (client ID above). Since
 credentials) to both TESKs, which require LS Login tokens
 ([generic-issues#111][gi-111], [generic-issues#138][gi-138]).
 
+### API keys for Poiesis
+
+Poiesis doesn't accept the tokens of proTES' own LS Login client: it checks
+the group `ECP_CLN:EOC-Compute`, which client-credentials tokens don't
+carry, and its maintainers declined a mode for service clients
+([JaeAeich/poiesis#208][poiesis-208]). It accepts API keys instead (see
+[Poiesis](poiesis.md)). So proTES calls each Poiesis with an API key of its
+own (`auth: api_key`, see [API keys of TES instances][protes-api-keys] in
+the proTES docs), sent as `Authorization: Bearer <key>`:
+
+| What | Value |
+|---|---|
+| Keys | one per Poiesis, never shared: `protes-gateway-fi-<yyyymmdd>` at the FI Node, `protes-gateway-cz-<yyyymmdd>` at the CZ Node, scopes `tasks:read` and `tasks:write` |
+| Owner | the LS Login account of the gateway's maintainer ([uniqueg](https://github.com/uniqueg)), a member of `ECP_CLN:EOC-Compute`, who minted the keys with a Krini token (Poiesis lets only Krini's tokens mint keys). The ELIXIR On-Cloud has no functional LS Login accounts |
+| Lifetime | 90 days, the longest Poiesis allows; the current keys expire on `<EXPIRY>` |
+| Storage | the Kubernetes Secrets `protes-poiesis-fi-api-key` and `protes-poiesis-cz-api-key` (data key `api-key`) in the `protes` namespace; the chart passes them to the app and the worker as `TES_POIESIS_FI_API_KEY` and `TES_POIESIS_CZ_API_KEY`. The annotations of each Secret name the key's ID, owner and expiry, never the key |
+| Until | proTES exchanges the tokens of its users for tokens of each TES service (OAuth 2.0 token exchange, [proTES#501][protes-501]); then the keys are revoked |
+
+What this means:
+
+- Poiesis sees every task that proTES sends to it as a task of the key's
+  owner. Users still see only their own tasks in proTES, but the quotas,
+  accounting and access control of Poiesis apply to the owner's account,
+  and anyone with access to that account at Poiesis sees all of these
+  tasks.
+- A key keeps the groups of its owner as of minting until it expires or is
+  revoked. If the owner leaves `ECP_CLN:EOC-Compute`, revoke the keys and
+  mint new ones with another member's account.
+- An expired or revoked key gets `401 Unauthorized` at its Poiesis. proTES
+  then sends new tasks to the other TES services, and can't track or cancel
+  the tasks at that Poiesis until it has a valid key.
+
+To rotate a key, at the latest two weeks before it expires:
+
+1. Mint a new key at that Poiesis with a Krini token of the owner, with the
+   same scopes and 90 days (see [API keys][poiesis-api-keys] in the Poiesis
+   docs).
+2. Replace the key in its Secret, for example with
+   `kubectl create secret generic protes-poiesis-fi-api-key -n protes
+   --from-file=api-key=<FILE> --dry-run=client -o yaml | kubectl replace -f -`,
+   where `<FILE>` holds the key. Delete the file afterwards.
+3. Restart the app and the worker, which read the key at start:
+   `kubectl rollout restart deploy/protes deploy/protes-worker -n protes`.
+4. Send a task pinned to that Poiesis through proTES (see [Pinning tasks to
+   a TES instance][protes-pinning] in the proTES docs) and check that it
+   completes.
+5. Revoke the old key at Poiesis (`DELETE /poiesis/v1/api-keys/<KEY_ID>`
+   with the owner's token).
+
+If a key leaks, revoke it at its Poiesis first, then rotate it.
+
 [gi-138]: <https://github.com/elixir-cloud-aai/generic-issues/issues/138>
+[gi-163]: <https://github.com/elixir-cloud-aai/generic-issues/issues/163>
+[poiesis-208]: <https://github.com/JaeAeich/poiesis/issues/208>
+[poiesis-api-keys]: <https://poiesis.jaeaeich.com/docs/concepts/api-keys.html>
+[protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
+[protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
+[protes-pinning]: <https://protes.readthedocs.io/en/latest/plugins/#pinning-tasks-to-a-tes-instance>
 
 [gi-46]: <https://github.com/elixir-cloud-aai/generic-issues/issues/46>
 [gi-111]: <https://github.com/elixir-cloud-aai/generic-issues/issues/111>
