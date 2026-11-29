@@ -101,9 +101,9 @@ Login clients get `401` from the hub. If you became a member of
 first: older tokens don't carry the group, and the hub refuses them with
 `403`.
 
-The token expires after a while (with LS Login, about an hour after you
-copied it from Krini), and the script refuses a token with less than 5
-minutes left. Your run needs the token until it ends (see
+The token expires after a while (with LS Login, about an hour after it
+was issued, when you logged in to Krini; copying it doesn't extend it),
+and the script refuses a token with less than 5 minutes left. Your run needs the token until it ends (see
 [Limits](#limits)): copy it right before you start the run.
 
 ## Part 1: Run the job with the testbed's script
@@ -306,8 +306,8 @@ you (ga4gh-cli, your token)
 3. **proTES sends each task to its site,** and only there: the hub pins
    each task to the TESK of its site (see
    [proTES](../operators/services/protes.md)). Each TESK checks the token
-   that proTES sends, which is yours: the hub forwards the token you
-   started the run with, so at proTES you own the tasks.
+   that proTES sends, with proTES's own token. The hub sends the tasks to
+   proTES with your token, so at proTES you own them.
 4. **The clients dial out to the hub.** Nothing at the sites has to accept
    connections. Each client trains on its site's data and sends only model
    updates to the server, which averages them into the federated model.
@@ -331,8 +331,10 @@ hacks][testbed-shortcuts]). As of 29 November 2026:
   the run with, so at proTES they belong to you: you can see and cancel
   them there too. The hub keeps your token in memory for the run only. If
   your token expires before the run ends (with LS Login, about an hour
-  after you copied it from Krini), the run fails with a message that your
-  token expired: copy a fresh token right before you start a run.
+  after it was issued, when you logged in to Krini; copying it doesn't
+  extend it), the run fails with a message that your token expired: log in
+  to Krini again if needed, and copy a fresh token right before you start
+  a run.
 - **One run at a time,** for all users, and runs only in memory: a restart
   of the hub forgets them.
 - **No model download.** Only the WES API is public; the federated model
