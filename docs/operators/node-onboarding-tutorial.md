@@ -21,11 +21,11 @@ product docs: they are the reference, and this page doesn't repeat them.
 | Product | Version | Role |
 |---|---|---|
 | [TESK][tesk] (Helm chart) | 0.4.0, with tesk-api 2.0.0 (TES 1.1) | TES service for Kubernetes |
-| [Poiesis](services/poiesis.md) | 0.2.0 | TES service for Kubernetes (alternative) |
-| [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (alternative) |
+| [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
+| [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
-| [proTES][protes-docs] | 0.6.0 | Gateway in front of the TES services |
-| [Pubgrade-Sidecar][sidecar-docs] | 0.3.0 | Automatic upgrades (optional) |
+| [proTES][protes-docs] | 0.7.0 | Gateway in front of the TES services |
+| [Pubgrade-Sidecar][sidecar-docs] | 0.3.1 | Automatic upgrades (optional) |
 
 !!! note "Before you start"
     A compute Node runs at least one TES or WES service that requires LS
@@ -45,7 +45,8 @@ You need:
 - **A cluster.** For TESK and Poiesis, a Kubernetes or OpenShift cluster
   and [Helm](https://helm.sh/) 3. TESK needs access to one namespace only
   (see [Requirements][tesk-requirements]); Poiesis needs Kubernetes 1.29 or
-  later and a PostgreSQL database (see [Prerequisites][poiesis-prereq]). For
+  later and a PostgreSQL database (see [Production
+  checklist][poiesis-production]). For
   Funnel, an HPC or HTC cluster, for example, with Slurm (see
   [Funnel](services/funnel.md)).
 - **A namespace** of its own for the TES service, for example, `tesk`.
@@ -58,40 +59,42 @@ You need:
   with cert-manager. The Cloud Registry of this deployment accepts `https`
   URLs only, and the gateway uses only TES services at public addresses
   that answer without redirects.
-- **LS Login.** An [LS Login](ls-login.md) account, and an LS Login client
-  that you use to get access tokens for your tests (see [Register your
-  service](ls-login.md#register-your-service) and [Get an access
-  token](../partners-and-developers/apis.md#2-get-an-access-token)). The
-  client must be allowed the scope `eduperson_entitlement`, which releases
-  the groups of a user. For the tests, your account must be a member of the
+- **LS Login.** An [LS Login](ls-login.md) account that is a member of the
   LS Login group `ECP_CLN:EOC-Compute` (see [step
   3](#3-enable-ls-login-and-ecp_cln-access) and [Apply for compute
-  access](../researchers/index.md#apply-for-compute-access)).
+  access](../researchers/index.md#apply-for-compute-access)). For the
+  tests, use the access tokens that you get from
+  [Krini](../researchers/krini.md#copy-your-access-token): they carry the
+  group. Your TES service needs no LS Login client of its own. You need
+  one only for a login in TESK's Swagger UI, or to get tokens for tests
+  without Krini; then LS Login must release the group to it (see [Groups
+  and facilities](ls-login.md#groups-and-facilities) and [Register your
+  service](ls-login.md#register-your-service)).
 
 ## 2. Deploy a TES service
 
-Choose the TES service that fits your cluster. What each of them supports
-today:
+Choose the TES service that fits your cluster. **For now, a Node joins
+with TESK or Poiesis**: the gateway's contract with the TES services and
+their access control are settled for these two first. Other TES services,
+Funnel among them, join later. What each of them supports today:
 
 | | TESK | Poiesis | Funnel |
 |---|---|---|---|
 | Runs on | Kubernetes, OpenShift | Kubernetes 1.29+ | HPC, HTC (for example, Slurm) |
-| Validates LS Login tokens | yes, with gaps (see [step 3](#3-enable-ls-login-and-ecp_cln-access)) | yes (OIDC issuer and audience) | yes (OIDC issuer and audience) |
-| Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info | no, any valid token ([generic-issues#21][gi-21]) | no, any valid token ([generic-issues#20][gi-20]) |
-| Service info for the registry | set in the chart's values: import | fixed by the code: manual entry ([JaeAeich/poiesis#112][poiesis-112]) | fixed by the code in 0.12.3: manual entry ([calypr/funnel#1493][funnel-1493], fixed by [calypr/funnel#1495][funnel-1495], not released yet) |
+| Validates LS Login tokens | yes, at LS Login's user info endpoint | yes (OIDC issuer and audience, user info) | yes (OIDC issuer and audience) |
+| Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info | by a claim of the user info (`requiredClaim`) | no, any valid token ([generic-issues#20][gi-20]) |
+| How the gateway calls it | with a token of its own LS Login client (`auth.tokenClients`) | with an API key (`auth.apiKeys`) | not yet |
+| Service info for the registry | set in the chart's values: import | set in the chart's values: import | fixed by the code in 0.12.3: manual entry ([calypr/funnel#1493][funnel-1493], fixed by [calypr/funnel#1495][funnel-1495], not released yet) |
+| Released | chart 0.4.0, tesk-api 2.0.0 | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
 
-**Poiesis and Funnel can't enforce the `ECP_CLN:EOC-Compute` policy
-yet:** they accept every valid token of the provider, so anyone with an LS Login account who
-gets such a token could run tasks on your cluster. Ask the
-[admins][elixir-on-cloud-email] before you join with one of them.
+For Poiesis, use the default branch at commit `c506d9d`, as the FI and CZ
+Nodes do, not the latest release: 0.2.0 checks no groups, has no API keys
+and can't set its service info, all of which the ELIXIR On-Cloud needs.
 
-The rest of this step deploys TESK. For the alternatives, follow their own
-docs and continue with [step 3](#3-enable-ls-login-and-ecp_cln-access):
-
-- **Poiesis:** [Deploying Poiesis][poiesis-deploy] and the [Helm
-  chart][poiesis-chart] of version 0.2.0.
-- **Funnel:** the [Slurm guide][funnel-slurm] of version 0.12.3, and the
-  notes on [Funnel](services/funnel.md).
+The rest of this step deploys TESK, then Poiesis. For Funnel, follow the
+[Slurm guide][funnel-slurm] of version 0.12.3, and the notes on
+[Funnel](services/funnel.md), and ask the [admins][elixir-on-cloud-email]
+first.
 
 ### Install TESK
 
@@ -207,6 +210,107 @@ token:
 curl https://tes.example.org/ga4gh/tes/v1/service-info
 ```
 
+### Install Poiesis
+
+Poiesis publishes no Helm chart ([JaeAeich/poiesis#53][poiesis-53]) and no
+images of commit `c506d9d` ([JaeAeich/poiesis#177][poiesis-177]). The
+[Poiesis docs][poiesis-docs] cover the installation, for its default
+branch, which is at that commit as of 28 November 2026; their [Production
+checklist][poiesis-production] is the list to go through. This is the
+short path. Check out the commit, whose chart is in
+`deployment/helm/poiesis`:
+
+```bash
+git clone https://github.com/JaeAeich/poiesis.git
+git -C poiesis checkout c506d9d04510accfc218056d8185fdd18b046963
+```
+
+Use the images that the FI and CZ Nodes run, built from that commit and
+pinned by digest, or build your own from it (`deployment/images`):
+
+- `docker.io/uniqueg/poiesis:c506d9d04510accfc218056d8185fdd18b046963-r2@sha256:deec5fa533238c8c39f06e2ae458c2cc4aa2f6d028e93ace3b9dbb3b74b96381`
+- `docker.io/uniqueg/poiesis-migrations:c506d9d04510accfc218056d8185fdd18b046963-r2@sha256:946ae7e5cdf1ff3c1f70a4e35258272b9ebefdedaf01bdcc6160d8a2235268e9`
+
+Create the Secrets first: the chart only refers to them. One holds the
+`DATABASE_URL` of your PostgreSQL database, another the S3 credentials
+for the inputs and outputs of tasks (see the [Production
+checklist][poiesis-production]). Then write your settings into
+`poiesis-values.yaml`, with your host name and Secret names:
+
+```yaml
+image:
+  registry: docker.io
+  repository: uniqueg/poiesis
+  tag: c506d9d04510accfc218056d8185fdd18b046963-r2@sha256:deec5fa533238c8c39f06e2ae458c2cc4aa2f6d028e93ace3b9dbb3b74b96381
+migrations:
+  image:
+    registry: docker.io
+    repository: uniqueg/poiesis-migrations
+    tag: c506d9d04510accfc218056d8185fdd18b046963-r2@sha256:946ae7e5cdf1ff3c1f70a4e35258272b9ebefdedaf01bdcc6160d8a2235268e9
+database:
+  # The Secret with the key DATABASE_URL
+  existingSecret: poiesis-database
+s3:
+  endpoint: https://s3.example.org
+  # The Secret with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
+  existingSecret: poiesis-s3
+api:
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-production
+    hosts:
+      - host: tes.example.org
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: poiesis-tls
+        hosts:
+          - tes.example.org
+serviceInfo:
+  id: org.example.tes
+  name: Poiesis
+  description: TES of Example for the members of its research groups
+  organization:
+    name: Example
+    url: https://example.org/
+  contactUrl: mailto:tes@example.org
+  documentationUrl: https://example.org/tes/
+  environment: prod
+  # When your service started, with a UTC offset
+  createdAt: "2026-11-25T00:00:00Z"
+```
+
+- **Service info:** the registry imports these values in [step
+  5](#5-register-the-service) and keeps the entry in sync with them: follow
+  the checklist of [Prepare Your Service Info](service-info.md#checklist).
+  This deployment accepts only the environments `prod` and `test`. Poiesis
+  reports the storage that tasks can use itself, from the providers that
+  are on, and refuses to start with invalid values (see [Service
+  info][poiesis-service-info]).
+- **Security contexts:** in a namespace that enforces the Pod Security
+  level `restricted`, also set `taskpods.executorSecurityEnforce:
+  restricted`, as the CZ Node does, or no task starts. On OpenShift, whose
+  security context constraints assign users and seccomp profiles, set
+  `podSecurityEnforce: "off"` and keep `taskpods.executorSecurityEnforce:
+  "off"` (the default), as the FI Node does on CSC Rahti. Quote `"off"`:
+  unquoted, YAML reads it as `false`, which the chart refuses (see
+  [Restricted namespaces][poiesis-restricted]).
+
+**Add the `auth` values of [step 3](#poiesis) to `poiesis-values.yaml`
+before you install**, then install the chart from the checkout into a
+namespace of its own:
+
+```bash
+helm upgrade --install poiesis ./poiesis/deployment/helm/poiesis \
+    --namespace poiesis --create-namespace -f poiesis-values.yaml
+```
+
+Check, as for TESK, that `https://tes.example.org/ga4gh/tes/v1/service-info`
+answers from outside, without a token, with your values.
+
 ## 3. Enable LS Login and ECP_CLN access
 
 **The policy of the ELIXIR On-Cloud:** only members of the LS Login group
@@ -230,10 +334,10 @@ Registry](using-cloud-registry.md#registering-a-service)).
 
 With `auth.mode: auth`, TESK requires an access token for every endpoint
 except `GET /service-info`, which stays public by default
-(`auth.serviceInfoPublic`). Until the group model of TESK has been checked
-with the groups of `ECP_CLN` (see the gaps below), authorise users by a
-claim of the user info (see
-[Authorisation by a claim][tesk-claim]). Add to `my-values.yaml`:
+(`auth.serviceInfoPublic`). It validates tokens at the user info endpoint
+of LS Login. Authorise users by a claim of the user info (see
+[Authorisation by a claim][tesk-claim]), not by TESK's group model, whose
+nested groups don't fit those of `ECP_CLN`. Add to `my-values.yaml`:
 
 ```yaml
 auth:
@@ -257,39 +361,80 @@ this setting. Everyone with the value
 can run any image with any command on your cluster: read the [security
 implications][tesk-api-claim-security] in the docs of tesk-api. Set these
 values before the first installation (see [step 2](#install-tesk)); to
-change them later, run its `helm upgrade --install` command again.
+change them later, run its `helm upgrade --install` command again. The
+gateway needs one more block, `auth.tokenClients` (see [step
+7](#7-get-added-behind-the-gateway)): you can add it now.
 
-!!! warning "Gaps"
-    - **User info endpoint:** tesk-api validates tokens at the user info
-      endpoint of the provider, whose default is the endpoint of ELIXIR
-      AAI, `https://login.elixir-czech.org/oidc/userinfo` (see [Token
-      validation][tesk-api-token-validation]). From chart 0.3.0,
-      `auth.userInfoUri` sets it, as above. Whether tokens of LS Login are
-      accepted with it has not been verified for this tutorial.
-    - **Group model:** from chart 0.3.0, the chart also sets the prefix and
-      suffix that tesk-api expects around group names (`auth.groups`, see
-      [LS Login and other providers][tesk-ls-login]). The values of the
-      groups of `ECP_CLN` are recorded in [generic-issues#46][gi-46], but
-      whether the group model of tesk-api works with them has not been
-      verified for this tutorial. Hence the claim above.
-    - **Status:** enabling LS Login on the TESK deployments of the ELIXIR
-      On-Cloud, and recording a configuration that works, is tracked in
-      [generic-issues#35][gi-35] and [generic-issues#50][gi-50]. Check them
-      before you start.
+!!! note "What runs at the FI and CZ Nodes"
+    The TESKs of the FI and CZ Nodes run these values, and accept LS Login
+    tokens of members of `ECP_CLN:EOC-Compute` only
+    ([generic-issues#35][gi-35], [generic-issues#122][gi-122]): the FI Node
+    with tesk-api 2.0.0, the CZ Node with a development build after 2.0.0
+    for its restricted cluster. Without `auth.userInfoUri`, tesk-api
+    would ask the user info endpoint of ELIXIR AAI, the provider before LS
+    Login (see [Token validation][tesk-api-token-validation]). No decision
+    service such as tes-authz is needed: tesk-api 2.0.0 checks the claim
+    itself.
 
 ### Poiesis
 
-Poiesis 0.2.0 validates OIDC tokens of one issuer, with values under
-`auth.oidc.*` of its chart: `issuer` and `audience` are required (see
-[Authentication][poiesis-auth]). The issuer of LS Login is
-`https://login.aai.lifescience-ri.eu/oidc/`; ask the
-[admins][elixir-on-cloud-email] which audience to require. Every user sees
-only their own tasks.
+Poiesis validates the tokens of the issuers listed under `auth.issuers`
+itself, and admits only those that carry a value of a claim
+(`requiredClaim`), read from the token or from the user info. Its API keys
+let clients that can't refresh tokens, such as the gateway and workflow
+engines, act as the account that minted the key (see [Authentication][poiesis-auth],
+[OIDC federations][poiesis-federations] and [API keys][poiesis-api-keys]).
+Add the values that the FI and CZ Nodes run to `poiesis-values.yaml`, with
+your public URL:
 
-!!! warning "Gap"
-    Poiesis accepts every valid token of the issuer and audience: it can't
-    yet limit access to members of `ECP_CLN:EOC-Compute`. This is tracked
-    in [generic-issues#21][gi-21].
+```yaml
+auth:
+  enabled: true
+  # The public URL of your Poiesis: 401 answers point clients to it
+  resource: https://tes.example.org
+  issuers:
+    - issuer: https://login.aai.lifescience-ri.eu/oidc/
+      # Krini's LS Login client: tokens from Krini are accepted
+      audience: 5fc66010-a596-48e4-8c09-89a767ef136c
+      userinfo:
+        enabled: true
+      requiredClaim:
+        name: eduperson_entitlement
+        values:
+          - "urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:EOC-Compute#aai.lifescience-ri.eu"
+      keyMinting:
+        clients:
+          - 5fc66010-a596-48e4-8c09-89a767ef136c
+  apiKeys:
+    enabled: true
+    defaultTtl: 7d
+    maxTtl: 90d
+    maxPerOwner: 5
+```
+
+- **Issuer and audience:** LS Login puts the ID of the client that got the
+  token into `aud`, so the audience is a client ID. `5fc66010-…` is the
+  client of [Krini](../researchers/krini.md), the portal of the ELIXIR
+  On-Cloud: members use the tokens that they get there, and Krini's client
+  has `ECP_CLN:EOC-Compute` assigned, so LS Login releases the group to it.
+  Your Poiesis needs no client of its own.
+- **User info:** LS Login releases `eduperson_entitlement` at its user info
+  endpoint, not in the access token: without `userinfo`, the claim rule
+  refuses everyone with `403 Forbidden`.
+- **Claim rule:** only the value of `ECP_CLN:EOC-Compute`; no prefix, so
+  that neither the parent group `ECP_CLN` nor its other subgroups get in.
+  Every user sees only their own tasks.
+- **API keys:** `keyMinting` lets tokens of Krini's client mint keys, so
+  that members can mint keys for their workflow engines and the admins can
+  mint the key of the gateway (see [step
+  7](#7-get-added-behind-the-gateway)). A key keeps the claims of its owner
+  as of minting until it expires or is revoked, so `maxTtl` bounds how long
+  a member who leaves `ECP_CLN:EOC-Compute` keeps access (see
+  [Deprovisioning lag][poiesis-deprovisioning]).
+
+No decision service is needed: the claim rule admits only the members of
+`ECP_CLN:EOC-Compute`. The FI and CZ Nodes also run tes-authz, which has
+no release yet.
 
 ### Funnel
 
@@ -307,11 +452,13 @@ their own tasks (see [OAuth2][funnel-oauth2]). Ask the
 
 ## 4. Check it with a test task
 
-Get an access token of your LS Login account, with the scope
-`eduperson_entitlement` (see [Get an access
-token](../partners-and-developers/apis.md#2-get-an-access-token)). Then
-create a task, with the example of TESK's [API][tesk-api] docs, and get its
-state, with your host name:
+Get an access token of your LS Login account from
+[Krini](../researchers/krini.md#copy-your-access-token), or from a client
+of your own with the scope `eduperson_entitlement` (see [Get an access
+token](../partners-and-developers/apis.md#2-get-an-access-token)); Poiesis
+accepts only the clients of its `audience`. Then create a task, with the
+example of TESK's [API][tesk-api] docs, and get its state, with your host
+name:
 
 ```bash
 TES=https://tes.example.org/ga4gh/tes/v1
@@ -333,20 +480,31 @@ printf 'Authorization: Bearer %s\n' "$TOKEN" | curl -fsS "${TES}/tasks/${ID}?vie
 
 The first request returns the ID of the new task (it needs `jq`). Repeat
 the last one until the state is `COMPLETE`. The task runs the image
-`alpine`, which the cluster must be able to pull. Poiesis and Funnel
-implement the same API; [Deploying Poiesis][poiesis-deploy] has a similar
-example.
+`alpine`, which the cluster must be able to pull. Poiesis implements the
+same API.
 
 Also check that access is limited:
 
-- Without a token, `POST /tasks` must fail (`401 Unauthorized` with TESK
-  and Poiesis).
-- With TESK, a token of an account without one of the values must fail with
-  `403 Forbidden`.
+- Without a token, or with an invalid one, `POST /tasks` must fail with
+  `401 Unauthorized`.
+- A token of an account that isn't a member of `ECP_CLN:EOC-Compute` must
+  fail with `403 Forbidden`.
+- `GET /service-info` must still answer without a token.
 
 For TESK, the script `tests/smoke/deployment.sh` of the TESK repository
 runs these checks and a few more from outside the cluster, with your token
-in `TOKEN` (see [Checking a deployment][tesk-checking]).
+in `TOKEN` (see [Checking a deployment][tesk-checking]). For Poiesis, also
+mint an API key with your token, as in [Minting a key][poiesis-minting],
+and run the task again with the key in place of the token: the gateway
+uses one (see [step 7](#7-get-added-behind-the-gateway)). Revoke the key
+afterwards.
+
+!!! note "Federated learning"
+    To take part in the federated learning runs of the [NVFlare
+    testbed][nvflare-testbed], tasks at your Node must reach the testbed's
+    hub. Its probe task checks that, and whether inputs arrive (see
+    [Probing a node][nvflare-probe]): ask the
+    [admins][elixir-on-cloud-email] for the hub's address and port.
 
 ## 5. Register the service
 
@@ -370,7 +528,8 @@ In short:
 4. If the registry answers that the API type or its version isn't allowed,
    check that your service reports the type exactly as registered: types
    are compared as written, and case variants of registered types aren't
-   added. TESK serves the registered type `org.ga4gh` / `tes`. If your
+   added. TESK and Poiesis serve the registered type `org.ga4gh` / `tes`,
+   version `1.1.0`. If your
    service implements an API, or a version of it, that isn't registered
    yet, ask the [admins][elixir-on-cloud-email] to add it: only they can
    add types in this deployment.
@@ -378,18 +537,18 @@ In short:
 If your entry shows `out-of-sync`, see [Out-of-sync
 reasons](using-cloud-registry.md#out-of-sync-reasons).
 
-!!! warning "Gap: Poiesis and Funnel"
-    The service info of Poiesis and Funnel can't be set yet
-    ([JaeAeich/poiesis#112][poiesis-112]; Funnel 0.12.3,
+!!! warning "Gap: Funnel"
+    The service info of Funnel can't be set yet (Funnel 0.12.3,
     [calypr/funnel#1493][funnel-1493], fixed by
-    [calypr/funnel#1495][funnel-1495] but not released yet):
-    Funnel's has the environment `development`, which this deployment
-    refuses, and Poiesis's describes the project, not your Node. Register
-    them by hand, with sync off, as described in [Manual entry, the
+    [calypr/funnel#1495][funnel-1495] but not released yet): it has the
+    environment `development`, which this deployment refuses. Register it
+    by hand, with sync off, as described in [Manual entry, the
     fallback](service-info.md#manual-entry-the-fallback). Ask the
     [admins][elixir-on-cloud-email] how to proceed, as entries without
     readable service info aren't verified here (see [Verified
-    services](using-cloud-registry.md#verified-services)).
+    services](using-cloud-registry.md#verified-services)). Poiesis 0.2.0
+    can't set its service info either; the commit of [step
+    2](#install-poiesis) can.
 
 ## 6. Get verified
 
@@ -432,11 +591,46 @@ services with credentials of its own: an access token of its own client
 (`client_credentials`, the default, also for discovered services), HTTP Basic
 credentials (`basic`, a transitional mode for TES services that don't accept
 tokens yet), or none (see [Credentials of TES
-instances][protes-credentials]). Agree with the
+instances][protes-credentials]); its development branch, to be released
+with 0.8.0, adds API keys (`api_key`, see [API keys of TES
+instances][protes-api-keys]). Agree with the
 [admins][elixir-on-cloud-email] how the gateway authenticates at your
-service, and make your service accept it: TESK accepts the tokens of the
-gateway's client with `auth.tokenClients` (see [Tokens of
-services][tesk-token-clients]).
+service, and make your service accept it:
+
+- **TESK:** list the gateway's LS Login client in `auth.tokenClients` (see
+  [Tokens of services][tesk-token-clients]). For the ELIXIR On-Cloud's
+  proTES, whose client is on the [proTES](services/protes.md#in-the-elixir-on-cloud)
+  page, add this block to the `auth` values of [step 3](#tesk) in
+  `my-values.yaml`, as the FI and CZ Nodes do, and run the `helm upgrade
+  --install` command of [step 2](#install-tesk) again:
+
+    ```yaml
+    auth:
+      tokenClients:
+        enabled: true
+        issuer: https://login.aai.lifescience-ri.eu/oidc/
+        # LS Login puts the client's own ID into the aud of its tokens
+        audience: 7c0c1fc0-e8ca-47d6-a9b2-bdc843961146
+        claim: client_id
+        clients:
+          - 7c0c1fc0-e8ca-47d6-a9b2-bdc843961146
+    ```
+
+    The gateway's tokens then create tasks as the gateway, without the
+    user info and without the claim of [step 3](#tesk); they can't read,
+    list or cancel the tasks of users. Everyone who holds the credentials
+    of a listed client can run any image on your cluster: list only the
+    gateway's client.
+
+- **Poiesis:** nothing more to set. The gateway calls Poiesis with an API
+  key. An admin of the ELIXIR On-Cloud who is a member of
+  `ECP_CLN:EOC-Compute` mints it at your Poiesis with a token from Krini,
+  whose client `keyMinting` lists (see [step 3](#poiesis)), and stores it
+  for the gateway. Poiesis sees the tasks of the gateway as tasks of that
+  admin's account. Keys live at most `maxTtl` (90 days), so the admins
+  mint a new one before the old one expires, and revoke the old one. What
+  the ELIXIR On-Cloud's proTES runs is on the
+  [proTES](services/protes.md#in-the-elixir-on-cloud) page.
 
 Tell the [admins][elixir-on-cloud-email] that your service is ready, then
 check that tasks sent through the gateway arrive at your service.
@@ -452,13 +646,15 @@ page. The rest of its configuration is tracked in
 [Pubgrade-Sidecar][sidecar-docs] rolls out new releases of a service to its
 Kubernetes Deployments when [Pubgrade][pubgrade] notifies it. It runs in the
 namespace of the service, and changes only the image tags of the
-Deployments that it may update. Install version 0.3.0 into the namespace of
-TESK, as described in [Deployment][sidecar-deployment]:
+Deployments that it may update. It works for TESK, whose tesk-api images
+are released with version tags; not for Poiesis, which has no released
+images for the commit of [step 2](#install-poiesis). Install version 0.3.1
+into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
 
 1. Check out the release:
 
     ```bash
-    git clone --depth 1 --branch v0.3.0 https://github.com/elixir-cloud-aai/Pubgrade-Sidecar.git
+    git clone --depth 1 --branch v0.3.1 https://github.com/elixir-cloud-aai/Pubgrade-Sidecar.git
     cd Pubgrade-Sidecar
     ```
 
@@ -469,7 +665,25 @@ TESK, as described in [Deployment][sidecar-deployment]:
       --from-literal=access-token="$(openssl rand -hex 32)"
     ```
 
-3. Write the values into a file of their own, for example, `sidecar-values.yaml`,
+3. Create a Secret with a Docker Hub [personal access
+   token](https://docs.docker.com/security/access-tokens/) with read-only
+   access to public repositories. The sidecar checks that an image is on
+   Docker Hub before it rolls it out; anonymous checks count against a
+   limit per IP address, which pods that share one egress address, as on
+   CSC Rahti, use up (see [Registries][sidecar-registries]). Enter the
+   token at the prompt:
+
+    ```bash
+    read -rs DOCKERHUB_TOKEN   # not shown or saved in the history
+    kubectl -n tesk create secret docker-registry registry-credentials \
+      --docker-server=https://index.docker.io/v1/ \
+      --docker-username=<DOCKERHUB_USER> --docker-password="$DOCKERHUB_TOKEN"
+    unset DOCKERHUB_TOKEN
+    ```
+
+    `<DOCKERHUB_USER>` is the Docker Hub account of the token.
+
+4. Write the values into a file of their own, for example, `sidecar-values.yaml`,
    not into the `my-values.yaml` of TESK. `tesk-api` is the Deployment of
    TESK for the release `tesk`:
 
@@ -478,6 +692,11 @@ TESK, as described in [Deployment][sidecar-deployment]:
       - tesk-api
     accessToken:
       existingSecret: pubgrade-sidecar
+    registryCredentials:
+      existingSecret: registry-credentials
+    # Roll out only higher versions, and only patch releases of tesk-api 2.0
+    refuseDowngrades: true
+    allowedTags: '2\.0\.[0-9]+'
     hostName: sidecar.example.org
     # Only on OpenShift (elsewhere, it fails: no Route API):
     route:
@@ -489,17 +708,26 @@ TESK, as described in [Deployment][sidecar-deployment]:
     #   tlsSecretName: sidecar-tls
     ```
 
+    With `refuseDowngrades` and `allowedTags`, a notification can't roll
+    TESK back to an older release, or out to a tag that moves, such as
+    `latest`; it gets `409 Conflict` instead (see [Refusing
+    downgrades][sidecar-downgrades]). Both need the Deployment's image to
+    have a version tag, such as `2.0.0`, the chart's default. Minor and
+    major releases come with upgrade notes: install them by hand, as below.
     On clusters that reject pods asking for the `RuntimeDefault` seccomp
     profile (for example, CSC Rahti), add `podSecurityContext: {seccompProfile:
-    null}`. To roll out only higher versions, and only tags of a pattern,
-    set `refuseDowngrades` and `allowedTags` (see [Refusing
-    downgrades][sidecar-downgrades]).
+    null}`.
 
-4. Install the chart:
+5. Install the chart:
 
     ```bash
     helm install pubgrade-sidecar deployment/ -n tesk -f sidecar-values.yaml
     ```
+
+6. Check the sidecar from outside, as in [Checking a deployed
+   sidecar][sidecar-checking]: with the token of step 2 in `ACCESS_TOKEN`,
+   `tests/check_deployment.sh https://sidecar.example.org tesk-api` reads
+   only, and ends with exit code 0 if all checks passed.
 
 !!! warning "Gap"
     The central Pubgrade service of the ELIXIR On-Cloud runs on the Finnish
@@ -507,8 +735,8 @@ TESK, as described in [Deployment][sidecar-deployment]:
     sidecars subscribed to tesk-api of its new releases. So far, only the
     sidecar next to the TESK of the Finnish Node is subscribed; sidecars at
     more Nodes are tracked in [generic-issues#34][gi-34]. Ask the
-    [admins][elixir-on-cloud-email] to subscribe yours. Until then, upgrade
-    TESK by hand, following the [upgrade
+    [admins][elixir-on-cloud-email] to subscribe yours. Until then, and for
+    minor and major releases, upgrade TESK by hand, following the [upgrade
     notes][tesk-upgrading], and end with [step
     9](#9-keep-the-registry-entry-up-to-date).
 
@@ -519,11 +747,11 @@ Pubgrade-Sidecar, with this step: **update the service's Cloud Registry
 entry, or check that sync did.** Others find your service through its
 entry, so it must follow your service:
 
-- With sync on (TESK): check that the entry shows the new version, labelled
+- With sync on (TESK, Poiesis): check that the entry shows the new version, labelled
   `synced`. To sync at once, rather than waiting for the next sync, use
   `PUT /services/<id>/sync` of the registry.
-- Without sync (Poiesis and Funnel, registered by hand): edit the entry
-  so that it matches the service again.
+- Without sync (Funnel and Poiesis 0.2.0, registered by hand): edit the
+  entry so that it matches the service again.
 - After a new URL or API type: ask the
   [admins][elixir-on-cloud-email] to verify the entry again.
 
@@ -543,27 +771,38 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [funnel-1495]: <https://github.com/calypr/funnel/pull/1495>
 [funnel-oauth2]: <https://github.com/calypr/funnel/blob/v0.12.3/docs/security/oauth2.md>
 [funnel-slurm]: <https://github.com/calypr/funnel/blob/v0.12.3/docs/compute/slurm.md>
+[gi-122]: <https://github.com/elixir-cloud-aai/generic-issues/issues/122>
 [gi-20]: <https://github.com/elixir-cloud-aai/generic-issues/issues/20>
-[gi-21]: <https://github.com/elixir-cloud-aai/generic-issues/issues/21>
 [gi-31]: <https://github.com/elixir-cloud-aai/generic-issues/issues/31>
 [gi-32]: <https://github.com/elixir-cloud-aai/generic-issues/issues/32>
 [gi-34]: <https://github.com/elixir-cloud-aai/generic-issues/issues/34>
 [gi-35]: <https://github.com/elixir-cloud-aai/generic-issues/issues/35>
 [gi-46]: <https://github.com/elixir-cloud-aai/generic-issues/issues/46>
-[gi-50]: <https://github.com/elixir-cloud-aai/generic-issues/issues/50>
-[poiesis-auth]: <https://github.com/JaeAeich/poiesis/blob/v0.2.0/docs/app/docs/deploy/authentication.md>
-[poiesis-chart]: <https://github.com/JaeAeich/poiesis/tree/v0.2.0/deployment/helm/poiesis>
-[poiesis-112]: <https://github.com/JaeAeich/poiesis/issues/112>
-[poiesis-deploy]: <https://github.com/JaeAeich/poiesis/blob/v0.2.0/docs/app/docs/deploy/deploying-poiesis.md>
-[poiesis-prereq]: <https://github.com/JaeAeich/poiesis/blob/v0.2.0/docs/app/docs/deploy/prerequisites.md>
-[protes-credentials]: <https://protes.readthedocs.io/en/v0.6.0/access-control/#credentials-of-tes-instances>
-[protes-discovery]: <https://protes.readthedocs.io/en/v0.6.0/configuration/#discovery-in-a-service-registry>
-[protes-docs]: <https://protes.readthedocs.io/en/v0.6.0/>
-[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.6.0/configuration/#tes-instances>
+[nvflare-probe]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/blob/dev/docs/setup/real-sites.md#probing-a-node>
+[nvflare-testbed]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed>
+[poiesis-177]: <https://github.com/JaeAeich/poiesis/issues/177>
+[poiesis-53]: <https://github.com/JaeAeich/poiesis/issues/53>
+[poiesis-api-keys]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/concepts/api-keys.md>
+[poiesis-auth]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/concepts/authentication.md>
+[poiesis-c506d9d]: <https://github.com/JaeAeich/poiesis/tree/c506d9d04510accfc218056d8185fdd18b046963>
+[poiesis-deprovisioning]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/concepts/api-keys.md#deprovisioning-lag>
+[poiesis-docs]: <https://poiesis.jaeaeich.com/>
+[poiesis-federations]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/oidc-federations.md>
+[poiesis-minting]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/concepts/api-keys.md#minting-a-key>
+[poiesis-production]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md>
+[poiesis-restricted]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#restricted-namespaces>
+[poiesis-service-info]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#service-info>
+[protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
+[protes-credentials]: <https://protes.readthedocs.io/en/v0.7.0/access-control/#credentials-of-tes-instances>
+[protes-discovery]: <https://protes.readthedocs.io/en/v0.7.0/configuration/#discovery-in-a-service-registry>
+[protes-docs]: <https://protes.readthedocs.io/en/v0.7.0/>
+[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.7.0/configuration/#tes-instances>
 [pubgrade]: <https://github.com/elixir-cloud-aai/Pubgrade>
-[sidecar-deployment]: <https://pubgrade.readthedocs.io/en/v0.3.0/sidecar/deployment/>
-[sidecar-docs]: <https://pubgrade.readthedocs.io/en/v0.3.0/sidecar/>
-[sidecar-downgrades]: <https://pubgrade.readthedocs.io/en/v0.3.0/sidecar/deployment/#refusing-downgrades>
+[sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#checking-a-deployed-sidecar>
+[sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md>
+[sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.3.1>
+[sidecar-downgrades]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#refusing-downgrades>
+[sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#registries>
 [tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/api.md>
 [tesk-api-claim-security]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.0.0/docs/access-control.md#security-implications>
 [tesk-api-token-validation]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.0.0/docs/access-control.md#token-validation>
@@ -572,7 +811,6 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [tesk-deployment]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md>
 [tesk-exposing]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#exposing-the-api>
 [tesk-from-release]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#from-a-release>
-[tesk-ls-login]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#ls-login-and-other-providers>
 [tesk-requirements]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#requirements>
 [tesk-restricted]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#openshift-and-other-restricted-clusters>
 [tesk-service-info]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/configuration.md#service-info-serviceinfo>
