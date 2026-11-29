@@ -1,5 +1,5 @@
 ---
-last_verified: null
+last_verified: 2026-11-29
 ---
 
 # Tutorial: Federated Learning with NVFlare
@@ -101,8 +101,10 @@ Login clients get `401` from the hub. If you became a member of
 first: older tokens don't carry the group, and the hub refuses them with
 `403`.
 
-The token expires after a while, and the script refuses a token with less
-than 5 minutes left: copy it right before you start the run.
+The token expires after a while (with LS Login, about an hour after it
+was issued, when you logged in to Krini; copying it doesn't extend it),
+and the script refuses a token with less than 5 minutes left. Your run needs the token until it ends (see
+[Limits](#limits)): copy it right before you start the run.
 
 ## Part 1: Run the job with the testbed's script
 
@@ -287,7 +289,7 @@ you (ga4gh-cli, your token)
         ├─> checks your token with LS Login: issued to Krini,
         │   and you are a member of ECP_CLN:EOC-Compute
         ├─> starts the FL server of the job
-        └─> one TES task per site, with the hub's own token
+        └─> one TES task per site, with your token
               └─> proTES, the TES gateway
                     ├─> TESK of the FI Node (site-1)          CSC, Rahti
                     └─> TESK of the CZ Node (site-2)          CERIT-SC
@@ -304,12 +306,15 @@ you (ga4gh-cli, your token)
 3. **proTES sends each task to its site,** and only there: the hub pins
    each task to the TESK of its site (see
    [proTES](../operators/services/protes.md)). Each TESK checks the token
-   that proTES sends.
+   that proTES sends, with proTES's own token. The hub sends the tasks to
+   proTES with your token, so at proTES you own them.
 4. **The clients dial out to the hub.** Nothing at the sites has to accept
    connections. Each client trains on its site's data and sends only model
    updates to the server, which averages them into the federated model.
-5. **The run ends** when NVFlare's job ends; the hub then records the
-   state of each task and keeps the federated model.
+5. **The run ends** when NVFlare's job ends; the hub then waits up to 300
+   seconds for the final state of each task, records it and keeps the
+   federated model. A run that failed says why: the hub states the reason
+   in the run's log and, for a failed task, in the task's `system_logs`.
 
 On real data, the federated model would be one that no site could train
 alone. In the testbed's runs, it reached a holdout accuracy of 0.975,
@@ -319,15 +324,17 @@ testbed's [Results][testbed-results]).
 ## Limits
 
 The hub is a testbed, and takes shortcuts (see its [Shortcuts and
-hacks][testbed-shortcuts]). As of 28 November 2026:
+hacks][testbed-shortcuts]). As of 29 November 2026:
 
-- **Your tasks don't run as you.** The hub sends all tasks to proTES with
-  one token of its own, which its operator renews by hand, not with yours.
-  At proTES, every task belongs to that token's owner, so you can't see or
-  cancel the tasks there, only the run at the hub. If that token has
-  expired, your run fails. Forwarding your token is an open issue,
-  [nvflare-wes-testbed#67](https://github.com/elixir-cloud-aai/nvflare-wes-testbed/issues/67);
-  it isn't decided yet.
+- **Your tasks run as you, for as long as your token lasts.** The hub
+  sends your run's tasks to proTES with the same access token you started
+  the run with, so at proTES they belong to you: you can see and cancel
+  them there too. The hub keeps your token in memory for the run only. If
+  your token expires before the run ends (with LS Login, about an hour
+  after it was issued, when you logged in to Krini; copying it doesn't
+  extend it), the run fails with a message that your token expired: log in
+  to Krini again if needed, and copy a fresh token right before you start
+  a run.
 - **One run at a time,** for all users, and runs only in memory: a restart
   of the hub forgets them.
 - **No model download.** Only the WES API is public; the federated model
@@ -336,8 +343,8 @@ hacks][testbed-shortcuts]). As of 28 November 2026:
   sites are the hub's, and the synthetic data comes from public addresses
   that the hub chooses. Sites run any job the hub sends them; there's no
   approval by the sites.
-- **Short runs only.** No run has lasted longer than one token's
-  lifetime yet.
+- **Short runs only.** A run must end before your token expires; the hub
+  can't renew it. The verified runs took about two minutes.
 - **Not in Krini yet.** Krini lists WES services from the Cloud Registry,
   but starting NVFlare runs from Krini hasn't been tested: see
   [krini#133](https://github.com/elixir-cloud-aai/krini/issues/133).
@@ -352,8 +359,15 @@ hacks][testbed-shortcuts]). As of 28 November 2026:
   provider: a member's run ended `COMPLETE`, and a caller without the
   group got `403` (see the testbed's [Tests][testbed-tests]). The same job
   ran on the deployed hub through proTES at both Nodes on 27 November
-  2026, started by the hub's operators (run `607ecdff`). A run of the
-  script by an `ECP_CLN:EOC-Compute` member against the deployed hub,
+  2026, started by the hub's operators with the hub's own token (run
+  `607ecdff`). On 29 November 2026, with the hub image `sha-ab8882e`,
+  which forwards the submitter's token, a run with a member's own token
+  (SDK CLI 0.1.0) ended `COMPLETE` after about 122 seconds (run
+  `2968ba34`): site 1 ran at the TESK of the FI Node, site 2 at that of
+  the CZ Node, and proTES made the submitter the owner of both tasks. Only
+  the download of the global model failed (HTTP 503), as described in
+  [Limits](#limits). A run of the script by a member against the deployed
+  hub,
   [nvflare-wes-testbed#73](https://github.com/elixir-cloud-aai/nvflare-wes-testbed/issues/73),
   is still to be recorded in the testbed's [Results][testbed-results].
 - **Part 2** uses the same requests and options that the script sends to
