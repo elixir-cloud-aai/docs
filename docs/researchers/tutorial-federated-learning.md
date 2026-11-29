@@ -42,10 +42,11 @@ You need:
   [Apply for compute access](index.md#apply-for-compute-access).
 - **Krini,** the web portal, to get your token. The hub accepts only LS
   Login access tokens that were issued to Krini (see step 3).
+- **`curl` and [`jq`](https://jqlang.org/),** to check the hub (step 2).
 - **For part 1:** Git, and Python 3.12 or later. To compute the accuracy
   of the model, the script also needs NumPy or
   [`uv`](https://docs.astral.sh/uv/); it can do without them.
-- **For part 2:** `ga4gh-cli` 0.1.0 and [`jq`](https://jqlang.org/). See
+- **For part 2:** `ga4gh-cli` 0.1.0. See
   [Install](cli.md#install), or step 2 of [Tutorial: Your First Run from
   the Command Line](tutorial-cli.md#2-install-the-cli).
 
@@ -61,7 +62,7 @@ root is `https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1`. Its service info
 needs no token:
 
 ```bash
-curl -fsS https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1/service-info \
+curl -fsS --max-time 30 https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1/service-info \
   | jq '{name, workflow_type_versions, sites: .tags.sites}'
 ```
 
@@ -203,11 +204,11 @@ keep using them. With only the hub in it, the file looks like this:
 }
 ```
 
-Choose the profile for this terminal, and put your token from step 3 into
-the variable (see [Log in with LS Login](cli.md#log-in-with-ls-login)):
+Put your token from step 3 into the variable (see [Log in with LS
+Login](cli.md#log-in-with-ls-login)). The commands below choose the
+profile with `--profile flare`, so your other commands keep their profile:
 
 ```bash
-export GA4GH_CLI_PROFILE=flare
 read -rs LS_LOGIN_TOKEN   # paste the token, then press Enter
 export LS_LOGIN_TOKEN
 ```
@@ -215,7 +216,7 @@ export LS_LOGIN_TOKEN
 **Check:** the CLI shows the hub's service info, as in step 2:
 
 ```bash
-ga4gh-cli service-info --service WES | jq .workflow_type_versions
+ga4gh-cli --profile flare service-info --service WES | jq .workflow_type_versions
 ```
 
 ### 7. Submit the job
@@ -226,7 +227,7 @@ An NVFlare run is a WES run with the workflow type `NVFLARE`, version
 part (see [Start a run](cli.md#start-a-run)):
 
 ```bash
-RUN_ID=$(ga4gh-cli wes run logreg-fedavg \
+RUN_ID=$(ga4gh-cli --profile flare wes run logreg-fedavg \
   --type NVFLARE --type_version 2.9 \
   --params '{"sites": ["site-1", "site-2"]}' \
   --format json | jq -r .run_id)
@@ -235,8 +236,10 @@ echo "${RUN_ID:?no run ID, see the error above}"
 
 **Check:** the CLI prints the ID of the new run. For `401`, `403` and
 `409`, see the table in step 5. If the command ends with another error,
-list your runs with `ga4gh-cli wes list` before you submit again: the
-hub may have started the run anyway.
+the hub may have started the run anyway: list your runs with
+`ga4gh-cli --profile flare wes list`, and if the run isn't there, list
+them again after a minute. Submit again only if it still isn't there;
+otherwise, use its ID.
 
 ### 8. Follow the run
 
@@ -246,7 +249,7 @@ it, and `RUNNING` once it has sent the sites' tasks, while the sites
 train:
 
 ```bash
-ga4gh-cli wes status "$RUN_ID"
+ga4gh-cli --profile flare wes status "$RUN_ID"
 ```
 
 ### 9. Read the result
@@ -254,7 +257,7 @@ ga4gh-cli wes status "$RUN_ID"
 Get the run, and pick NVFlare's job status and the task of each site:
 
 ```bash
-ga4gh-cli wes get "$RUN_ID" \
+ga4gh-cli --profile flare wes get "$RUN_ID" \
   | jq '{state, job: .outputs.flare_job_status,
          tasks: [.task_logs[] | {name, state: .system_logs[-1]}]}'
 ```
@@ -271,7 +274,7 @@ works only inside the hub's cluster (see [Limits](#limits)).
 Remove the token from the terminal:
 
 ```bash
-unset LS_LOGIN_TOKEN GA4GH_CLI_PROFILE
+unset LS_LOGIN_TOKEN
 ```
 
 The configuration file holds no token, so you can keep it for next time.
@@ -354,7 +357,7 @@ hacks][testbed-shortcuts]). As of 28 November 2026:
   [nvflare-wes-testbed#73](https://github.com/elixir-cloud-aai/nvflare-wes-testbed/issues/73),
   is still to be recorded in the testbed's [Results][testbed-results].
 - **Part 2** uses the same requests and options that the script sends to
-  the CLI, but nobody has typed them by hand against the deployed hub
+  the CLI (without the script's tag `submitted_with=ga4gh-cli`), but nobody has typed them by hand against the deployed hub
   yet. The `jq` filters in steps 7 and 9 follow the hub's answers in
   the testbed's tests; they weren't run against the deployed hub.
 
