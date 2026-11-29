@@ -276,9 +276,10 @@ operators of those Nodes what they must do with it.
     ([generic-issues#190][gi-190]); there is no date yet. When it is
     switched on, this section will say from when.
 
-**What is passed.** The gateway sends tasks to the Nodes with a token of
-its own LS Login client, so the Nodes see the gateway, not the user (see
-[Access control for compute](#access-control-for-compute)). From
+**What is passed.** The gateway sends tasks to the Nodes with credentials
+of its own, a token of its own LS Login client or an API key, so the Nodes
+see the gateway, not the user (see [Access control for
+compute](#access-control-for-compute)). From
 proTES 0.8.0, the gateway can add the identity of the user who submitted a
 task to the task, as task tags, for each TES service that it is set up
 for. Each task that the gateway sends to such a TES service then carries
@@ -303,8 +304,9 @@ the user.
 
 **To whom.** The Nodes whose TES services the gateway sends tasks to, and
 only for the TES services that it is set up for. As of November 2026, the
-gateway sends tasks to the TESK of the FI Node, at CSC, and the TESK of the
-CZ Node, at CERIT-SC (see [proTES](services/protes.md#in-the-elixir-on-cloud)).
+gateway sends tasks to the TESK and the Poiesis of the FI Node, at CSC, and
+the TESK and the Poiesis of the CZ Node, at CERIT-SC (see
+[proTES](services/protes.md#in-the-elixir-on-cloud)).
 
 **Why.** For accounting and audit only: who used how much, and whom to ask
 about a task. The tags give no access: to the TES service of a Node, the
@@ -319,7 +321,7 @@ If the gateway passes the tags to your service:
 - you MUST NOT use them for authorization, also not in policies that see
   the tags of tasks: any caller can send tags under `submitter.` to your
   service directly, so rely on them only for the tasks of the gateway
-  (recognised by its client ID), to attribute them, never to grant access;
+  (recognised by its client ID or API key), to attribute them, never to grant access;
 - you MUST have a privacy notice that covers the identifiers that your
   service receives, before the gateway passes them to it.
 
