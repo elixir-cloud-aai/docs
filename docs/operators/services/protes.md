@@ -49,6 +49,12 @@ gateway](../node-onboarding-tutorial.md#7-get-added-behind-the-gateway)).
 The service info of proTES (`GET /ga4gh/tes/v1/service-info`) lists the TES
 services that it uses.
 
+From proTES 0.8.0, the gateway can pass the identity of the user who
+submitted a task to the TES services of the Nodes, as task tags, for
+accounting and audit. It isn't switched on in this deployment yet. What it
+passes, to whom and why is in [Identity of submitters at the
+Nodes](../policies.md#identity-of-submitters-at-the-nodes).
+
 ### Configuration
 
 The effective configuration of the ELIXIR On-Cloud's proTES, as of
