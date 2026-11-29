@@ -24,7 +24,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 | [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
-| [proTES][protes-docs] | 0.7.0 | Gateway in front of the TES services |
+| [proTES][protes-docs] | 0.7.0, which the ELIXIR On-Cloud's gateway runs; API keys for Poiesis need 0.8.0, not released yet (see [step 7](#7-get-added-behind-the-gateway)) | Gateway in front of the TES services |
 | [Pubgrade-Sidecar][sidecar-docs] | 0.3.1 | Automatic upgrades (optional) |
 
 !!! note "Before you start"
@@ -429,8 +429,11 @@ auth:
   mint the key of the gateway (see [step
   7](#7-get-added-behind-the-gateway)). A key keeps the claims of its owner
   as of minting until it expires or is revoked, so `maxTtl` bounds how long
-  a member who leaves `ECP_CLN:EOC-Compute` keeps access (see
-  [Deprovisioning lag][poiesis-deprovisioning]).
+  a member who leaves `ECP_CLN:EOC-Compute` keeps access through a key
+  minted before: up to 90 days with these values, which the ELIXIR
+  On-Cloud accepts for now. A smaller `maxTtl` shortens that, and the
+  gateway's key then has to be replaced more often (see [Deprovisioning
+  lag][poiesis-deprovisioning]).
 
 No decision service is needed: the claim rule admits only the members of
 `ECP_CLN:EOC-Compute`. The FI and CZ Nodes also run tes-authz, which has
@@ -626,8 +629,12 @@ service, and make your service accept it:
   key. An admin of the ELIXIR On-Cloud who is a member of
   `ECP_CLN:EOC-Compute` mints it at your Poiesis with a token from Krini,
   whose client `keyMinting` lists (see [step 3](#poiesis)), and stores it
-  for the gateway. Poiesis sees the tasks of the gateway as tasks of that
-  admin's account. Keys live at most `maxTtl` (90 days), so the admins
+  for the gateway, which needs proTES 0.8.0 or a development build with
+  API keys. Poiesis sees the tasks of the gateway as tasks of that
+  admin's account, so that account can list, read and cancel them at your
+  Poiesis; users still see only their own tasks in proTES. This holds
+  until proTES exchanges the tokens of its users for tokens of each TES
+  service ([proTES#501][protes-501]); then the keys are revoked. Keys live at most `maxTtl` (90 days), so the admins
   mint a new one before the old one expires, and revoke the old one. What
   the ELIXIR On-Cloud's proTES runs is on the
   [proTES](services/protes.md#in-the-elixir-on-cloud) page.
@@ -674,14 +681,17 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
    token at the prompt:
 
     ```bash
+    read -r DOCKERHUB_USER     # the Docker Hub account of the token
     read -rs DOCKERHUB_TOKEN   # not shown or saved in the history
-    kubectl -n tesk create secret docker-registry registry-credentials \
-      --docker-server=https://index.docker.io/v1/ \
-      --docker-username=<DOCKERHUB_USER> --docker-password="$DOCKERHUB_TOKEN"
-    unset DOCKERHUB_TOKEN
+    DOCKERHUB_AUTH=$(printf '%s:%s' "$DOCKERHUB_USER" "$DOCKERHUB_TOKEN" | base64 -w0) \
+      jq -n '{auths: {"https://index.docker.io/v1/": {auth: env.DOCKERHUB_AUTH}}}' |
+      kubectl -n tesk create secret generic registry-credentials \
+        --type=kubernetes.io/dockerconfigjson --from-file=.dockerconfigjson=/dev/stdin
+    unset DOCKERHUB_USER DOCKERHUB_TOKEN
     ```
 
-    `<DOCKERHUB_USER>` is the Docker Hub account of the token.
+    The token goes through a pipe, never on a command line, where other
+    users of the machine could see it.
 
 4. Write the values into a file of their own, for example, `sidecar-values.yaml`,
    not into the `my-values.yaml` of TESK. `tesk-api` is the Deployment of
@@ -725,9 +735,14 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
     ```
 
 6. Check the sidecar from outside, as in [Checking a deployed
-   sidecar][sidecar-checking]: with the token of step 2 in `ACCESS_TOKEN`,
-   `tests/check_deployment.sh https://sidecar.example.org tesk-api` reads
-   only, and ends with exit code 0 if all checks passed.
+   sidecar][sidecar-checking], with the token of step 2. The script reads
+   only, and ends with exit code 0 if all checks passed:
+
+    ```bash
+    ACCESS_TOKEN="$(kubectl -n tesk get secret pubgrade-sidecar \
+      -o jsonpath='{.data.access-token}' | base64 -d)" \
+      tests/check_deployment.sh https://sidecar.example.org tesk-api
+    ```
 
 !!! warning "Gap"
     The central Pubgrade service of the ELIXIR On-Cloud runs on the Finnish
@@ -792,6 +807,7 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [poiesis-production]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md>
 [poiesis-restricted]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#restricted-namespaces>
 [poiesis-service-info]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#service-info>
+[protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
 [protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
 [protes-credentials]: <https://protes.readthedocs.io/en/v0.7.0/access-control/#credentials-of-tes-instances>
 [protes-discovery]: <https://protes.readthedocs.io/en/v0.7.0/configuration/#discovery-in-a-service-registry>
