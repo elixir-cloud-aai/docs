@@ -29,7 +29,8 @@ written down yet.
     The ELIXIR On-Cloud is at an early stage and not for production use.
     It MUST NOT be used for personal, sensitive or controlled-access data:
     it is a sandbox for demos and tests with synthetic or public data (see
-    [Data](#data)). Its security is still being improved.
+    [Data](#data), which also names the one exception, the identity of
+    submitters). Its security is still being improved.
 
 --8<-- "includes/scope.md"
 
@@ -293,10 +294,12 @@ these tags:
 | `submitter.client_id` | The client that the token was issued to, for example, Krini or a workflow engine. |
 
 **What isn't passed.** For `submitter.sub`, the gateway takes the `sub`
-claim, never another claim such as an e-mail address. It never sends
-names, e-mail addresses, groups or tokens. It never relays tags under
-`submitter.` that a client sends, so that nobody can pass another identity
-off as the one that the gateway sends.
+claim, never another claim such as an e-mail address. As identity, it
+never adds names, e-mail addresses, groups or tokens. It never relays tags
+under `submitter.` that a client sends, so that nobody can pass another
+identity off as the one that the gateway sends. The gateway doesn't filter
+the tasks themselves: whatever you put in a task, for example, in its
+name, command or other tags, reaches the Node as you sent it.
 
 **Personal data.** The subject of a user is personal data, even though it
 is a persistent pseudonymous identifier: it is the same in every task of
@@ -306,11 +309,16 @@ the user.
 only for the TES services that it is set up for. As of November 2026, the
 gateway sends tasks to the TESK and the Poiesis of the FI Node, at CSC, and
 the TESK and the Poiesis of the CZ Node, at CERIT-SC (see
-[proTES](services/protes.md#in-the-elixir-on-cloud)).
+[proTES](services/protes.md#in-the-elixir-on-cloud)). At a Poiesis, the
+tasks of the gateway belong to the LS Login account that owns the
+gateway's API key, the account of the gateway's maintainer: anyone with
+access to that account at Poiesis sees these tasks, with their tags (see
+[API keys for Poiesis](services/protes.md#api-keys-for-poiesis)).
 
 **Why.** For accounting and audit only: who used how much, and whom to ask
 about a task. The tags give no access: to the TES service of a Node, the
-gateway stays the owner of the task (see [Access control for
+task belongs to the gateway (at a Poiesis, to the owner of its API key),
+not to the user (see [Access control for
 compute](#access-control-for-compute)).
 
 **At the Nodes.** Each Node decides how long it keeps the tags and who can

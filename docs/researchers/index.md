@@ -78,7 +78,9 @@ that LS Login issued to Krini.
 Once switched on, proTES also tells the Nodes who submitted each task, for
 accounting and audit: your pseudonymous LS Login identifier (`sub`), its
 issuer and the client that you used, for example, Krini; never your name,
-e-mail address or groups. It isn't switched on yet. What it passes, to
+e-mail address or groups. If a service, such as a workflow engine, submits
+a task for you, it is the identifier that the service names for you, with
+the service's issuer and client. It isn't switched on yet. What it passes, to
 whom and why is in [Identity of submitters at the
 Nodes](../operators/policies.md#identity-of-submitters-at-the-nodes).
 
