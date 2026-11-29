@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-26
+last_verified: 2026-11-29
 ---
 
 # Poiesis
@@ -11,8 +11,11 @@ service for Kubernetes. It runs each task in its own pod.
 
 Poiesis is a TES service for Nodes with a Kubernetes cluster, next to
 [TESK](tesk.md). After you deploy it, register it in the [Cloud
-Registry][elixir-cloud-registry] (see [Onboarding](../onboarding.md)). End
-every upgrade or change of it by updating its entry, which has no sync (see
+Registry][elixir-cloud-registry] (see [Onboarding](../onboarding.md)): the
+default branch sets its service info, so import the entry from it and keep
+sync on; an entry of 0.2.0 is a manual one, without sync (see [Notes for the
+deployment](#notes-for-the-deployment)). End every upgrade or change of it
+by checking that sync updated the entry, or by updating a manual entry (see
 [After a deployment or an
 upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 
@@ -49,7 +52,7 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
   (OpenID AuthZEN, `authz.decisionService.*`), such as tes-authz. The
   policy of the federation lets only members of the LS Login group
   `ECP_CLN:EOC-Compute` run jobs: list that group alone in the rule. The
-  check on our deployments is tracked in [generic-issues#21][gi-21].
+  check on our deployments was set up in [generic-issues#21][gi-21].
 - The default branch can also issue API keys (`poi_…`) for clients that
   can't refresh access tokens (`auth.apiKeys.*`; the issuer's
   `keyMinting` lists the clients whose tokens may mint them). A key
@@ -63,14 +66,14 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 
 ## In the ELIXIR On-Cloud
 
-As of 26 November 2026, where and how Poiesis runs may change:
+As of 29 November 2026, where and how Poiesis runs may change:
 
 | Node | TES API | Status |
 |---|---|---|
-| Czech Republic (CZ), at CERIT-SC | `https://poiesis.dyn.cloud.e-infra.cz/ga4gh/tes/v1` | default branch; service info with the ID `cz.e-infra.cloud.dyn.poiesis`, environment `test`; jobs only with an access token; behind the gateway since `<DATE>`, with an API key; not in the registry yet |
-| Finland (FI), on Rahti at CSC | `https://poiesis.rahtiapp.fi/ga4gh/tes/v1` | default branch at `fc72419` since 26 November 2026; service info with the ID `fi.rahtiapp.poiesis`, name `Poiesis`, organization `CSC – IT Center for Science`, environment `test`; LS Login tokens of `ECP_CLN:EOC-Compute` members only, checked through tes-authz; API keys on; behind the gateway since `<DATE>`, with an API key; not in the registry yet |
+| Czech Republic (CZ), at CERIT-SC | `https://poiesis.dyn.cloud.e-infra.cz/ga4gh/tes/v1` | default branch; service info with the ID `cz.e-infra.cloud.dyn.poiesis`, environment `test`; jobs only with an access token; behind the gateway since 29 November 2026, with an API key; in the registry since 27 November 2026, imported from its service info, with sync on |
+| Finland (FI), on Rahti at CSC | `https://poiesis.rahtiapp.fi/ga4gh/tes/v1` | default branch at `fc72419` since 26 November 2026; service info with the ID `fi.rahtiapp.poiesis`, name `Poiesis`, organization `CSC – IT Center for Science`, environment `test`; LS Login tokens of `ECP_CLN:EOC-Compute` members only, checked through tes-authz; API keys on; behind the gateway since 29 November 2026, with an API key; in the registry since 27 November 2026, imported from its service info, with sync on |
 
-Since `<DATE>`, both are TES services of the [gateway](protes.md), which
+Since 29 November 2026, both are TES services of the [gateway](protes.md), which
 calls them with an API key of its own (see [API keys for
 Poiesis](protes.md#api-keys-for-poiesis)). Find the current entries in
 the [Cloud Registry][elixir-cloud-registry].

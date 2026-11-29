@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-18
+last_verified: 2026-11-29
 ---
 
 # proTES
@@ -36,11 +36,11 @@ As of November 2026:
 | What | Value |
 |---|---|
 | Address | TES API at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1` (the host itself has no page); the old address `protes.rahtiapp.fi` keeps working |
-| Version | since `<DATE>`, an image of the `dev` branch at commit `<COMMIT>`, pinned by digest: proTES 0.7.0 with API keys for TES services (see [API keys for Poiesis](#api-keys-for-poiesis)). proTES 0.8.0 replaces it once its release is out |
+| Version | since 29 November 2026, an image of the `dev` branch at commit `8e31da3`, pinned by digest: proTES 0.7.0 with API keys for TES services (see [API keys for Poiesis](#api-keys-for-poiesis)); its service info reports the version `0.7.1.dev6+g8e31da33c`. proTES 0.8.0 replaces it once its release is out |
 | Access | LS Login access tokens of members of the group `ECP_CLN:EOC-Compute`, issued to a client that it accepts, such as Krini's (see [Researchers](../../researchers/index.md#before-you-start)). Members of `ECP_CLN:ADMIN` can't create tasks: admins who run tasks join `ECP_CLN:EOC-Compute` (see the role `admin` below) |
 | LS Login client | client ID `7c0c1fc0-e8ca-47d6-a9b2-bdc843961146`, issuer `https://login.aai.lifescience-ri.eu/oidc/`: a TES service behind proTES lists this client ID and accepts it as audience (see [Access control for compute](../policies.md#access-control-for-compute)) |
 | Environment | `test`; its service info calls it "ELIXIR On-Cloud TES Gateway" |
-| TES services | listed in its configuration and in the `backends` of its service info: the TESK of the FI Node, at CSC (`https://tesk.rahtiapp.fi`), and the TESK of the CZ Node, at CERIT-SC (`https://tesk.dyn.cloud.e-infra.cz`), which proTES calls with an LS Login token of its own client since 26 November 2026 ([generic-issues#111][gi-111]); since `<DATE>`, also the Poiesis of the FI Node (`https://poiesis.rahtiapp.fi`) and of the CZ Node (`https://poiesis.dyn.cloud.e-infra.cz`), which proTES calls with an API key ([generic-issues#163][gi-163]) |
+| TES services | listed in its configuration and in the `backends` of its service info: the TESK of the FI Node, at CSC (`https://tesk.rahtiapp.fi`), and the TESK of the CZ Node, at CERIT-SC (`https://tesk.dyn.cloud.e-infra.cz`), which proTES calls with an LS Login token of its own client since 26 November 2026 ([generic-issues#111][gi-111]); since 29 November 2026, also the Poiesis of the FI Node (`https://poiesis.rahtiapp.fi`) and of the CZ Node (`https://poiesis.dyn.cloud.e-infra.cz`), which proTES calls with an API key ([generic-issues#163][gi-163]) |
 | Discovery in the Cloud Registry | off |
 
 A Node's TES service is added to the configuration when its admins ask for
@@ -53,13 +53,13 @@ services that it uses.
 
 The effective configuration of the ELIXIR On-Cloud's proTES, as of
 18 November 2026, of 25 November 2026 for the role `admin`, and of
-26 November 2026 for its TES services (see
-[Access control in the proTES docs](https://protes.readthedocs.io/en/v0.6.0/access-control/) for what the
-roles may do):
+29 November 2026 for its TES services (see [Access control in the proTES
+0.7.0 docs](https://protes.readthedocs.io/en/v0.7.0/access-control/) for
+what the roles may do):
 
 | Setting | Value |
 |---|---|
-| Deployment | since `<DATE>`: the Helm chart in `deployment/` of the `dev` commit `<COMMIT>` on CSC's Rahti, image `elixircloud/protes:sha-<COMMIT>` pinned by digest (signed and attested by proTES' CI), with MongoDB 7.0 and RabbitMQ 4.3 from the chart. Before: the chart and image of the [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0) |
+| Deployment | since 29 November 2026 (Helm revision 16): the Helm chart in `deployment/` of the `dev` commit `8e31da3` on CSC's Rahti, image `elixircloud/protes:sha-8e31da33c7121ba0e3147bb818f6080c5a3551cb@sha256:5a26a058960b055e7c288bf1446ca3f298fac0d58463419dc86796a0669f9309` (signed and attested by proTES' CI), with MongoDB 7.0 and RabbitMQ 4.3 from the chart. Before: the chart and image of the [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0) |
 | Token issuer | LS Login only: `https://login.aai.lifescience-ri.eu/oidc/` |
 | Audience | the LS Login clients of Krini and of the Cloud Registry UI |
 | Groups | read from LS Login's userinfo endpoint, claim `eduperson_entitlement` |
@@ -67,7 +67,7 @@ roles may do):
 | Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: the permissions API (`/admin/access-control/permissions`, on the public address) and the provenance of all tasks. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute` |
 | Other tokens | valid tokens without either group get `403 Forbidden` on tasks and plugins; the service info is public |
 | Own tasks | only the user who created a task can read and cancel it; admins can read the provenance of any task, not the task |
-| TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since `<DATE>`: the Poiesis of the FI Node at `https://poiesis.rahtiapp.fi` and of the CZ Node at `https://poiesis.dyn.cloud.e-infra.cz`, both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)) |
+| TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since 29 November 2026: the Poiesis of the FI Node at `https://poiesis.rahtiapp.fi` and of the CZ Node at `https://poiesis.dyn.cloud.e-infra.cz`, both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)) |
 | Plugins | none configured (the service info lists no capabilities) |
 
 LS Login releases only the groups assigned to the client's facility, so a
@@ -100,7 +100,7 @@ the proTES docs), sent as `Authorization: Bearer <key>`:
 |---|---|
 | Keys | one per Poiesis, never shared: `protes-gateway-fi-<yyyymmdd>` at the FI Node, `protes-gateway-cz-<yyyymmdd>` at the CZ Node, scopes `tasks:read` and `tasks:write` |
 | Owner | the LS Login account of the gateway's maintainer ([uniqueg](https://github.com/uniqueg)), a member of `ECP_CLN:EOC-Compute`, who minted the keys with a Krini token (Poiesis lets only Krini's tokens mint keys). The ELIXIR On-Cloud has no functional LS Login accounts |
-| Lifetime | 90 days, the longest Poiesis allows; the current keys expire on `<EXPIRY>` |
+| Lifetime | 90 days, the longest Poiesis allows; the current keys, minted on 28 November 2026, expire on 26 February 2027 at 23:31 UTC |
 | Storage | the Kubernetes Secrets `protes-poiesis-fi-api-key` and `protes-poiesis-cz-api-key` (data key `api-key`) in the `protes` namespace; the chart passes them to the app and the worker as `TES_POIESIS_FI_API_KEY` and `TES_POIESIS_CZ_API_KEY`. The annotations of each Secret name the key's ID, owner and expiry, never the key |
 | Until | proTES exchanges the tokens of its users for tokens of each TES service (OAuth 2.0 token exchange, [proTES#501][protes-501]); then the keys are revoked |
 
