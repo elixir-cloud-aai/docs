@@ -51,6 +51,9 @@ tests on every change.
 
 ## Where to go next
 
+- Start a run on the deployed hub yourself, as a member of
+  `ECP_CLN:EOC-Compute`: [Tutorial: Federated Learning with
+  NVFlare](../researchers/tutorial-federated-learning.md).
 - All tests, and their results: [Tests][docs-tests].
 - The options that were evaluated, and the recommendation:
   [Options][docs-options].

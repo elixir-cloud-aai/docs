@@ -160,6 +160,17 @@ ga4gh-cli
 :   The command line tool of the GA4GH SDK. See [Use the Command
     Line](researchers/cli.md).
 
+Federated learning
+:   Training a model at several sites, each on its own data, so that only
+    model updates leave the sites. See [Tutorial: Federated Learning with
+    NVFlare](researchers/tutorial-federated-learning.md).
+
+NVFlare, NVFlare hub
+:   [NVIDIA FLARE](https://github.com/NVIDIA/NVFlare), a framework for
+    federated learning. The NVFlare hub is the WES service of the [NVFlare
+    Testbed](demos/nvflare-wes-testbed.md): it runs the FL server and
+    starts one learning client per site as a TES task.
+
 SPE
 :   Secure Processing Environment: a place where researchers run workflows
     on sensitive data that they never see. See [Sensitive Data in a Secure

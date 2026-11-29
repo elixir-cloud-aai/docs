@@ -1,0 +1,384 @@
+---
+last_verified: null
+---
+
+# Tutorial: Federated Learning with NVFlare
+
+## Synopsis
+
+This tutorial is for researchers who want to try federated learning on
+ELIXIR On-Cloud. You start a federated learning job with [NVIDIA
+FLARE](https://github.com/NVIDIA/NVFlare) (NVFlare) from your terminal,
+follow it to the end and read its result. The job trains a small model
+(a logistic regression) at two sites, one at the FI Node, at CSC, and one
+at the CZ Node, at CERIT-SC. Each site trains on its own data, and only
+the model updates leave the sites. A run takes about two minutes.
+
+The job runs on the NVFlare hub of the [NVFlare Testbed][testbed]: a
+[GA4GH WES][ga4gh-wes] service that runs the FL server itself and starts
+one learning client per site as a [GA4GH TES][ga4gh-tes] task. You talk
+only to the WES, with `ga4gh-cli`, the command line tool of the [GA4GH
+SDK](https://github.com/ga4gh/ga4gh-sdk), and your own LS Login access
+token.
+
+You can start the run in two ways: with the testbed's script, which does
+every step in one command (part 1), or step by step with `ga4gh-cli`
+(part 2). [How this tutorial was tested](#how-this-tutorial-was-tested)
+says which steps have run against the deployed hub. The commands are for
+Bash or Zsh on Linux or macOS.
+
+!!! warning "A sandbox, with synthetic data only"
+    The hub is a test service of the testbed, not a production service.
+    The data of the sites is synthetic, and the hub chooses it; you can't
+    bring your own data or model. Don't use the service with personal or
+    other sensitive data. See [Limits](#limits).
+
+## 1. Before you start
+
+You need:
+
+- **An LS Login account,** and **membership of the LS Login group
+  `ECP_CLN:EOC-Compute`.** Only members can start runs on the hub. See
+  [Apply for compute access](index.md#apply-for-compute-access).
+- **Krini,** the web portal, to get your token. The hub accepts only LS
+  Login access tokens that were issued to Krini (see step 3).
+- **For part 1:** Git, and Python 3.12 or later. To compute the accuracy
+  of the model, the script also needs NumPy or
+  [`uv`](https://docs.astral.sh/uv/); it can do without them.
+- **For part 2:** `ga4gh-cli` 0.1.0 and [`jq`](https://jqlang.org/). See
+  [Install](cli.md#install), or step 2 of [Tutorial: Your First Run from
+  the Command Line](tutorial-cli.md#2-install-the-cli).
+
+The hub runs one run at a time, for all users. If someone else's run is
+active, yours is refused with `409` (see [Limits](#limits)).
+
+## 2. Check the hub
+
+The hub's WES is in the Cloud Registry as `nvflare-wes`, of CSC - IT Center
+for Science, with the ID `QR0WZ7`, and is verified there (see [Verified
+services](../operators/using-cloud-registry.md#verified-services)). Its API
+root is `https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1`. Its service info
+needs no token:
+
+```bash
+curl -fsS https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1/service-info \
+  | jq '{name, workflow_type_versions, sites: .tags.sites}'
+```
+
+**Check:** the hub answers with the workflow type `NVFLARE`, version
+`2.9`, and its sites:
+
+```json
+{
+  "name": "nvflare-wes",
+  "workflow_type_versions": {
+    "NVFLARE": {
+      "workflow_type_version": [
+        "2.9"
+      ]
+    },
+    "FEDAVG": {
+      "workflow_type_version": [
+        "1.0"
+      ]
+    }
+  },
+  "sites": "site-1,site-2"
+}
+```
+
+`site-1` is the FI Node and `site-2` the CZ Node. `FEDAVG` is a simpler
+federated averaging of the testbed without NVFlare, which this tutorial
+doesn't use.
+
+## 3. Get your token
+
+Log in to Krini and copy your access token, as [Copy your access
+token](krini.md#copy-your-access-token) describes. Tokens of other LS
+Login clients get `401` from the hub. If you became a member of
+`ECP_CLN:EOC-Compute` after you logged in to Krini, log out and in again
+first: older tokens don't carry the group, and the hub refuses them with
+`403`.
+
+The token expires after a while, and the script refuses a token with less
+than 5 minutes left: copy it right before you start the run.
+
+## Part 1: Run the job with the testbed's script
+
+The testbed's script `scripts/sdk_run.py` does what part 2 does by hand:
+it downloads `ga4gh-cli` 0.1.0, checks its checksum, submits the job,
+follows the run and prints the result. It keeps your token out of the
+command line, files and output, and doesn't touch your own CLI
+configuration in `~/.ga4gh-cli`.
+
+### 4. Get the script
+
+Clone the testbed's repository, at the commit that this tutorial was
+written for:
+
+```bash
+git clone https://github.com/elixir-cloud-aai/nvflare-wes-testbed.git
+cd nvflare-wes-testbed
+git checkout c4b869b8a906b525182c1751bcff7fbb542b1460
+```
+
+The script needs nothing beyond Python's standard library. The script
+isn't in the testbed's [release 0.1.0][testbed-release] yet.
+
+### 5. Start the run
+
+```bash
+python3 scripts/sdk_run.py \
+  --wes https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1 \
+  --sites site-1,site-2 \
+  --nodes "FI (site 1) and CZ (site 2)"
+```
+
+The script asks for your token without showing it: paste it, then press
+Enter. It then checks the hub's service info, submits the job
+`logreg-fedavg` for both sites, and asks for the state of the run every 10
+seconds, for at most 20 minutes (`--timeout` changes that).
+
+**Check:** the script prints the run ID, the state of the run, the state
+of NVFlare's job and the task of each site:
+
+```text
+run ID: <RUN ID>
+state: COMPLETE  (NVFlare job: FINISHED:COMPLETED)
+  site-1: task <TASK ID> COMPLETE at the WES
+  site-2: task <TASK ID> COMPLETE at the WES
+```
+
+`COMPLETE` with `FINISHED:COMPLETED` means that both sites took part and
+the federated model was trained.
+
+Then the script tries to download the model, to compute its accuracy on
+held-out data. The hub doesn't serve the model publicly (see
+[Limits](#limits)), so this step fails with `[FAIL] the global model
+couldn't be fetched`, a hint for the hub's operators, and the exit status
+`1`. That failure is expected; the run itself is done. The script also
+writes a summary of the run, without your token, to
+`sdk-run-<RUN ID>.md` in the current folder, for the testbed's results.
+You can delete it.
+
+If the script stops before the run ends, it prints `STOP:` and the reason:
+
+| Status | What it means | What to do |
+|---|---|---|
+| `401` | The hub didn't take your token: it expired, or it isn't from Krini. | Copy a new token from Krini (step 3). |
+| `403` | Your token is fine, but you aren't a member of `ECP_CLN:EOC-Compute`, or your token is older than your membership. | [Apply for compute access](index.md#apply-for-compute-access), or log out of Krini and in again. |
+| `409` | Another run is active at the hub. | Wait a few minutes and try again. |
+
+If the run doesn't end in time, follow it again without submitting a new
+one: `python3 scripts/sdk_run.py --wes <WES API ROOT> --run-id <RUN ID>`,
+with the hub's API root from step 2. `python3 scripts/sdk_run.py --help`
+lists all options; the testbed's [Running a job from the GA4GH SDK
+CLI][testbed-sdk-run] describes them.
+
+## Part 2: Run the job step by step
+
+These are the requests that the script of part 1 sends, one by one, with
+your own `ga4gh-cli`. See [Use the Command Line](cli.md) for the commands.
+
+### 6. Configure the hub
+
+Add a profile for the hub to `~/.ga4gh-cli/config.json` in a text
+editor, so that your other services stay as they are (see [Use several
+deployments with
+profiles](cli.md#use-several-deployments-with-profiles)). If your file
+has sections at the top level, as in [Configure](cli.md#configure), move
+them into a profile `default` next to `flare`, so that your other commands
+keep using them. With only the hub in it, the file looks like this:
+
+```json
+{
+  "profiles": {
+    "flare": {
+      "WES": {
+        "base_path": "https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1",
+        "oauth_access_token_env": "LS_LOGIN_TOKEN"
+      }
+    }
+  }
+}
+```
+
+Choose the profile for this terminal, and put your token from step 3 into
+the variable (see [Log in with LS Login](cli.md#log-in-with-ls-login)):
+
+```bash
+export GA4GH_CLI_PROFILE=flare
+read -rs LS_LOGIN_TOKEN   # paste the token, then press Enter
+export LS_LOGIN_TOKEN
+```
+
+**Check:** the CLI shows the hub's service info, as in step 2:
+
+```bash
+ga4gh-cli service-info --service WES | jq .workflow_type_versions
+```
+
+### 7. Submit the job
+
+An NVFlare run is a WES run with the workflow type `NVFLARE`, version
+`2.9`. The workflow URL is the name of a job that the hub has; here,
+`logreg-fedavg`, for two sites. The parameter `sites` says which sites take
+part (see [Start a run](cli.md#start-a-run)):
+
+```bash
+RUN_ID=$(ga4gh-cli wes run logreg-fedavg \
+  --type NVFLARE --type_version 2.9 \
+  --params '{"sites": ["site-1", "site-2"]}' \
+  --format json | jq -r .run_id)
+echo "${RUN_ID:?no run ID, see the error above}"
+```
+
+**Check:** the CLI prints the ID of the new run. For `401`, `403` and
+`409`, see the table in step 5. If the command ends with another error,
+list your runs with `ga4gh-cli wes list` before you submit again: the
+hub may have started the run anyway.
+
+### 8. Follow the run
+
+Ask for its state until it is `COMPLETE` (see [Follow a
+run](cli.md#follow-a-run)). The run is `QUEUED` while the hub prepares
+it, and `RUNNING` once it has sent the sites' tasks, while the sites
+train:
+
+```bash
+ga4gh-cli wes status "$RUN_ID"
+```
+
+### 9. Read the result
+
+Get the run, and pick NVFlare's job status and the task of each site:
+
+```bash
+ga4gh-cli wes get "$RUN_ID" \
+  | jq '{state, job: .outputs.flare_job_status,
+         tasks: [.task_logs[] | {name, state: .system_logs[-1]}]}'
+```
+
+**Result:** the run is `COMPLETE`, NVFlare's job `FINISHED:COMPLETED`, and
+the tasks `fl-client site-1` and `fl-client site-2` are `COMPLETE`. If the
+run failed, `jq .run_log` shows the hub's error.
+
+The run's `outputs` also list `global_model`, the trained model. Its link
+works only inside the hub's cluster (see [Limits](#limits)).
+
+### 10. Clean up
+
+Remove the token from the terminal:
+
+```bash
+unset LS_LOGIN_TOKEN GA4GH_CLI_PROFILE
+```
+
+The configuration file holds no token, so you can keep it for next time.
+
+## What happens under the hood
+
+```text
+you (ga4gh-cli, your token)
+  └─> hub: GA4GH WES, with the FL server beside it            CSC, Rahti
+        ├─> checks your token with LS Login: issued to Krini,
+        │   and you are a member of ECP_CLN:EOC-Compute
+        ├─> starts the FL server of the job
+        └─> one TES task per site, with the hub's own token
+              └─> proTES, the TES gateway
+                    ├─> TESK of the FI Node (site-1)          CSC, Rahti
+                    └─> TESK of the CZ Node (site-2)          CERIT-SC
+                          each task: an NVFlare client, which
+                          downloads its site's data, dials out to
+                          the FL server, and trains in rounds
+```
+
+1. **The hub checks you.** It accepts LS Login access tokens issued to
+   Krini, and starts runs only for members of `ECP_CLN:EOC-Compute`. It
+   asks LS Login for your groups with your token.
+2. **The hub starts the FL server,** next to its WES, and one NVFlare
+   client per site as a TES task.
+3. **proTES sends each task to its site,** and only there: the hub pins
+   each task to the TESK of its site (see
+   [proTES](../operators/services/protes.md)). Each TESK checks the token
+   that proTES sends.
+4. **The clients dial out to the hub.** Nothing at the sites has to accept
+   connections. Each client trains on its site's data and sends only model
+   updates to the server, which averages them into the federated model.
+5. **The run ends** when NVFlare's job ends; the hub then records the
+   state of each task and keeps the federated model.
+
+On real data, the federated model would be one that no site could train
+alone. In the testbed's runs, it reached a holdout accuracy of 0.975,
+against 0.825 and 0.875 for models trained at either site alone (see the
+testbed's [Results][testbed-results]).
+
+## Limits
+
+The hub is a testbed, and takes shortcuts (see its [Shortcuts and
+hacks][testbed-shortcuts]). As of 28 November 2026:
+
+- **Your tasks don't run as you.** The hub sends all tasks to proTES with
+  one token of its own, which its operator renews by hand, not with yours.
+  At proTES, every task belongs to that token's owner, so you can't see or
+  cancel the tasks there, only the run at the hub. If that token has
+  expired, your run fails. Forwarding your token is an open issue,
+  [nvflare-wes-testbed#67](https://github.com/elixir-cloud-aai/nvflare-wes-testbed/issues/67);
+  it isn't decided yet.
+- **One run at a time,** for all users, and runs only in memory: a restart
+  of the hub forgets them.
+- **No model download.** Only the WES API is public; the federated model
+  stays at the hub, and only its operators can fetch it.
+- **Fixed jobs, sites and data.** The jobs come with the hub's image, the
+  sites are the hub's, and the synthetic data comes from public addresses
+  that the hub chooses. Sites run any job the hub sends them; there's no
+  approval by the sites.
+- **Short runs only.** No run has lasted longer than one token's
+  lifetime yet.
+- **Not in Krini yet.** Krini lists WES services from the Cloud Registry,
+  but starting NVFlare runs from Krini hasn't been tested: see
+  [krini#133](https://github.com/elixir-cloud-aai/krini/issues/133).
+
+## How this tutorial was tested
+
+- **Step 2** ran as written against the deployed hub on 29 November 2026;
+  the output is from that run. The registry entry and the `401` for
+  requests without a token were checked on the same day.
+- **Part 1:** the script, with the real `ga4gh-cli` 0.1.0, ran in the
+  testbed's CI against a local copy of the hub, with a test identity
+  provider: a member's run ended `COMPLETE`, and a caller without the
+  group got `403` (see the testbed's [Tests][testbed-tests]). The same job
+  ran on the deployed hub through proTES at both Nodes on 27 November
+  2026, started by the hub's operators (run `607ecdff`). A run of the
+  script by an `ECP_CLN:EOC-Compute` member against the deployed hub,
+  [nvflare-wes-testbed#73](https://github.com/elixir-cloud-aai/nvflare-wes-testbed/issues/73),
+  is still to be recorded in the testbed's [Results][testbed-results].
+- **Part 2** uses the same requests and options that the script sends to
+  the CLI, but nobody has typed them by hand against the deployed hub
+  yet. The `jq` filters in steps 7 and 9 follow the hub's answers in
+  the testbed's tests; they weren't run against the deployed hub.
+
+If you follow this tutorial, please tell us what didn't work: in the
+[Discussions][elixir-on-cloud-forum] or in an issue in the [docs
+repository](https://github.com/elixir-cloud-aai/docs/issues).
+
+## Where to go next
+
+- What the testbed is, and how to run it on your own computer: [NVFlare
+  Testbed](../demos/nvflare-wes-testbed.md).
+- How the testbed works, what it showed, and what's missing for federated
+  learning on GA4GH services: the testbed's [Report][testbed-report].
+- To bring a Node's TES service into the federation: [Tutorial: Onboard a
+  Node](../operators/node-onboarding-tutorial.md).
+- Other runs from the terminal: [Tutorial: Your First Run from the Command
+  Line](tutorial-cli.md).
+- Questions: the [Discussions][elixir-on-cloud-forum] or
+  [cloud-service@elixir-europe.org][elixir-on-cloud-email].
+
+[testbed]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed>
+[testbed-release]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/releases/tag/v0.1.0>
+[testbed-report]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/outcomes/report/>
+[testbed-results]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/outcomes/results/>
+[testbed-sdk-run]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/setup/real-sites/#running-a-job-from-the-ga4gh-sdk-cli>
+[testbed-shortcuts]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/testbed/shortcuts/>
+[testbed-tests]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/tests/>
