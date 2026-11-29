@@ -14,11 +14,8 @@ skip_hosts = [
 ]
 
 # Our services that the docs still name but that are not in the registry
-# yet, each with the reason. They must still answer `service-info`. The
-# check reports an entry once its service is registered or no page names it
-# any more, so that this list only shrinks
+# yet, each with the reason (`"<URL>" = "<reason>"`). They must still answer
+# `service-info`. The check reports an entry once its service is registered
+# or no page names it any more, so that this list only shrinks. All of our
+# services are registered now, so the table is empty
 [unregistered]
-"https://tesk.rahtiapp.fi/ga4gh/tes/v1" = "TESK for tests at CSC, default of the TES tutorial; not registered (generic-issues#35)"
-"https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1" = "registered under its old address protes.rahtiapp.fi until generic-issues#127"
-"https://poiesis.dyn.cloud.e-infra.cz/ga4gh/tes/v1" = "Poiesis of the CZ Node at CERIT-SC; registration pending (generic-issues#52)"
-"https://poiesis.rahtiapp.fi/ga4gh/tes/v1" = "Poiesis of the FI Node on Rahti; upgraded 2026-11-26, not registered yet"

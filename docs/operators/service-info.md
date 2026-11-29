@@ -275,7 +275,7 @@ services][cr-ui-syncing]).
 [funnel-1493]: <https://github.com/calypr/funnel/issues/1493>
 [funnel-1495]: <https://github.com/calypr/funnel/pull/1495>
 [poiesis-112]: <https://github.com/JaeAeich/poiesis/issues/112>
-[protes-service-info]: <https://protes.readthedocs.io/en/v0.6.0/configuration/#service-info>
+[protes-service-info]: <https://protes.readthedocs.io/en/latest/configuration/#service-info>
 [tesk-service-info]: <https://tesk.readthedocs.io/en/latest/configuration/#service-info-serviceinfo>
 [tesp-api]: <https://github.com/CESNET/tesp-api>
 [tesp-api-62]: <https://github.com/CESNET/tesp-api/issues/62>
