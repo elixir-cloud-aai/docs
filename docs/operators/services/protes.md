@@ -112,23 +112,45 @@ What this means:
   and anyone with access to that account at Poiesis sees all of these
   tasks.
 - A key keeps the groups of its owner as of minting until it expires or is
-  revoked. If the owner leaves `ECP_CLN:EOC-Compute`, revoke the keys and
-  mint new ones with another member's account.
+  revoked. If the owner leaves `ECP_CLN:EOC-Compute`, mint new keys with
+  another member's account and put them in place (see the rotation below),
+  then revoke the old keys. Tasks sent with an old key belong to the old
+  owner at Poiesis: the new key can't read or cancel them, so revoke the
+  old keys only once those tasks have finished, or accept that proTES
+  loses track of them.
 - An expired or revoked key gets `401 Unauthorized` at its Poiesis. proTES
-  then sends new tasks to the other TES services, and can't track or cancel
-  the tasks at that Poiesis until it has a valid key.
+  then sends new tasks to the other TES services (a task pinned to that
+  Poiesis fails), and can't track or cancel the tasks at that Poiesis until
+  it has a valid key.
 
 To rotate a key, at the latest two weeks before it expires:
 
 1. Mint a new key at that Poiesis with a Krini token of the owner, with the
    same scopes and 90 days (see [API keys][poiesis-api-keys] in the Poiesis
    docs).
-2. Replace the key in its Secret, for example with
-   `kubectl create secret generic protes-poiesis-fi-api-key -n protes
-   --from-file=api-key=<FILE> --dry-run=client -o yaml | kubectl replace -f -`,
-   where `<FILE>` holds the key. Delete the file afterwards.
-3. Restart the app and the worker, which read the key at start:
-   `kubectl rollout restart deploy/protes deploy/protes-worker -n protes`.
+2. Replace the key in its Secret, keeping the Secret's metadata, and
+   update the annotations that name the key's ID and expiry, for example:
+
+    ```sh
+    kubectl patch secret protes-poiesis-fi-api-key -n protes \
+      --type merge --patch-file <PATCH>
+    kubectl annotate secret protes-poiesis-fi-api-key -n protes \
+      --overwrite <ANNOTATIONS>
+    ```
+
+    where `<PATCH>` is a file that holds `{"stringData": {"api-key":
+    "<the new key>"}}` and `<ANNOTATIONS>` the annotations of the new key
+    (`<name>=<value>`). Delete the file afterwards.
+
+3. Restart the app and the worker, which read the key at start, and wait
+   until both have rolled out, so that no pod uses the old key:
+
+    ```sh
+    kubectl rollout restart deploy/protes deploy/protes-worker -n protes
+    kubectl rollout status deploy/protes -n protes
+    kubectl rollout status deploy/protes-worker -n protes
+    ```
+
 4. Send a task pinned to that Poiesis through proTES (see [Pinning tasks to
    a TES instance][protes-pinning] in the proTES docs) and check that it
    completes.
@@ -137,6 +159,21 @@ To rotate a key, at the latest two weeks before it expires:
 
 If a key leaks, revoke it at its Poiesis first, then rotate it.
 
+To roll back, that is, to take both Poiesis out of the gateway:
+
+1. Remove the two Poiesis from the TES instances of proTES' configuration
+   (see [TES instances][protes-tes-instances] in the proTES docs) and
+   upgrade the release, or roll the Helm release back to the revision
+   before the Poiesis were added (`helm history` and `helm rollback` in
+   the `protes` namespace). The deployment before ran the
+   [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0),
+   which has no API keys.
+2. Check that the service info of proTES lists only the TESKs under
+   `backends`.
+3. Revoke both keys at their Poiesis once the tasks sent with them have
+   finished: proTES no longer tracks them.
+4. Update this page and [Poiesis](poiesis.md).
+
 [gi-138]: <https://github.com/elixir-cloud-aai/generic-issues/issues/138>
 [gi-163]: <https://github.com/elixir-cloud-aai/generic-issues/issues/163>
 [poiesis-208]: <https://github.com/JaeAeich/poiesis/issues/208>
@@ -144,6 +181,7 @@ If a key leaks, revoke it at its Poiesis first, then rotate it.
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
 [protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
 [protes-pinning]: <https://protes.readthedocs.io/en/latest/plugins/#pinning-tasks-to-a-tes-instance>
+[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.7.0/configuration/#tes-instances>
 
 [gi-46]: <https://github.com/elixir-cloud-aai/generic-issues/issues/46>
 [gi-111]: <https://github.com/elixir-cloud-aai/generic-issues/issues/111>

@@ -70,7 +70,7 @@ As of 29 November 2026, where and how Poiesis runs may change:
 
 | Node | TES API | Status |
 |---|---|---|
-| Czech Republic (CZ), at CERIT-SC | `https://poiesis.dyn.cloud.e-infra.cz/ga4gh/tes/v1` | default branch; service info with the ID `cz.e-infra.cloud.dyn.poiesis`, environment `test`; jobs only with an access token; behind the gateway since 29 November 2026, with an API key; in the registry since 27 November 2026, imported from its service info, with sync on |
+| Czech Republic (CZ), at CERIT-SC | `https://poiesis.dyn.cloud.e-infra.cz/ga4gh/tes/v1` | default branch; service info with the ID `cz.e-infra.cloud.dyn.poiesis`, environment `test`; jobs only with an access token or an API key; behind the gateway since 29 November 2026, with an API key; in the registry since 27 November 2026, imported from its service info, with sync on |
 | Finland (FI), on Rahti at CSC | `https://poiesis.rahtiapp.fi/ga4gh/tes/v1` | default branch at `fc72419` since 26 November 2026; service info with the ID `fi.rahtiapp.poiesis`, name `Poiesis`, organization `CSC – IT Center for Science`, environment `test`; LS Login tokens of `ECP_CLN:EOC-Compute` members only, checked through tes-authz; API keys on; behind the gateway since 29 November 2026, with an API key; in the registry since 27 November 2026, imported from its service info, with sync on |
 
 Since 29 November 2026, both are TES services of the [gateway](protes.md), which
