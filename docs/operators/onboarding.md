@@ -33,15 +33,19 @@ the admins answer your questions and verify your entry.
 
 ## 1. Deploy compute
 
-Choose the TES service that fits your cluster:
+Choose the TES service that fits your cluster. For now, a Node joins with
+TESK or Poiesis; other TES services, Funnel among them, join later (see
+[Deploy a TES service](node-onboarding-tutorial.md#2-deploy-a-tes-service)
+in the tutorial):
 
 | Your cluster | TES service |
 |---|---|
-| Kubernetes or OpenShift | [TESK](services/tesk.md) |
-| Kubernetes | [Poiesis](services/poiesis.md) |
-| HPC or HTC (Slurm, OpenPBS) | [Funnel](services/funnel.md); its OpenPBS steps haven't been tested yet (see [Funnel with OpenPBS](services/funnel.md#funnel-with-openpbs)) |
+| Kubernetes or OpenShift | [TESK](services/tesk.md): chart 0.4.0 with tesk-api 2.0.0 |
+| Kubernetes | [Poiesis](services/poiesis.md): the default branch at commit `c506d9d`, as the FI and CZ Nodes run it, not the release 0.2.0 |
+| HPC or HTC (Slurm, OpenPBS) | [Funnel](services/funnel.md), later; its OpenPBS steps haven't been tested yet (see [Funnel with OpenPBS](services/funnel.md#funnel-with-openpbs)) |
 
-Follow the product docs that each page links to. When it works,
+Follow the [tutorial](node-onboarding-tutorial.md) and the product docs
+that each page links to. When it works,
 `GET /ga4gh/tes/v1/tasks` on your TES service returns a list of tasks.
 
 ## 2. Deploy storage
