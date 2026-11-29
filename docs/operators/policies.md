@@ -29,8 +29,8 @@ written down yet.
     The ELIXIR On-Cloud is at an early stage and not for production use.
     It MUST NOT be used for personal, sensitive or controlled-access data:
     it is a sandbox for demos and tests with synthetic or public data (see
-    [Data](#data), which also names the one exception, the identity of
-    submitters). Its security is still being improved.
+    [Data](#data), which also says which identity of submitters the gateway
+    can pass to the Nodes). Its security is still being improved.
 
 --8<-- "includes/scope.md"
 
@@ -256,8 +256,8 @@ for products whose service info can't be set yet.
 - **The ELIXIR On-Cloud is a sandbox for demos and tests with synthetic or
   public data.** Your services MUST NOT hold personal or other sensitive
   data for the federation: in jobs, inputs, outputs, tools or workflows.
-  The only exception is the identity of the users who submit jobs through
-  the gateway (see [Identity of submitters at the
+  The gateway itself can pass the identity of the users who submit jobs
+  through it to the Nodes (see [Identity of submitters at the
   Nodes](#identity-of-submitters-at-the-nodes)).
 - For the background of working with sensitive data, that is, legal
   frameworks, Secure Processing Environments (SPEs) and the ways to reach
@@ -268,14 +268,19 @@ for products whose service info can't be set yet.
 ### Identity of submitters at the Nodes
 
 This section tells users of the TES gateway, [proTES](services/protes.md),
-which data about them the gateway can pass to the Nodes, and tells the
-operators of those Nodes what they must do with it.
+which data about them the gateway can pass to the Nodes, to whom and why.
 
 !!! note "Not switched on yet"
     The gateway of this deployment doesn't pass the identity of submitters
     yet. This section applies once the admins switch it on
     ([generic-issues#190][gi-190]); there is no date yet. When it is
     switched on, this section will say from when.
+
+!!! note "Best guesses for an early testing environment"
+    The ELIXIR On-Cloud is a best-effort early testing environment that a
+    handful of developers use. The answers in this section that are marked
+    "best guess" are the operators' best guesses. A data protection
+    officer, ELIXIR or the Nodes haven't reviewed them.
 
 **What is passed.** The gateway sends tasks to the Nodes with credentials
 of its own, a token of its own LS Login client or an API key, so the Nodes
@@ -309,35 +314,46 @@ the user.
 only for the TES services that it is set up for. As of November 2026, the
 gateway sends tasks to the TESK and the Poiesis of the FI Node, at CSC, and
 the TESK and the Poiesis of the CZ Node, at CERIT-SC (see
-[proTES](services/protes.md#in-the-elixir-on-cloud)). At a Poiesis, the
-tasks of the gateway belong to the LS Login account that owns the
-gateway's API key, the account of the gateway's maintainer: anyone with
-access to that account at Poiesis sees these tasks, with their tags (see
-[API keys for Poiesis](services/protes.md#api-keys-for-poiesis)).
+[proTES](services/protes.md#in-the-elixir-on-cloud)). Each Node decides how
+long it keeps the tags and who can see them; TES services keep tasks, with
+their tags, until they are deleted. At a Poiesis, the tasks of the gateway
+belong to the LS Login account that owns the gateway's API key, the
+account of the gateway's maintainer: whoever has access to that account at
+Poiesis sees these tasks, with their tags (see [API keys for
+Poiesis](services/protes.md#api-keys-for-poiesis)).
 
 **Why.** For accounting and audit only: who used how much, and whom to ask
 about a task. The tags give no access: to the TES service of a Node, the
 task belongs to the gateway (at a Poiesis, to the owner of its API key),
 not to the user (see [Access control for
-compute](#access-control-for-compute)).
+compute](#access-control-for-compute)). They aren't meant for
+authorization either: any caller can send tags under `submitter.` to a TES
+service directly, so they only attribute the tasks of the gateway.
 
-**At the Nodes.** Each Node decides how long it keeps the tags and who can
-see them; TES services keep tasks, with their tags, until they are deleted.
-If the gateway passes the tags to your service:
+**Legal basis (best guess).** Legitimate interest (Art. 6(1)(f) GDPR), in
+the accounting and audit of a shared test service.
 
-- you MUST use them for accounting and audit only;
-- you MUST NOT use them for authorization, also not in policies that see
-  the tags of tasks: any caller can send tags under `submitter.` to your
-  service directly, so rely on them only for the tasks of the gateway
-  (recognised by its client ID or API key), to attribute them, never to grant access;
-- you MUST have a privacy notice that covers the identifiers that your
-  service receives, before the gateway passes them to it.
+**Controller (best guess).** The operators of the ELIXIR On-Cloud, whom
+you reach at [cloud-service@elixir-europe.org][elixir-on-cloud-email]. The
+controller isn't formally determined yet.
 
-For questions about the tags, and to use your rights under the GDPR, write
-to [cloud-service@elixir-europe.org][elixir-on-cloud-email]. For what a
-Node does with the tags, see its privacy notice or ask it at the
-`contactUrl` of its service info. The details are in [User identity at TES
-instances][protes-identity-tags] of the proTES docs.
+**Other notices.** The [privacy policy of the ELIXIR On-Cloud
+website][eoc-privacy] covers the website only. The Nodes have general
+privacy notices of their own: [CSC][csc-privacy] for the FI Node, and
+[Masaryk University][muni-privacy], which runs CERIT-SC, for the CZ Node.
+These may not cover this use.
+
+**Your questions and rights.** For questions about the tags, and to use
+your rights under the GDPR, write to
+[cloud-service@elixir-europe.org][elixir-on-cloud-email]. For what a Node
+does with the tags, ask it at the `contactUrl` of its service info. The
+details are in [User identity at TES instances][protes-identity-tags] of
+the proTES docs.
+
+**Next steps.** Once the gateway passes each user's own identity to the
+Nodes with token exchange ([proTES#501][protes-501]), and the system is
+tested internally, the operators will raise these questions with ELIXIR
+and the Nodes and ask for guidance.
 
 ## Support and contact
 
@@ -375,7 +391,11 @@ rules of their own.
 
 [drsfiler-92]: <https://github.com/elixir-cloud-aai/drs-filer/issues/92>
 [ga4gh-service-info]: <https://github.com/ga4gh-discovery/ga4gh-service-info>
+[csc-privacy]: <https://csc.fi/en/security-privacy-data-policy-and-open-source-policy/privacy/>
+[eoc-privacy]: <https://elixir-on.cloud/privacy>
 [gi-190]: <https://github.com/elixir-cloud-aai/generic-issues/issues/190>
+[muni-privacy]: <https://www.muni.cz/en/about-us/official-notice-board/personal-data-protection>
+[protes-501]: <https://github.com/elixir-cloud-aai/protes/issues/501>
 [protes-identity-tags]: <https://protes.readthedocs.io/en/latest/access-control/#user-identity-at-tes-instances>
 [ls-login-terms]: <https://www.lifescience-ri.eu/terms-of-use-for-service-providers/>
 [rfc-2119]: <https://www.rfc-editor.org/rfc/rfc2119>
