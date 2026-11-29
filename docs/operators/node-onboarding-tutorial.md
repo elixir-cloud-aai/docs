@@ -24,7 +24,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 | [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
-| [proTES][protes-docs] | 0.7.0, which the ELIXIR On-Cloud's gateway runs; API keys for Poiesis need 0.8.0, not released yet (see [step 7](#7-get-added-behind-the-gateway)) | Gateway in front of the TES services |
+| [proTES][protes-docs] | 0.7.0; API keys for Poiesis need 0.8.0, not released yet, or a development build with them, which the ELIXIR On-Cloud's gateway runs since 29 November 2026 (see [step 7](#7-get-added-behind-the-gateway) and [proTES](services/protes.md#in-the-elixir-on-cloud)) | Gateway in front of the TES services |
 | [Pubgrade-Sidecar][sidecar-docs] | 0.3.1 | Automatic upgrades (optional) |
 
 !!! note "Before you start"

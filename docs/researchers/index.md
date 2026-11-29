@@ -66,10 +66,12 @@ Send your tasks to the TES gateway of the deployment,
 `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, with an LS Login access
 token (the old address `protes.rahtiapp.fi` keeps working).
 proTES forwards each task to one of the TES services that it knows: the
-TESK of the FI Node, at CSC, and the TESK of the CZ Node, at CERIT-SC (see
+TESK and the Poiesis of the FI Node, at CSC, and the TESK and the Poiesis
+of the CZ Node, at CERIT-SC (see
 [proTES](../operators/services/protes.md#in-the-elixir-on-cloud)); its
-service info lists them under `backends`. proTES calls both with a token of
-its own LS Login client, not with yours. Get your
+service info lists them under `backends`. proTES calls the TESKs with a
+token of its own LS Login client and the Poiesis instances with an API key
+of its own, not with your token. Get your
 token from [Krini](krini.md#copy-your-access-token): proTES accepts tokens
 that LS Login issued to Krini.
 
