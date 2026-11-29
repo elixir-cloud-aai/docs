@@ -255,11 +255,79 @@ for products whose service info can't be set yet.
 - **The ELIXIR On-Cloud is a sandbox for demos and tests with synthetic or
   public data.** Your services MUST NOT hold personal or other sensitive
   data for the federation: in jobs, inputs, outputs, tools or workflows.
+  The only exception is the identity of the users who submit jobs through
+  the gateway (see [Identity of submitters at the
+  Nodes](#identity-of-submitters-at-the-nodes)).
 - For the background of working with sensitive data, that is, legal
   frameworks, Secure Processing Environments (SPEs) and the ways to reach
   data, see [Sensitive Data](../partners-and-developers/sensitive-data.md).
   For analyses of encrypted files through the gateway, see [Crypt4GH with
   proTES](../researchers/crypt4gh-with-protes.md).
+
+### Identity of submitters at the Nodes
+
+This section tells users of the TES gateway, [proTES](services/protes.md),
+which data about them the gateway can pass to the Nodes, and tells the
+operators of those Nodes what they must do with it.
+
+!!! note "Not switched on yet"
+    The gateway of this deployment doesn't pass the identity of submitters
+    yet. This section applies once the admins switch it on
+    ([generic-issues#190][gi-190]); there is no date yet. When it is
+    switched on, this section will say from when.
+
+**What is passed.** The gateway sends tasks to the Nodes with a token of
+its own LS Login client, so the Nodes see the gateway, not the user (see
+[Access control for compute](#access-control-for-compute)). From
+proTES 0.8.0, the gateway can add the identity of the user who submitted a
+task to the task, as task tags, for each TES service that it is set up
+for. Each task that the gateway sends to such a TES service then carries
+these tags:
+
+| Tag | Value |
+|---|---|
+| `submitter.iss` | The issuer of the user's token: `https://login.aai.lifescience-ri.eu/oidc/` for LS Login. For a user named by a service client, the issuer of the client. |
+| `submitter.sub` | The user's subject: the `sub` claim of the user's token, or the user that a service client named (for example, a workflow engine that runs a user's workflow). Missing for a service client that names no user. |
+| `submitter.sub_source` | `token` if `submitter.sub` comes from the user's own token, `service_client` if a service client named the user. Missing without `submitter.sub`. |
+| `submitter.client_id` | The client that the token was issued to, for example, Krini or a workflow engine. |
+
+**What isn't passed.** For `submitter.sub`, the gateway takes the `sub`
+claim, never another claim such as an e-mail address. It never sends
+names, e-mail addresses, groups or tokens. It never relays tags under
+`submitter.` that a client sends, so that nobody can pass another identity
+off as the one that the gateway sends.
+
+**Personal data.** The subject of a user is personal data, even though it
+is a persistent pseudonymous identifier: it is the same in every task of
+the user.
+
+**To whom.** The Nodes whose TES services the gateway sends tasks to, and
+only for the TES services that it is set up for. As of November 2026, the
+gateway sends tasks to the TESK of the FI Node, at CSC, and the TESK of the
+CZ Node, at CERIT-SC (see [proTES](services/protes.md#in-the-elixir-on-cloud)).
+
+**Why.** For accounting and audit only: who used how much, and whom to ask
+about a task. The tags give no access: to the TES service of a Node, the
+gateway stays the owner of the task (see [Access control for
+compute](#access-control-for-compute)).
+
+**At the Nodes.** Each Node decides how long it keeps the tags and who can
+see them; TES services keep tasks, with their tags, until they are deleted.
+If the gateway passes the tags to your service:
+
+- you MUST use them for accounting and audit only;
+- you MUST NOT use them for authorization, also not in policies that see
+  the tags of tasks: any caller can send tags under `submitter.` to your
+  service directly, so rely on them only for the tasks of the gateway
+  (recognised by its client ID), to attribute them, never to grant access;
+- you MUST have a privacy notice that covers the identifiers that your
+  service receives, before the gateway passes them to it.
+
+For questions about the tags, and to use your rights under the GDPR, write
+to [cloud-service@elixir-europe.org][elixir-on-cloud-email]. For what a
+Node does with the tags, see its privacy notice or ask it at the
+`contactUrl` of its service info. The details are in [User identity at TES
+instances][protes-identity-tags] of the proTES docs.
 
 ## Support and contact
 
@@ -297,6 +365,8 @@ rules of their own.
 
 [drsfiler-92]: <https://github.com/elixir-cloud-aai/drs-filer/issues/92>
 [ga4gh-service-info]: <https://github.com/ga4gh-discovery/ga4gh-service-info>
+[gi-190]: <https://github.com/elixir-cloud-aai/generic-issues/issues/190>
+[protes-identity-tags]: <https://protes.readthedocs.io/en/latest/access-control/#user-identity-at-tes-instances>
 [ls-login-terms]: <https://www.lifescience-ri.eu/terms-of-use-for-service-providers/>
 [rfc-2119]: <https://www.rfc-editor.org/rfc/rfc2119>
 [rfc-8174]: <https://www.rfc-editor.org/rfc/rfc8174>
