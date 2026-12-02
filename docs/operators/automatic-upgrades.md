@@ -94,11 +94,16 @@ shows the same steps with the values for TESK.
 
     If it isn't, upgrade the service with Helm to a release first.
 
-3. Create a Secret with an access token of its own for this sidecar:
+3. Create a Secret with an access token of its own for this sidecar. The
+   token goes through a file that only you can read, never on a command
+   line, where other users of the machine could see it:
 
     ```sh
+    TOKEN_FILE="$(mktemp)"
+    openssl rand -hex 32 | tr -d '\n' > "$TOKEN_FILE"
     kubectl -n <NAMESPACE> create secret generic pubgrade-sidecar \
-      --from-literal=access-token="$(openssl rand -hex 32)"
+      --from-file=access-token="$TOKEN_FILE"
+    rm -f "$TOKEN_FILE"
     ```
 
     Pubgrade sends this token with each notification, and the sidecar
@@ -255,38 +260,64 @@ puts the image of its values back, even if you change something else: the
 service goes back to the older release (see [Rollouts and
 Helm][sidecar-helm]).
 
-Before each `helm upgrade` of the service, read the tag that runs (step 2
-of the previous section), and write it into the image value of your values
-file, for example `tesk.image.tag` for TESK or `image.tag` for many other
-charts. Upgrade from that file, not with `--reuse-values`.
+So that no rollout of the sidecar runs between reading the tag and the
+upgrade, pause the sidecar for the upgrade:
+
+1. Stop the sidecar, and wait until its pod is gone; a delivery in
+   progress ends with it:
+
+    ```sh
+    kubectl -n <NAMESPACE> scale deployment/pubgrade-sidecar --replicas=0
+    kubectl -n <NAMESPACE> wait --for=delete pod -l app=pubgrade-sidecar --timeout=120s
+    ```
+
+2. Read the tag that runs (step 2 of [Check that upgrades
+   arrive](#check-that-upgrades-arrive)), and write it into the image
+   value of your values file, for example `tesk.image.tag` for TESK or
+   `image.tag` for many other charts.
+3. Upgrade from that file, not with `--reuse-values`.
+4. Start the sidecar again:
+
+    ```sh
+    kubectl -n <NAMESPACE> scale deployment/pubgrade-sidecar --replicas=1
+    ```
+
+5. Pubgrade notifies each release once, without retries: a release
+   published while the sidecar was stopped never reaches it. Check the
+   product's releases, and install a newer patch release with Helm.
 
 ## Move to a new minor or major release
 
-1. Upgrade the service with Helm, following the product's upgrade notes,
-   for example those of [TESK][tesk-upgrading].
-2. Change `allowedTags` in `sidecar-values.yaml` to the new minor release,
+1. Stop the sidecar, as in step 1 of [Keep upgrades across Helm
+   upgrades](#keep-upgrades-across-helm-upgrades).
+2. Upgrade the service with Helm, following the product's upgrade notes,
+   for example those of [TESK][tesk-upgrading]. Install the latest patch
+   release of the new minor release.
+3. Change `allowedTags` in `sidecar-values.yaml` to the new minor release,
    for example from `2\.1\.[0-9]+` to `2\.2\.[0-9]+`, and upgrade the
-   sidecar:
+   sidecar, which starts it again:
 
     ```sh
     helm upgrade pubgrade-sidecar deployment/ -n <NAMESPACE> -f sidecar-values.yaml
     ```
 
-3. Check the sidecar again, as in [step 7](#install-the-sidecar) of the
+4. Check the sidecar again, as in [step 7](#install-the-sidecar) of the
    install.
-
-Do step 2 right after step 1: until then, the sidecar refuses the patch
-releases of the new minor release.
+5. Check whether a newer patch release of the new minor release came out
+   since step 2. Pubgrade doesn't notify the sidecar again of releases
+   that it refused or missed: install such a release with Helm.
 
 ## Roll back
 
 If a patch release breaks the service:
 
-1. Stop the sidecar, so that a repeated notification can't roll the broken
+1. Stop the sidecar, and wait until its pod is gone, so that neither a
+   delivery in progress nor a repeated notification can roll the broken
    release out again:
 
     ```sh
     kubectl -n <NAMESPACE> scale deployment/pubgrade-sidecar --replicas=0
+    kubectl -n <NAMESPACE> wait --for=delete pod -l app=pubgrade-sidecar --timeout=120s
     ```
 
 2. Go back with Helm to the last good release: set its tag in the image

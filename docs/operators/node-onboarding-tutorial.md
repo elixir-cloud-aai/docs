@@ -735,11 +735,15 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
     cd Pubgrade-Sidecar
     ```
 
-2. Create a Secret with a token of its own for your Node:
+2. Create a Secret with a token of its own for your Node. The token goes
+   through a file that only you can read, never on a command line:
 
     ```bash
+    TOKEN_FILE="$(mktemp)"
+    openssl rand -hex 32 | tr -d '\n' > "$TOKEN_FILE"
     kubectl -n tesk create secret generic pubgrade-sidecar \
-      --from-literal=access-token="$(openssl rand -hex 32)"
+      --from-file=access-token="$TOKEN_FILE"
+    rm -f "$TOKEN_FILE"
     ```
 
 3. Create a Secret with a Docker Hub [personal access
