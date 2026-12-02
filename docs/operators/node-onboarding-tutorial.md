@@ -20,7 +20,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 
 | Product | Version | Role |
 |---|---|---|
-| [TESK][tesk] (Helm chart) | 0.5.0, with tesk-api 2.1.0 (TES 1.1) and tes-authz 0.1.0; chart 0.5.0 isn't released yet: until it is, use the chart of TESK's development branch (see [Install TESK](#install-tesk)) | TES service for Kubernetes |
+| [TESK][tesk] (Helm chart) | 0.5.0, with tesk-api 2.1.0 (TES 1.1) and tes-authz 0.1.0 | TES service for Kubernetes |
 | [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
@@ -85,7 +85,7 @@ Funnel among them, join later. What each of them supports today:
 | Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info, checked by a decision service (tes-authz, `authz.policy`) | by a claim of the user info (`requiredClaim`) | no, any valid token ([generic-issues#20][gi-20]) |
 | How the gateway calls it | with a token of its own LS Login client (`auth.issuers[].serviceClients`) | with an API key (`auth.apiKeys`) | not yet |
 | Service info for the registry | set in the chart's values: import | set in the chart's values: import | fixed by the code in 0.12.3: manual entry ([calypr/funnel#1493][funnel-1493], fixed by [calypr/funnel#1495][funnel-1495], not released yet) |
-| Released | tesk-api 2.1.0 and tes-authz 0.1.0; chart 0.5.0 not yet (use the development branch until then) | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
+| Released | chart 0.5.0, with tesk-api 2.1.0 and tes-authz 0.1.0 | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
 
 For Poiesis, use the default branch at commit `c506d9d`, as the FI and CZ
 Nodes do, not the latest release: 0.2.0 checks no groups, has no API keys
@@ -117,32 +117,6 @@ cosign verify-blob tesk-0.5.0.tgz --bundle tesk-0.5.0.tgz.sigstore.json \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
 tar -xzf tesk-0.5.0.tgz  # unpacks the chart into tesk/
 ```
-
-!!! warning "Chart 0.5.0 isn't released yet"
-    The access control of [step 3](#tesk) needs chart 0.5.0, which
-    configures tesk-api 2.1.0 and runs tes-authz 0.1.0 next to it
-    ([TESK#340][tesk-340]). Chart 0.4.0 can't: it configures the access
-    model of tesk-api 2.0.0, with which tesk-api 2.1.0 doesn't start. Until
-    0.5.0 is released, take the chart from TESK's development branch, at
-    the commit that this page was written against, instead of the commands
-    above, and set the tag of tesk-api yourself, as the chart's default
-    there is still 2.0.0:
-
-    ```bash
-    git clone https://github.com/elixir-cloud-aai/TESK.git tesk-src
-    git -C tesk-src checkout 031f2db
-    cp -r tesk-src/charts/tesk ./tesk
-    ```
-
-    ```yaml
-    # In my-values.yaml, until chart 0.5.0
-    tesk:
-      image:
-        tag: "2.1.0"
-    ```
-
-    This chart is neither signed nor attested: use it to try the steps,
-    and install chart 0.5.0 from its release, as above, once it is out.
 
 Write your settings into `my-values.yaml`. For an
 Ingress with a certificate of cert-manager (see [Exposing the
@@ -447,11 +421,12 @@ command again. The gateway needs one more entry,
     upgrade --reuse-values`.
 
 !!! note "What runs at the FI and CZ Nodes"
-    The TESKs of the FI and CZ Nodes accept LS Login tokens of members of
-    `ECP_CLN:EOC-Compute` only ([generic-issues#35][gi-35],
-    [generic-issues#122][gi-122]). Until they are upgraded to chart 0.5.0,
-    they run the access model of tesk-api 2.0.0, with the values of chart
-    0.4.0.
+    The TESKs of the FI and CZ Nodes run chart 0.5.0, with tesk-api 2.1.0
+    and the tes-authz 0.1.0 sidecar, and the values of this step: they
+    accept LS Login tokens of members of `ECP_CLN:EOC-Compute` only
+    ([generic-issues#35][gi-35], [generic-issues#122][gi-122]), and the
+    gateway's service client (see [step
+    7](#7-get-added-behind-the-gateway)).
 
 ### Poiesis
 
@@ -914,21 +889,20 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.3.1>
 [sidecar-downgrades]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#refusing-downgrades>
 [sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#registries>
-[tesk-340]: <https://github.com/elixir-cloud-aai/TESK/pull/340>
-[tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/api.md>
+[tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/api.md>
 [tesk-api-token-validation]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md#token-validation>
 [tesk-api-trust]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md#trust-implications>
-[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#authentication-and-authorisation>
-[tesk-authz-external]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#an-external-decision-service>
-[tesk-authz-sidecar]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#the-tes-authz-sidecar>
-[tesk-checking]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#checking-a-deployment>
-[tesk-deployment]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md>
-[tesk-exposing]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#exposing-the-api>
-[tesk-from-release]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#from-a-release>
-[tesk-requirements]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#requirements>
-[tesk-restricted]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#openshift-and-other-restricted-clusters>
-[tesk-service-info]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/configuration.md#service-info-serviceinfo>
-[tesk-storage]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#storage-backends>
-[tesk-token-clients]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#tokens-of-services>
-[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/upgrading.md>
-[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/upgrading.md#access-control-of-tesk-api-210>
+[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#authentication-and-authorisation>
+[tesk-authz-external]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#an-external-decision-service>
+[tesk-authz-sidecar]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#the-tes-authz-sidecar>
+[tesk-checking]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#checking-a-deployment>
+[tesk-deployment]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md>
+[tesk-exposing]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#exposing-the-api>
+[tesk-from-release]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#from-a-release>
+[tesk-requirements]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#requirements>
+[tesk-restricted]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#openshift-and-other-restricted-clusters>
+[tesk-service-info]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/configuration.md#service-info-serviceinfo>
+[tesk-storage]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#storage-backends>
+[tesk-token-clients]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#tokens-of-services>
+[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/upgrading.md>
+[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/upgrading.md#access-control-of-tesk-api-210>
