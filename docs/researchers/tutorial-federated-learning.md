@@ -376,8 +376,11 @@ hacks][testbed-shortcuts]). As of 29 November 2026:
 ## How this tutorial was tested
 
 - **Step 2** ran as written against the deployed hub on 29 November 2026;
-  the output is from that run. The registry entry and the `401` for
-  requests without a token were checked on the same day.
+  the output is from that run, except for the sites: the four site names
+  shown are those of the switch on 2 December 2026 (see **Four sites**
+  below) and haven't been checked against the deployed hub yet. The
+  registry entry and the `401` for requests without a token were checked
+  on 29 November 2026.
 - **Part 1:** the script, with the real `ga4gh-cli` 0.1.0, ran in the
   testbed's CI against a local copy of the hub, with a test identity
   provider: a member's run ended `COMPLETE`, and a caller without the
