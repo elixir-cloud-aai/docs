@@ -78,6 +78,11 @@ Funnel
 :   A TES service for HPC and HTC clusters, for example with Slurm. See
     [Funnel](operators/services/funnel.md).
 
+TESP, TESP API, TESP-src
+:   TESP API is a TES service that runs tasks through Pulsar, for example
+    on Slurm. TESP-src deploys it on SURF Research Cloud. Write "TESP" for
+    the service. See [TESP](operators/services/tesp.md).
+
 WESkit
 :   A WES service for Snakemake and Nextflow workflows. See
     [WESkit](operators/services/weskit.md).

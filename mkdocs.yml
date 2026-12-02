@@ -118,6 +118,7 @@ nav:
       - "proTES": "operators/services/protes.md"
       - "proWES": "operators/services/prowes.md"
       - "TESK": "operators/services/tesk.md"
+      - "TESP": "operators/services/tesp.md"
       - "TRS-Filer": "operators/services/trsfiler.md"
       - "WESkit": "operators/services/weskit.md"
   - Partners and Developers:
