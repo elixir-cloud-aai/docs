@@ -179,8 +179,10 @@ A TES task runs one or more container images, one after the other. See
 their names, states and creation times. You can search them by the
 beginning of their names, and filter them by state.
 
-What a TES service lists depends on the service: a gateway such as proTES
-lists only your own tasks, others may list the tasks of all users.
+The TES services of the ELIXIR On-Cloud, the gateway (proTES) and the
+services of its Nodes, list only your own tasks (see [Access control for
+compute](../operators/policies.md#access-control-for-compute)). Services
+outside it may list the tasks of all users.
 
 **View Details** opens the details of a task: its state, executors,
 inputs and outputs, resources, tags and logs, with the standard output and
