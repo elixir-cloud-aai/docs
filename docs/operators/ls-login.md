@@ -168,10 +168,13 @@ Services fetch the user info of each token and check its values:
   the user info when a task is created and passes it to its decision
   service, by default the tes-authz sidecar, which lets the values listed
   in `authz.policy.createEntitlements` create tasks; it maps no groups to
-  roles (see [Onboard a Node](node-onboarding-tutorial.md#tesk)). Tokens
-  must name one of the client IDs of `auth.issuers[].audiences` in `aud`:
-  a token of a client that isn't listed gets `401 Unauthorized`, not
-  `403`.
+  roles (see [Onboard a Node](node-onboarding-tutorial.md#tesk)). Users'
+  tokens must name one of the client IDs of `auth.issuers[].audiences` in
+  `aud`: a user who logged in through a client that isn't listed gets
+  `401 Unauthorized`, not `403`. The own tokens of the service clients in
+  `auth.issuers[].serviceClients`, such as the gateway's, are checked
+  separately: their `aud` must name the client's own ID, which doesn't go
+  into `audiences`.
 
 ### Checklist for a 403
 

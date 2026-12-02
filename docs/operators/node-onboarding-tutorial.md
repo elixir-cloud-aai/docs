@@ -438,7 +438,11 @@ command again. The gateway needs one more entry,
     `auth.tokenClients`, `auth.legacyUserLabels`), and fails if one of
     them is set. Tasks created before tesk-api 2.1.0 belong to nobody
     afterwards: no caller can get, list or cancel them through the API.
-    Convert your values and upgrade as in TESK's [upgrade
+    So that no task is created in the old format while you upgrade, stop
+    the old API first (`kubectl scale deployment/<prefix>-api --replicas=0
+    -n tesk`, where `<prefix>` is that of your release), wait until no task
+    runs, and upgrade then: the upgrade starts the new API. Convert your
+    values and upgrade as in TESK's [upgrade
     notes][tesk-upgrading-210], with your values files, not with `helm
     upgrade --reuse-values`.
 
@@ -795,9 +799,9 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
       existingSecret: pubgrade-sidecar
     registryCredentials:
       existingSecret: registry-credentials
-    # Roll out only higher versions, and only patch releases of tesk-api 2.0
+    # Roll out only higher versions, and only patch releases of tesk-api 2.1
     refuseDowngrades: true
-    allowedTags: '2\.0\.[0-9]+'
+    allowedTags: '2\.1\.[0-9]+'
     hostName: sidecar.example.org
     # Only on OpenShift (elsewhere, it fails: no Route API):
     route:
@@ -813,7 +817,7 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
     TESK back to an older release, or out to a tag that moves, such as
     `latest`; it gets `409 Conflict` instead (see [Refusing
     downgrades][sidecar-downgrades]). Both need the Deployment's image to
-    have a version tag, such as `2.0.0`, the chart's default. Minor and
+    have a version tag, such as `2.1.0`. Minor and
     major releases come with upgrade notes: install them by hand, as below.
     On clusters that reject pods asking for the `RuntimeDefault` seccomp
     profile (for example, CSC Rahti), add `podSecurityContext: {seccompProfile:

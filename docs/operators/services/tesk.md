@@ -105,8 +105,11 @@ with `auth.mode: auth`; follow the [upgrade notes][tesk-upgrading-210]:
   fails if one of them is set. Convert them to `auth.issuers` and
   `authz.policy`, as the upgrade notes show.
 - Tasks created before tesk-api 2.1.0 belong to nobody afterwards: no
-  caller gets, lists or cancels them through the API. Upgrade when no tasks
-  run, or delete the old tasks with `kubectl`.
+  caller gets, lists or cancels them through the API. So that no task is
+  created in the old format during the upgrade, stop the old API first
+  (`kubectl scale deployment/<prefix>-api --replicas=0`), wait until no
+  task runs (or delete the old tasks with `kubectl` afterwards), and then
+  upgrade, which starts the new API.
 - Upgrade with your values files, not with `helm upgrade --reuse-values`,
   and keep the update strategy `Recreate`, so that no old pod answers with
   the old rules during the rollout.
