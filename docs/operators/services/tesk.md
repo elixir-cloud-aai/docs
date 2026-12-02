@@ -19,7 +19,7 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 ## Docs
 
 - [TESK docs](https://tesk.readthedocs.io/)
-- [Helm chart and its values](https://github.com/elixir-cloud-aai/TESK/tree/dev/charts/tesk)
+- [Helm chart and its values](https://github.com/elixir-cloud-aai/TESK/tree/v0.5.0/charts/tesk)
 
 ## Notes for the deployment
 
@@ -47,11 +47,8 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 ## Access control
 
 TESK's access control was redesigned in tesk-api 2.1.0. The Helm chart
-configures it from chart 0.5.0 on, which isn't released yet
-([TESK#340][tesk-340]); chart 0.4.0 configures only the old model of
-tesk-api 2.0.0. Until 0.5.0 is released, the [Node onboarding
-tutorial](../node-onboarding-tutorial.md#install-tesk) shows how to use the
-chart of TESK's development branch. With `auth.mode: auth`:
+configures it from chart 0.5.0 on; chart 0.4.0 configures only the old
+model of tesk-api 2.0.0. With `auth.mode: auth`:
 
 - **Tokens:** tesk-api checks JWT access tokens itself, against the keys of
   the issuers in `auth.issuers`. A user's token is accepted only if its
@@ -121,7 +118,6 @@ Then check the deployment as in [Check it with a test
 task](../node-onboarding-tutorial.md#4-check-it-with-a-test-task), and that
 sync updated the registry entry.
 
-[tesk-340]: <https://github.com/elixir-cloud-aai/TESK/pull/340>
 [tesk-api-access]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md>
-[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#authentication-and-authorisation>
-[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/upgrading.md#access-control-of-tesk-api-210>
+[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#authentication-and-authorisation>
+[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/upgrading.md#access-control-of-tesk-api-210>
