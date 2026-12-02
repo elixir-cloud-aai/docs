@@ -227,7 +227,7 @@ for products whose service info can't be set yet.
   vulnerability that a fix exists for.
 - Everyone who can create tasks on a TES service can run any image with
   any command on your cluster: you SHOULD read the security notes in the
-  docs of your product, for example, the [security implications][tesk-api-claim-security] of
+  docs of your product, for example, the [trust implications][tesk-api-claim-security] of
   tesk-api.
 - A TRS-Filer 0.5.0 or earlier, which has no authentication, MUST be
   set up so that only trusted clients can write (`POST`, `PUT`, `DELETE`),
@@ -402,7 +402,7 @@ rules of their own.
 [rfc-8174]: <https://www.rfc-editor.org/rfc/rfc8174>
 [security-policy]: <https://github.com/elixir-cloud-aai/.github/blob/main/SECURITY.md>
 [sidecar-docs]: <https://pubgrade.readthedocs.io/en/latest/sidecar/>
-[tesk-api-claim-security]: <https://tesk.readthedocs.io/en/latest/tesk-api/access-control/#security-implications>
+[tesk-api-claim-security]: <https://tesk.readthedocs.io/en/latest/tesk-api/access-control/#trust-implications>
 [tesk-upgrading]: <https://tesk.readthedocs.io/en/latest/upgrading/>
 [trsfiler-access-control-050]: <https://trs-filer.readthedocs.io/en/v0.5.0/access-control/>
 [trsfiler-access-control-latest]: <https://trs-filer.readthedocs.io/en/latest/access-control/>

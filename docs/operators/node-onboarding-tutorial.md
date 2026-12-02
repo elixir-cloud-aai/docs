@@ -20,7 +20,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 
 | Product | Version | Role |
 |---|---|---|
-| [TESK][tesk] (Helm chart) | 0.4.0, with tesk-api 2.0.0 (TES 1.1) | TES service for Kubernetes |
+| [TESK][tesk] (Helm chart) | 0.5.0, with tesk-api 2.1.0 (TES 1.1) and tes-authz 0.1.0; chart 0.5.0 isn't released yet: until it is, use the chart of TESK's development branch (see [Install TESK](#install-tesk)) | TES service for Kubernetes |
 | [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
@@ -81,11 +81,11 @@ Funnel among them, join later. What each of them supports today:
 | | TESK | Poiesis | Funnel |
 |---|---|---|---|
 | Runs on | Kubernetes, OpenShift | Kubernetes 1.29+ | HPC, HTC (for example, Slurm) |
-| Validates LS Login tokens | yes, at LS Login's user info endpoint | yes (OIDC issuer and audience, user info) | yes (OIDC issuer and audience) |
-| Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info | by a claim of the user info (`requiredClaim`) | no, any valid token ([generic-issues#20][gi-20]) |
-| How the gateway calls it | with a token of its own LS Login client (`auth.tokenClients`) | with an API key (`auth.apiKeys`) | not yet |
+| Validates LS Login tokens | yes (issuer, audience, signature against LS Login's keys) | yes (OIDC issuer and audience, user info) | yes (OIDC issuer and audience) |
+| Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info, checked by a decision service (tes-authz, `authz.policy`) | by a claim of the user info (`requiredClaim`) | no, any valid token ([generic-issues#20][gi-20]) |
+| How the gateway calls it | with a token of its own LS Login client (`auth.issuers[].serviceClients`) | with an API key (`auth.apiKeys`) | not yet |
 | Service info for the registry | set in the chart's values: import | set in the chart's values: import | fixed by the code in 0.12.3: manual entry ([calypr/funnel#1493][funnel-1493], fixed by [calypr/funnel#1495][funnel-1495], not released yet) |
-| Released | chart 0.4.0, tesk-api 2.0.0 | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
+| Released | tesk-api 2.1.0 and tes-authz 0.1.0; chart 0.5.0 not yet (use the development branch until then) | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
 
 For Poiesis, use the default branch at commit `c506d9d`, as the FI and CZ
 Nodes do, not the latest release: 0.2.0 checks no groups, has no API keys
@@ -99,7 +99,7 @@ first.
 ### Install TESK
 
 The [deployment guide of TESK][tesk-deployment] covers the installation;
-this is the short path. Download chart 0.4.0 from its release, check that
+this is the short path. Download chart 0.5.0 from its release, check that
 TESK's release workflow built and signed it from the release tag (with the
 [GitHub CLI](https://cli.github.com/) and
 [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), see
@@ -108,15 +108,41 @@ files in the chart directory:
 
 ```bash
 set -e  # stop if a check fails (Bash; in Fish, run the commands one by one)
-gh release download v0.4.0 --repo elixir-cloud-aai/TESK --pattern 'tesk-*'
-gh attestation verify tesk-0.4.0.tgz --repo elixir-cloud-aai/TESK \
+gh release download v0.5.0 --repo elixir-cloud-aai/TESK --pattern 'tesk-*'
+gh attestation verify tesk-0.5.0.tgz --repo elixir-cloud-aai/TESK \
     --signer-workflow elixir-cloud-aai/TESK/.github/workflows/release.yml \
-    --source-ref refs/tags/v0.4.0
-cosign verify-blob tesk-0.4.0.tgz --bundle tesk-0.4.0.tgz.sigstore.json \
-    --certificate-identity https://github.com/elixir-cloud-aai/TESK/.github/workflows/release.yml@refs/tags/v0.4.0 \
+    --source-ref refs/tags/v0.5.0
+cosign verify-blob tesk-0.5.0.tgz --bundle tesk-0.5.0.tgz.sigstore.json \
+    --certificate-identity https://github.com/elixir-cloud-aai/TESK/.github/workflows/release.yml@refs/tags/v0.5.0 \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
-tar -xzf tesk-0.4.0.tgz  # unpacks the chart into tesk/
+tar -xzf tesk-0.5.0.tgz  # unpacks the chart into tesk/
 ```
+
+!!! warning "Chart 0.5.0 isn't released yet"
+    The access control of [step 3](#tesk) needs chart 0.5.0, which
+    configures tesk-api 2.1.0 and runs tes-authz 0.1.0 next to it
+    ([TESK#340][tesk-340]). Chart 0.4.0 can't: it configures the access
+    model of tesk-api 2.0.0, with which tesk-api 2.1.0 doesn't start. Until
+    0.5.0 is released, take the chart from TESK's development branch, at
+    the commit that this page was written against, instead of the commands
+    above, and set the tag of tesk-api yourself, as the chart's default
+    there is still 2.0.0:
+
+    ```bash
+    git clone https://github.com/elixir-cloud-aai/TESK.git tesk-src
+    git -C tesk-src checkout 031f2db
+    cp -r tesk-src/charts/tesk ./tesk
+    ```
+
+    ```yaml
+    # In my-values.yaml, until chart 0.5.0
+    tesk:
+      image:
+        tag: "2.1.0"
+    ```
+
+    This chart is neither signed nor attested: use it to try the steps,
+    and install chart 0.5.0 from its release, as above, once it is out.
 
 Write your settings into `my-values.yaml`. For an
 Ingress with a certificate of cert-manager (see [Exposing the
@@ -334,47 +360,94 @@ Registry](using-cloud-registry.md#registering-a-service)).
 
 With `auth.mode: auth`, TESK requires an access token for every endpoint
 except `GET /service-info`, which stays public by default
-(`auth.serviceInfoPublic`). It validates tokens at the user info endpoint
-of LS Login. Authorise users by a claim of the user info (see
-[Authorisation by a claim][tesk-claim]), not by TESK's group model, whose
-nested groups don't fit those of `ECP_CLN`. Add to `my-values.yaml`:
+(`auth.serviceInfoPublic`). From chart 0.5.0 on, with tesk-api 2.1.0, TESK
+checks the tokens itself, against the keys of the issuers that you list
+(`auth.issuers`): a token must be a signed JWT access token of LS Login
+whose audience (`aud`) is one of the client IDs that you list (see [Token
+validation][tesk-api-token-validation]). A decision service decides who
+may create tasks: by default, the chart runs
+[tes-authz](https://github.com/elixir-cloud-aai/tes-authz) 0.1.0 as a
+sidecar of the API, which lets those create tasks whose claim
+`eduperson_entitlement` holds one of the values of
+`authz.policy.createEntitlements` (see [Authentication and
+authorisation][tesk-auth]). tesk-api reads the claim from LS Login's user
+info endpoint, as LS Login puts it into the user info only. Add to
+`my-values.yaml`:
 
 ```yaml
 auth:
   mode: auth
-  # The user info endpoint of LS Login; the default is that of ELIXIR AAI
-  userInfoUri: https://login.aai.lifescience-ri.eu/oidc/userinfo
-  claim:
-    enabled: true
-    name: eduperson_entitlement
-    values:
+  issuers:
+    # LS Login, exactly as in the iss of its tokens (with the trailing /)
+    - url: https://login.aai.lifescience-ri.eu/oidc/
+      # The client IDs of the front ends through which users get tokens for
+      # your TESK: Krini's (see below)
+      audiences:
+        - 5fc66010-a596-48e4-8c09-89a767ef136c
+authz:
+  policy:
+    # Only the members of ECP_CLN:EOC-Compute may create tasks
+    createEntitlements:
       - "urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:EOC-Compute#aai.lifescience-ri.eu"
 ```
 
-Users with the value may create tasks, which belong to them only, and
-list, get and cancel their own tasks. Users without it have no rights at
-all: a user whose membership in `ECP_CLN:EOC-Compute` is revoked can no
-longer list, get or cancel their own tasks either, which the policy allows
-(see [Access control for
-compute](policies.md#access-control-for-compute)); TESK can't do this with
-this setting. Everyone with the value
-can run any image with any command on your cluster: read the [security
-implications][tesk-api-claim-security] in the docs of tesk-api. Set these
-values before the first installation (see [step 2](#install-tesk)); to
-change them later, run its `helm upgrade --install` command again. The
-gateway needs one more block, `auth.tokenClients` (see [step
+These values implement the [policy](policies.md#access-control-for-compute):
+
+- **Creating tasks:** only users with the value of `ECP_CLN:EOC-Compute`,
+  and the service clients that you list (see [step
+  7](#7-get-added-behind-the-gateway)); everyone else gets `403
+  Forbidden`. The sidecar compares the values exactly: list no other
+  group, and not the parent group `ECP_CLN`. The chart sends tesk-api's
+  claim `eduperson_entitlement` to the decision service by default
+  (`authz.decisionService.claims`), so you don't need to set it.
+- **Owners:** each task belongs to its creator only, identified by the
+  issuer and the subject of the token. The creator gets, lists and cancels
+  their own tasks, also after their membership in `ECP_CLN:EOC-Compute` is
+  revoked. Other users' tasks are not found (`404 Not Found`), and lists
+  show only the caller's own tasks. There is no admin view: you handle
+  stuck or abusive tasks with `kubectl`, not through the TES API.
+- **Audience:** `5fc66010-…` is the client ID of
+  [Krini](../researchers/krini.md), the portal of the ELIXIR On-Cloud,
+  through which members get their tokens; LS Login puts the ID of the
+  client that got a token into its `aud`. If you register a client of your
+  own, for example, for TESK's Swagger UI (`auth.clientId`), add its ID
+  to `audiences` too, and let it request the scope
+  `eduperson_entitlement`, so that LS Login releases the group to it (see
+  [Groups and facilities](ls-login.md#groups-and-facilities)).
+
+Everyone who may create tasks can run any image with any command on your
+cluster: read the [trust implications][tesk-api-trust] in the docs of
+tesk-api. To limit the images, set `authz.policy.imagePrefixes` (see [The
+tes-authz sidecar][tesk-authz-sidecar]). The sidecar adds a container to
+the API's pod, with CPU and memory requests and limits of its own
+(`authz.deploy.resources`), which count against the quotas of your
+namespace. To use a decision service of your own instead, for example,
+tes-authz with a policy of your own, set `authz.deploy.enabled: false` and
+its URL, `authz.decisionService.url` (see [An external decision
+service][tesk-authz-external]); its policy has to enforce the same rules.
+
+Set these values before the first installation (see [step
+2](#install-tesk)); to change them later, run its `helm upgrade --install`
+command again. The gateway needs one more entry,
+`auth.issuers[].serviceClients` (see [step
 7](#7-get-added-behind-the-gateway)): you can add it now.
 
+!!! note "Upgrading from chart 0.4.0"
+    Chart 0.5.0 removes the values of the old access model (`auth.userInfoUri`,
+    `auth.groups`, `auth.envBaseGroup`, `auth.envSubgroup`, `auth.claim`,
+    `auth.tokenClients`, `auth.legacyUserLabels`), and fails if one of
+    them is set. Tasks created before tesk-api 2.1.0 belong to nobody
+    afterwards: no caller can get, list or cancel them through the API.
+    Convert your values and upgrade as in TESK's [upgrade
+    notes][tesk-upgrading-210], with your values files, not with `helm
+    upgrade --reuse-values`.
+
 !!! note "What runs at the FI and CZ Nodes"
-    The TESKs of the FI and CZ Nodes run these values, and accept LS Login
-    tokens of members of `ECP_CLN:EOC-Compute` only
-    ([generic-issues#35][gi-35], [generic-issues#122][gi-122]): the FI Node
-    with tesk-api 2.0.0, the CZ Node with a development build after 2.0.0
-    for its restricted cluster. Without `auth.userInfoUri`, tesk-api
-    would ask the user info endpoint of ELIXIR AAI, the provider before LS
-    Login (see [Token validation][tesk-api-token-validation]). No decision
-    service such as tes-authz is needed: tesk-api 2.0.0 checks the claim
-    itself.
+    The TESKs of the FI and CZ Nodes accept LS Login tokens of members of
+    `ECP_CLN:EOC-Compute` only ([generic-issues#35][gi-35],
+    [generic-issues#122][gi-122]). Until they are upgraded to chart 0.5.0,
+    they run the access model of tesk-api 2.0.0, with the values of chart
+    0.4.0.
 
 ### Poiesis
 
@@ -436,8 +509,8 @@ auth:
   lag][poiesis-deprovisioning]).
 
 No decision service is needed: the claim rule admits only the members of
-`ECP_CLN:EOC-Compute`. The FI and CZ Nodes also run tes-authz, which has
-no release yet.
+`ECP_CLN:EOC-Compute`. The FI and CZ Nodes also run tes-authz, a build
+from before its first release, 0.1.0.
 
 ### Funnel
 
@@ -492,6 +565,9 @@ Also check that access is limited:
   `401 Unauthorized`.
 - A token of an account that isn't a member of `ECP_CLN:EOC-Compute` must
   fail with `403 Forbidden`.
+- With that account's token, the task of your test must not be found:
+  TESK answers `404 Not Found` for other users' tasks, and lists only the
+  caller's own.
 - `GET /service-info` must still answer without a token.
 
 For TESK, the script `tests/smoke/deployment.sh` of the TESK repository
@@ -600,30 +676,45 @@ instances][protes-api-keys]). Agree with the
 [admins][elixir-on-cloud-email] how the gateway authenticates at your
 service, and make your service accept it:
 
-- **TESK:** list the gateway's LS Login client in `auth.tokenClients` (see
-  [Tokens of services][tesk-token-clients]). For the ELIXIR On-Cloud's
-  proTES, whose client is on the [proTES](services/protes.md#in-the-elixir-on-cloud)
-  page, add this block to the `auth` values of [step 3](#tesk) in
-  `my-values.yaml`, as the FI and CZ Nodes do, and run the `helm upgrade
-  --install` command of [step 2](#install-tesk) again:
+- **TESK:** list the gateway's LS Login client as a service client of
+  LS Login, in `auth.issuers[].serviceClients` (see [Tokens of
+  services][tesk-token-clients]). For the ELIXIR On-Cloud's proTES, whose
+  client is on the [proTES](services/protes.md#in-the-elixir-on-cloud)
+  page, add `serviceClients` to the issuer of [step 3](#tesk) in
+  `my-values.yaml`, and run the `helm upgrade --install` command of [step
+  2](#install-tesk) again:
 
     ```yaml
     auth:
-      tokenClients:
-        enabled: true
-        issuer: https://login.aai.lifescience-ri.eu/oidc/
-        # LS Login puts the client's own ID into the aud of its tokens
-        audience: 7c0c1fc0-e8ca-47d6-a9b2-bdc843961146
-        claim: client_id
-        clients:
-          - 7c0c1fc0-e8ca-47d6-a9b2-bdc843961146
+      mode: auth
+      issuers:
+        - url: https://login.aai.lifescience-ri.eu/oidc/
+          audiences:
+            - 5fc66010-a596-48e4-8c09-89a767ef136c
+          # The gateway: its own tokens (client credentials) are accepted
+          serviceClients:
+            - clientId: 7c0c1fc0-e8ca-47d6-a9b2-bdc843961146
     ```
 
-    The gateway's tokens then create tasks as the gateway, without the
-    user info and without the claim of [step 3](#tesk); they can't read,
-    list or cancel the tasks of users. Everyone who holds the credentials
-    of a listed client can run any image on your cluster: list only the
-    gateway's client.
+    TESK recognises the gateway's own tokens by the issuer and the client
+    ID (both `client_id` and `sub` are the client ID), and accepts them
+    only if their `aud` names the gateway's own client ID, which LS Login
+    does for tokens of the client credentials grant. The tes-authz sidecar
+    lets listed service clients create tasks without the group of [step
+    3](#tesk). The gateway owns the tasks that it creates, and gets, lists
+    and cancels only those: none of your users' tasks, and no admin
+    rights. All tasks that the gateway creates belong to the gateway; the
+    gateway itself keeps apart which of its users created which task.
+    Everyone who holds the credentials of a listed client can run any
+    image on your cluster: list only the gateway's client.
+
+    Leave `allowAnyAudience` off. It accepts a client's own tokens whatever
+    their `aud`, also tokens that the client got for other services, so
+    that a token that leaks from another service, or that another service
+    replays, runs tasks on your cluster until it expires. It is opt-in,
+    for tests, or while the audiences of a client at the identity provider
+    are being sorted out (see [Tokens of
+    services][tesk-token-clients]).
 
 - **Poiesis:** nothing more to set. The gateway calls Poiesis with an API
   key. An admin of the ELIXIR On-Cloud who is a member of
@@ -819,17 +910,21 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.3.1>
 [sidecar-downgrades]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#refusing-downgrades>
 [sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#registries>
-[tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/api.md>
-[tesk-api-claim-security]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.0.0/docs/access-control.md#security-implications>
-[tesk-api-token-validation]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.0.0/docs/access-control.md#token-validation>
-[tesk-checking]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#checking-a-deployment>
-[tesk-claim]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#authorisation-by-a-claim>
-[tesk-deployment]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md>
-[tesk-exposing]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#exposing-the-api>
-[tesk-from-release]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#from-a-release>
-[tesk-requirements]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#requirements>
-[tesk-restricted]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#openshift-and-other-restricted-clusters>
-[tesk-service-info]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/configuration.md#service-info-serviceinfo>
-[tesk-storage]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#storage-backends>
-[tesk-token-clients]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/deployment.md#tokens-of-services>
-[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.4.0/docs/upgrading.md>
+[tesk-340]: <https://github.com/elixir-cloud-aai/TESK/pull/340>
+[tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/api.md>
+[tesk-api-token-validation]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md#token-validation>
+[tesk-api-trust]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md#trust-implications>
+[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#authentication-and-authorisation>
+[tesk-authz-external]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#an-external-decision-service>
+[tesk-authz-sidecar]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#the-tes-authz-sidecar>
+[tesk-checking]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#checking-a-deployment>
+[tesk-deployment]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md>
+[tesk-exposing]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#exposing-the-api>
+[tesk-from-release]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#from-a-release>
+[tesk-requirements]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#requirements>
+[tesk-restricted]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#openshift-and-other-restricted-clusters>
+[tesk-service-info]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/configuration.md#service-info-serviceinfo>
+[tesk-storage]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#storage-backends>
+[tesk-token-clients]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/deployment.md#tokens-of-services>
+[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/upgrading.md>
+[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/dev/docs/upgrading.md#access-control-of-tesk-api-210>
