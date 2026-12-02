@@ -24,7 +24,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 | [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
-| [proTES][protes-docs] | 0.7.0; API keys for Poiesis need 0.8.0, not released yet, or a development build with them, which the ELIXIR On-Cloud's gateway runs since 29 November 2026 (see [step 7](#7-get-added-behind-the-gateway) and [proTES](services/protes.md#in-the-elixir-on-cloud)) | Gateway in front of the TES services |
+| [proTES][protes-docs] | 0.8.0 (API keys for Poiesis need 0.8.0), which the ELIXIR On-Cloud's gateway runs since 1 December 2026 (see [step 7](#7-get-added-behind-the-gateway) and [proTES](services/protes.md#in-the-elixir-on-cloud)) | Gateway in front of the TES services |
 | [Pubgrade-Sidecar][sidecar-docs] | 0.3.1 | Automatic upgrades (optional) |
 
 !!! note "Before you start"
@@ -699,8 +699,7 @@ service, and make your service accept it:
   key. An admin of the ELIXIR On-Cloud who is a member of
   `ECP_CLN:EOC-Compute` mints it at your Poiesis with a token from Krini,
   whose client `keyMinting` lists (see [step 3](#poiesis)), and stores it
-  for the gateway, which needs proTES 0.8.0 or a development build with
-  API keys. Poiesis sees the tasks of the gateway as tasks of that
+  for the gateway, which needs proTES 0.8.0. Poiesis sees the tasks of the gateway as tasks of that
   admin's account, so that account can list, read and cancel them at your
   Poiesis; users still see only their own tasks in proTES. This holds
   until proTES exchanges the tokens of its users for tokens of each TES
@@ -884,10 +883,10 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [poiesis-service-info]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#service-info>
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
 [protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
-[protes-credentials]: <https://protes.readthedocs.io/en/v0.7.0/access-control/#credentials-of-tes-instances>
-[protes-discovery]: <https://protes.readthedocs.io/en/v0.7.0/configuration/#discovery-in-a-service-registry>
-[protes-docs]: <https://protes.readthedocs.io/en/v0.7.0/>
-[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.7.0/configuration/#tes-instances>
+[protes-credentials]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#credentials-of-tes-instances>
+[protes-discovery]: <https://protes.readthedocs.io/en/v0.8.0/configuration/#discovery-in-a-service-registry>
+[protes-docs]: <https://protes.readthedocs.io/en/v0.8.0/>
+[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.8.0/configuration/#tes-instances>
 [pubgrade]: <https://github.com/elixir-cloud-aai/Pubgrade>
 [sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#checking-a-deployed-sidecar>
 [sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md>
