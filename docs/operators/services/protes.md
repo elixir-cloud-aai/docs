@@ -36,7 +36,7 @@ As of November 2026:
 | What | Value |
 |---|---|
 | Address | TES API at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1` (the host itself has no page); the old address `protes.rahtiapp.fi` keeps working |
-| Version | since 29 November 2026, an image of the `dev` branch at commit `8e31da3`, pinned by digest: proTES 0.7.0 with API keys for TES services (see [API keys for Poiesis](#api-keys-for-poiesis)); its service info reports the version `0.7.1.dev6+g8e31da33c`. proTES 0.8.0 replaces it once its release is out |
+| Version | since 1 December 2026, the [v0.8.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.8.0), pinned by digest (see [Configuration](#configuration)); since 2 December 2026, Pubgrade rolls out its patch releases (0.8.x) automatically. From 29 November 2026 to the upgrade, an image of the `dev` branch at commit `8e31da3` |
 | Access | LS Login access tokens of members of the group `ECP_CLN:EOC-Compute`, issued to a client that it accepts, such as Krini's (see [Researchers](../../researchers/index.md#before-you-start)). Members of `ECP_CLN:ADMIN` can't create tasks: admins who run tasks join `ECP_CLN:EOC-Compute` (see the role `admin` below) |
 | LS Login client | client ID `7c0c1fc0-e8ca-47d6-a9b2-bdc843961146`, issuer `https://login.aai.lifescience-ri.eu/oidc/`: a TES service behind proTES lists this client ID and accepts it as audience (see [Access control for compute](../policies.md#access-control-for-compute)) |
 | Environment | `test`; its service info calls it "ELIXIR On-Cloud TES Gateway" |
@@ -58,21 +58,21 @@ Nodes](../policies.md#identity-of-submitters-at-the-nodes).
 ### Configuration
 
 The effective configuration of the ELIXIR On-Cloud's proTES, as of
-18 November 2026, of 25 November 2026 for the role `admin`, and of
-29 November 2026 for its TES services (see [Access control in the proTES
-0.7.0 docs](https://protes.readthedocs.io/en/v0.7.0/access-control/) for
-what the roles may do):
+18 November 2026, of 1 December 2026 for the deployment and the roles, and
+of 29 November 2026 for its TES services (see [Access control in the
+proTES 0.8.0 docs](https://protes.readthedocs.io/en/v0.8.0/access-control/)
+for what the roles may do):
 
 | Setting | Value |
 |---|---|
-| Deployment | since 29 November 2026 (Helm revision 16): the Helm chart in `deployment/` of the `dev` commit `8e31da3` on CSC's Rahti, image `elixircloud/protes:sha-8e31da33c7121ba0e3147bb818f6080c5a3551cb@sha256:5a26a058960b055e7c288bf1446ca3f298fac0d58463419dc86796a0669f9309` (signed and attested by proTES' CI), with MongoDB 7.0 and RabbitMQ 4.3 from the chart. Before: the chart and image of the [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0) |
+| Deployment | since 1 December 2026 (Helm revision 18): the chart and image of the [v0.8.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.8.0) on CSC's Rahti, image `elixircloud/protes:0.8.0@sha256:bf1e689a21f3e13091a853c29974762b8a9edd538a1369783c0cf13e4355962b` (signed by proTES' release workflow), with MongoDB 7.0 and RabbitMQ 4.3 from the chart. Before: the chart in `deployment/` of the `dev` commit `8e31da3` with its image (Helm revisions 16 and 17, from 29 November 2026) |
 | Token issuer | LS Login only: `https://login.aai.lifescience-ri.eu/oidc/` |
 | Audience | the LS Login clients of Krini and of the Cloud Registry UI |
 | Groups | read from LS Login's userinfo endpoint, claim `eduperson_entitlement` |
-| Role `user` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:EOC-Compute#aai.lifescience-ri.eu`: create tasks, list their own, list and read the plugins |
-| Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: the permissions API (`/admin/access-control/permissions`, on the public address) and the provenance of all tasks. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute` |
-| Other tokens | valid tokens without either group get `403 Forbidden` on tasks and plugins; the service info is public |
-| Own tasks | only the user who created a task can read and cancel it; admins can read the provenance of any task, not the task |
+| Role `user` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:EOC-Compute#aai.lifescience-ri.eu`: create tasks, list and read the plugins |
+| Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: the resource usage per user, the execution reports and the provenance of all tasks, none of them with task content. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute`. Since 1 December 2026 (proTES 0.8.0), FOCA's permissions API is off: `/admin/access-control/permissions` returns `404`, so nobody can make themselves the owner of another user's task |
+| Other tokens | valid tokens without either group get `403 Forbidden` when they create tasks or use plugins, and see only their own tasks (none, unless their user created tasks before leaving `ECP_CLN:EOC-Compute`); the service info is public |
+| Own tasks | only the user who created a task can list, read and cancel it, also after leaving `ECP_CLN:EOC-Compute`; admins can read the provenance of any task, not the task |
 | TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since 29 November 2026: the Poiesis of the FI Node at `https://poiesis.rahtiapp.fi` and of the CZ Node at `https://poiesis.dyn.cloud.e-infra.cz`, both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)) |
 | Plugins | none configured (the service info lists no capabilities) |
 
@@ -187,7 +187,7 @@ To roll back, that is, to take both Poiesis out of the gateway:
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
 [protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
 [protes-pinning]: <https://protes.readthedocs.io/en/latest/plugins/#pinning-tasks-to-a-tes-instance>
-[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.7.0/configuration/#tes-instances>
+[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.8.0/configuration/#tes-instances>
 
 [gi-46]: <https://github.com/elixir-cloud-aai/generic-issues/issues/46>
 [gi-111]: <https://github.com/elixir-cloud-aai/generic-issues/issues/111>
