@@ -814,16 +814,18 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
       tests/check_deployment.sh https://sidecar.example.org tesk-api
     ```
 
-!!! warning "Gap"
+!!! note "Subscription and what comes next"
     The central Pubgrade service of the ELIXIR On-Cloud runs on the Finnish
     Node since 2026-11-12 ([generic-issues#32][gi-32]) and notifies the
-    sidecars subscribed to tesk-api of its new releases. So far, only the
-    sidecar next to the TESK of the Finnish Node is subscribed; sidecars at
-    more Nodes are tracked in [generic-issues#34][gi-34]. Ask the
+    sidecars subscribed to tesk-api of its new releases. As of 2026-12-02,
+    the sidecars next to the TESK of the Finnish and the Czech Node are
+    subscribed (see [What runs at our
+    Nodes](automatic-upgrades.md#what-runs-at-our-nodes)). Ask the
     [admins][elixir-on-cloud-email] to subscribe yours. Until then, and for
     minor and major releases, upgrade TESK by hand, following the [upgrade
     notes][tesk-upgrading], and end with [step
-    9](#9-keep-the-registry-entry-up-to-date).
+    9](#9-keep-the-registry-entry-up-to-date). How to check, keep and roll
+    back automatic upgrades: [Automatic Upgrades](automatic-upgrades.md).
 
 ## 9. Keep the registry entry up to date
 
@@ -860,7 +862,6 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [gi-20]: <https://github.com/elixir-cloud-aai/generic-issues/issues/20>
 [gi-31]: <https://github.com/elixir-cloud-aai/generic-issues/issues/31>
 [gi-32]: <https://github.com/elixir-cloud-aai/generic-issues/issues/32>
-[gi-34]: <https://github.com/elixir-cloud-aai/generic-issues/issues/34>
 [gi-35]: <https://github.com/elixir-cloud-aai/generic-issues/issues/35>
 [gi-46]: <https://github.com/elixir-cloud-aai/generic-issues/issues/46>
 [nvflare-probe]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/blob/dev/docs/setup/real-sites.md#probing-a-node>

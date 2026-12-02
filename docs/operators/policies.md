@@ -249,7 +249,9 @@ for products whose service info can't be set yet.
   as described
   in [Automatic upgrades with
   Pubgrade-Sidecar](node-onboarding-tutorial.md#8-optional-automatic-upgrades-with-pubgrade-sidecar),
-  and ask the [admins][elixir-on-cloud-email] to subscribe it.
+  and ask the [admins][elixir-on-cloud-email] to subscribe it. [Automatic
+  Upgrades](automatic-upgrades.md) explains how to restrict it to the
+  patch releases of the minor release that you run, and how to roll back.
 
 ## Data
 

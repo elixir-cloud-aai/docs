@@ -108,6 +108,7 @@ nav:
     - "Using the Cloud Registry": "operators/using-cloud-registry.md"
     - "Using the Cloud Registry UI": "operators/using-cloud-registry-ui.md"
     - "Prepare Your Service Info": "operators/service-info.md"
+    - "Automatic Upgrades": "operators/automatic-upgrades.md"
     - "Cloud Registry": "operators/cloud-registry.md"
     - Services:
       - "operators/services/index.md"
