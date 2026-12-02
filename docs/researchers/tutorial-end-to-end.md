@@ -385,10 +385,9 @@ which takes about two minutes, then select **View Details** and open
 **Outputs**.
 
 **Result:** `flare_job_status` is `FINISHED:COMPLETED`, and
-`global_model` names the path of the trained model at the hub. Krini can't
-download the model yet; see the [federated learning
-tutorial](tutorial-federated-learning.md) for what you can do with it from
-the terminal.
+`global_model` names the path of the trained model at the hub. You can't
+download the model yet (see [Limits](tutorial-federated-learning.md#limits)
+of the federated learning tutorial).
 
 ## 13. Clean up
 
