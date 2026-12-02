@@ -99,7 +99,13 @@ TRS-Filer
 
 Pubgrade
 :   The service that upgrades deployments when new images are published.
-    See [Central Addresses](operators/addresses.md).
+    See [Central Addresses](operators/addresses.md) and [Automatic
+    Upgrades](operators/automatic-upgrades.md).
+
+Pubgrade-Sidecar
+:   The subscriber of Pubgrade that runs next to a service and rolls out the
+    new images of its Deployments. See [Automatic
+    Upgrades](operators/automatic-upgrades.md).
 
 ## Registry and access
 
