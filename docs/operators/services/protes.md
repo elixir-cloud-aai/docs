@@ -58,21 +58,21 @@ Nodes](../policies.md#identity-of-submitters-at-the-nodes).
 ### Configuration
 
 The effective configuration of the ELIXIR On-Cloud's proTES, as of
-18 November 2026, of 25 November 2026 for the role `admin`, and of
-29 November 2026 for its TES services (see [Access control in the proTES
-0.7.0 docs](https://protes.readthedocs.io/en/v0.7.0/access-control/) for
-what the roles may do):
+18 November 2026, of 1 December 2026 for the deployment and the roles, and
+of 29 November 2026 for its TES services (see [Access control in the
+proTES 0.8.0 docs](https://protes.readthedocs.io/en/v0.8.0/access-control/)
+for what the roles may do):
 
 | Setting | Value |
 |---|---|
-| Deployment | since 29 November 2026 (Helm revision 16): the Helm chart in `deployment/` of the `dev` commit `8e31da3` on CSC's Rahti, image `elixircloud/protes:sha-8e31da33c7121ba0e3147bb818f6080c5a3551cb@sha256:5a26a058960b055e7c288bf1446ca3f298fac0d58463419dc86796a0669f9309` (signed and attested by proTES' CI), with MongoDB 7.0 and RabbitMQ 4.3 from the chart. Before: the chart and image of the [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0) |
+| Deployment | since 1 December 2026 (Helm revision 18): the chart and image of the [v0.8.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.8.0) on CSC's Rahti, image `elixircloud/protes:0.8.0@sha256:bf1e689a21f3e13091a853c29974762b8a9edd538a1369783c0cf13e4355962b` (signed by proTES' release workflow), with MongoDB 7.0 and RabbitMQ 4.3 from the chart. Before: the chart in `deployment/` of the `dev` commit `8e31da3` with its image (Helm revisions 16 and 17, from 29 November 2026) |
 | Token issuer | LS Login only: `https://login.aai.lifescience-ri.eu/oidc/` |
 | Audience | the LS Login clients of Krini and of the Cloud Registry UI |
 | Groups | read from LS Login's userinfo endpoint, claim `eduperson_entitlement` |
-| Role `user` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:EOC-Compute#aai.lifescience-ri.eu`: create tasks, list their own, list and read the plugins |
-| Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: the permissions API (`/admin/access-control/permissions`, on the public address) and the provenance of all tasks. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute` |
+| Role `user` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:EOC-Compute#aai.lifescience-ri.eu`: create tasks, list and read the plugins |
+| Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: the resource usage per user, the execution reports and the provenance of all tasks, none of them with task content. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute`. Since 1 December 2026 (proTES 0.8.0), FOCA's permissions API is off: `/admin/access-control/permissions` returns `404`, so nobody can make themselves the owner of another user's task |
 | Other tokens | valid tokens without either group get `403 Forbidden` on tasks and plugins; the service info is public |
-| Own tasks | only the user who created a task can read and cancel it; admins can read the provenance of any task, not the task |
+| Own tasks | only the user who created a task can list, read and cancel it, also after leaving `ECP_CLN:EOC-Compute`; admins can read the provenance of any task, not the task |
 | TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since 29 November 2026: the Poiesis of the FI Node at `https://poiesis.rahtiapp.fi` and of the CZ Node at `https://poiesis.dyn.cloud.e-infra.cz`, both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)) |
 | Plugins | none configured (the service info lists no capabilities) |
 

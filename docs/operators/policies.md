@@ -120,6 +120,15 @@ Your service MUST enforce these rules:
   these, as for every endpoint (see [Authentication](#authentication)).
 - **Listing jobs shows only the caller's own jobs.** There is no admin
   view of other users' jobs, not even a list.
+- **No sharing in your service.** Your service MUST NOT show a job to
+  anyone but its owner, neither to the members of a group nor to admins.
+  Sharing is up to the clients: a client that wants it stores the job
+  information it gets as the owner and shares it there, under its own
+  data agreements.
+- **Operators act through the infrastructure, not through the API.** You
+  handle stuck or abusive jobs with the tools of your platform, for
+  example, `kubectl`, and with logs that don't expose the data of jobs.
+  The groups only decide who may create jobs.
 - **Service clients**, such as the [gateway](services/protes.md): your
   service recognises a service client by the issuer and its `client_id`,
   from an explicit allow list, and accepts as audience (`aud`) that
