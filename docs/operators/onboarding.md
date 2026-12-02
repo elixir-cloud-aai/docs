@@ -40,7 +40,7 @@ in the tutorial):
 
 | Your cluster | TES service |
 |---|---|
-| Kubernetes or OpenShift | [TESK](services/tesk.md): chart 0.4.0 with tesk-api 2.0.0 |
+| Kubernetes or OpenShift | [TESK](services/tesk.md): chart 0.5.0 with tesk-api 2.1.0 (chart 0.5.0 isn't released yet: see [Install TESK](node-onboarding-tutorial.md#install-tesk)) |
 | Kubernetes | [Poiesis](services/poiesis.md): the default branch at commit `c506d9d`, as the FI and CZ Nodes run it, not the release 0.2.0 |
 | HPC or HTC (Slurm, OpenPBS) | [Funnel](services/funnel.md), later; its OpenPBS steps haven't been tested yet (see [Funnel with OpenPBS](services/funnel.md#funnel-with-openpbs)) |
 

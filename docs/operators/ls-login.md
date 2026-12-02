@@ -157,17 +157,24 @@ chats.
 
 ### How services read the groups
 
-Services fetch the user info of each token and map its values to roles:
+Services fetch the user info of each token and check its values:
 
 - FOCA-based services, such as the Cloud Registry and proTES, add the claim
   from the user info with `security.auth.userinfo_claims`, read it with
   `security.access_control.claim_groups` and map values to roles with
   `security.access_control.group_mapping` (see [Cloud
   Registry](cloud-registry.md#identity-provider)).
-- TESK reads one claim of the user info and accepts the listed values (see
-  [Onboard a Node](node-onboarding-tutorial.md#tesk)). Whether TESK accepts
-  LS Login tokens this way has not been verified yet (see the gaps listed
-  there).
+- TESK (tesk-api 2.1.0, chart 0.5.0) reads `eduperson_entitlement` from
+  the user info when a task is created and passes it to its decision
+  service, by default the tes-authz sidecar, which lets the values listed
+  in `authz.policy.createEntitlements` create tasks; it maps no groups to
+  roles (see [Onboard a Node](node-onboarding-tutorial.md#tesk)). Users'
+  tokens must name one of the client IDs of `auth.issuers[].audiences` in
+  `aud`: a user who logged in through a client that isn't listed gets
+  `401 Unauthorized`, not `403`. The own tokens of the service clients in
+  `auth.issuers[].serviceClients`, such as the gateway's, are checked
+  separately: their `aud` must name the client's own ID, which doesn't go
+  into `audiences`.
 
 ### Checklist for a 403
 
