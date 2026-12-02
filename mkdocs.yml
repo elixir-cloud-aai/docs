@@ -132,6 +132,7 @@ nav:
     - "Tutorial: Your First Run in Krini": "researchers/tutorial-krini.md"
     - "Tutorial: Your First Run from the Command Line": "researchers/tutorial-cli.md"
     - "Tutorial: Federated Learning with NVFlare": "researchers/tutorial-federated-learning.md"
+    - "Tutorial: End to End Across Nodes": "researchers/tutorial-end-to-end.md"
     - "Use Krini": "researchers/krini.md"
     - "Use the Command Line": "researchers/cli.md"
     - "Run Workflows Across Nodes": "researchers/federated-workflows.md"

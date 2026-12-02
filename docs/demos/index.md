@@ -24,6 +24,7 @@ Each demo has one of these states:
 
 | Demo | Status | What it shows | Instructions |
 |---|---|---|---|
+| [End to end across Nodes](../researchers/tutorial-end-to-end.md) | Current | The whole chain on the live services of the deployment: tasks through proTES to the TESK and Poiesis services of the FI and CZ Nodes, Nextflow and WDL workflows on Conquest, which sends their tasks through proTES, and a federated learning run from Krini, with an LS Login token from Krini. Needs compute access. Ran end to end on 2026-12-02 ([generic-issues#44][gi-44]). | [Tutorial: End to End Across Nodes](../researchers/tutorial-end-to-end.md) |
 | [Token exchange testbed][repo-txf] | Current | Per-hop OAuth 2.0 token exchange with LS Login along a chain of services, from a front end through a WES and the proTES gateway to TES nodes. Runs on your computer against a local mock of LS Login. | [Token Exchange Testbed](token-exchange-testbed.md) |
 | [NVFlare on WES and TES testbed][repo-nvflare] | Current | A federated learning job with NVIDIA FLARE, started through GA4GH WES, with one GA4GH TES task per site, directly or through proTES. Runs on your computer with two local Funnel instances and synthetic data; on 2026-11-24, it ran over the TESK of the FI and CZ Nodes, with LS Login tokens (see its [report][nvflare-report]). [Release 0.1.0][nvflare-release]. | [NVFlare Testbed](nvflare-wes-testbed.md) |
 | [Federated analytics][repo-fa] (`elixir-cloud-demos`) | Current | The same analysis at two Nodes as GA4GH TES tasks, directly or through proTES; only aggregates leave the Nodes. Runs on your computer with `--local`, or against your own TES services. | [Demo README][repo-fa] |
@@ -41,6 +42,11 @@ repository: `token-exchange-flow-testbed` at `df1f023`,
 `73d6e6b` and `demo-workflows` at `a069bea`.
 
 ## Testbeds and demos
+
+The tutorial [End to End Across Nodes](../researchers/tutorial-end-to-end.md)
+is the one demo that runs on the live services of the deployment, not
+in a repository of its own: you need an LS Login account with compute
+access, and the services have no guaranteed uptime.
 
 The two testbeds are not demos of the deployment: their quick starts run
 everything on your computer, with stand-ins for real sites and services, and
@@ -99,6 +105,7 @@ Propose a new demo, or report one that no longer works, in the
 [Discussions][elixir-on-cloud-forum] or in the [issues of this
 repository](https://github.com/elixir-cloud-aai/docs/issues).
 
+[gi-44]: <https://github.com/elixir-cloud-aai/generic-issues/issues/44>
 [docs-sdk]: <https://biohackeu26-ga4gh-sdk-upgrade.readthedocs.io/en/latest/>
 [sdk-release]: <https://github.com/ga4gh/ga4gh-sdk/releases/tag/v0.1.0>
 [nvflare-release]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/releases/tag/v0.1.0>
