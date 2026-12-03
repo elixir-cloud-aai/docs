@@ -51,7 +51,10 @@ services that it uses.
 
 From proTES 0.8.0, the gateway can pass the identity of the user who
 submitted a task to the TES services of the Nodes, as task tags, for
-accounting and audit. It isn't switched on in this deployment yet. What it
+accounting and audit. Since 3 December 2026 (Helm revision 19,
+[generic-issues#190][gi-190]), it does so for all four TES services
+(`identityTags: true`), and Conquest's service client may name the user
+that it acts for (`on_behalf_of: true`, header `X-On-Behalf-Of`). What it
 passes, to whom and why is in [Identity of submitters at the
 Nodes](../policies.md#identity-of-submitters-at-the-nodes).
 
@@ -191,3 +194,4 @@ To roll back, that is, to take both Poiesis out of the gateway:
 
 [gi-46]: <https://github.com/elixir-cloud-aai/generic-issues/issues/46>
 [gi-111]: <https://github.com/elixir-cloud-aai/generic-issues/issues/111>
+[gi-190]: <https://github.com/elixir-cloud-aai/generic-issues/issues/190>

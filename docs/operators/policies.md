@@ -283,11 +283,10 @@ for products whose service info can't be set yet.
 This section tells users of the TES gateway, [proTES](services/protes.md),
 which data about them the gateway can pass to the Nodes, to whom and why.
 
-!!! note "Not switched on yet"
-    The gateway of this deployment doesn't pass the identity of submitters
-    yet. This section applies once the admins switch it on
-    ([generic-issues#190][gi-190]); there is no date yet. When it is
-    switched on, this section will say from when.
+!!! note "Switched on since 3 December 2026"
+    The gateway of this deployment passes the identity of submitters since
+    3 December 2026 ([generic-issues#190][gi-190]). Tasks that it sent
+    before carry no such tags.
 
 !!! note "Best guesses for an early testing environment"
     The ELIXIR On-Cloud is a best-effort early testing environment that a
@@ -324,9 +323,10 @@ is a persistent pseudonymous identifier: it is the same in every task of
 the user.
 
 **To whom.** The Nodes whose TES services the gateway sends tasks to, and
-only for the TES services that it is set up for. As of November 2026, the
-gateway sends tasks to the TESK and the Poiesis of the FI Node, at CSC, and
-the TESK and the Poiesis of the CZ Node, at CERIT-SC (see
+only for the TES services that it is set up for. Since 3 December 2026,
+the gateway passes the tags to all the TES services that it sends tasks to:
+the TESK and the Poiesis of the FI Node, at CSC, and the TESK and the
+Poiesis of the CZ Node, at CERIT-SC (see
 [proTES](services/protes.md#in-the-elixir-on-cloud)). Each Node decides how
 long it keeps the tags and who can see them; TES services keep tasks, with
 their tags, until they are deleted. At a Poiesis, the tasks of the gateway
