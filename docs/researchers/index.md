@@ -19,7 +19,7 @@ ELIXIR Nodes, and keep sensitive data under the control of its owner.
 | [Tutorial: Your First Run in Krini](tutorial-krini.md) | Log in to Krini, run a task and a workflow on demo data, and read the results, step by step. For now, the task part only. | A web browser, an LS Login account, and compute access. |
 | [Tutorial: Your First Run from the Command Line](tutorial-cli.md) | Install `ga4gh-cli`, find services, log in with a token, run a task and a workflow on demo data, and read the results, step by step. | Git and Rust on your computer, an LS Login account, and access to a TES and a WES service. |
 | [Tutorial: Federated Learning with NVFlare](tutorial-federated-learning.md) | Train a model at the FI and CZ Nodes with NVIDIA FLARE, from your terminal, through the NVFlare hub's WES, step by step. Synthetic data only. | Python or `ga4gh-cli`, an LS Login account, and compute access. |
-| [Tutorial: End to End Across Nodes](tutorial-end-to-end.md) | Run tasks at the TESK and Poiesis services of two Nodes through proTES, a Nextflow and a WDL workflow on Conquest, and a federated learning run from Krini, all on the live services, with `curl` and `ga4gh-cli`, step by step. | `curl`, `jq` and `ga4gh-cli`, a web browser, an LS Login account, and compute access. |
+| [Tutorial: End to End Across Nodes](tutorial-end-to-end.md) | Run tasks at the TESK and Poiesis services of the FI and CZ Nodes and the TESK of the DE Node through proTES, a Nextflow and a WDL workflow on Conquest, and a federated learning run from Krini, all on the live services, with `curl` and `ga4gh-cli`, step by step. | `curl`, `jq` and `ga4gh-cli`, a web browser, an LS Login account, and compute access. |
 | [Run Workflows Across Nodes](federated-workflows.md) | Run a Snakemake workflow on the TES services of several Nodes, through the proTES gateway. | A Python environment on your computer, and access to proTES or other TES services. |
 | [Sensitive Data in a Secure Processing Environment](spe-with-weskit.md) | Run workflows on sensitive data that you never see, and read the results. | An LS Login account and permission from the operator of the environment. |
 | [Crypt4GH with proTES](crypt4gh-with-protes.md) | Process Crypt4GH-encrypted files in a secure container. Needs an unreleased proTES branch until the Crypt4GH plugin for current proTES is released. | Docker and three virtual machines. |
@@ -67,8 +67,9 @@ Send your tasks to the TES gateway of the deployment,
 `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, with an LS Login access
 token (the old address `protes.rahtiapp.fi` keeps working).
 proTES forwards each task to one of the TES services that it knows: the
-TESK and the Poiesis of the FI Node, at CSC, and the TESK and the Poiesis
-of the CZ Node, at CERIT-SC (see
+TESK and the Poiesis of the FI Node, at CSC, the TESK and the Poiesis of
+the CZ Node, at CERIT-SC, and, since 3 December 2026, the TESK of the DE
+Node, at BIH (see
 [proTES](../operators/services/protes.md#in-the-elixir-on-cloud)); its
 service info lists them under `backends`. proTES calls the TESKs with a
 token of its own LS Login client and the Poiesis instances with an API key
@@ -76,13 +77,12 @@ of its own, not with your token. Get your
 token from [Krini](krini.md#copy-your-access-token): proTES accepts tokens
 that LS Login issued to Krini.
 
-Once switched on, proTES also tells the Nodes who submitted each task, for
+Since 3 December 2026, proTES also tells the Nodes who submitted each task, for
 accounting and audit: your pseudonymous LS Login identifier (`sub`), its
 issuer and the client that you used, for example, Krini; never your name,
 e-mail address or groups. If a service, such as a workflow engine, submits
 a task for you, it is the identifier that the service names for you, with
-the service's issuer and client. It isn't switched on yet. What it passes, to
-whom and why is in [Identity of submitters at the
+the service's issuer and client. What it passes, to whom and why is in [Identity of submitters at the
 Nodes](../operators/policies.md#identity-of-submitters-at-the-nodes).
 
 You can also send tasks directly to the TES services of the Nodes that

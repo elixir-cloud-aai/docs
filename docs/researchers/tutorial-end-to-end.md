@@ -35,6 +35,7 @@ you (curl, ga4gh-cli)
   |                                   v
   '-- part 1 -----------------> proTES (TES gateway) --> TESK FI     Poiesis FI
                                                      --> TESK CZ     Poiesis CZ
+                                                     --> TESK DE
 Krini (browser) -- part 3 --> NVFlare hub (WES) --> proTES --> sites at FI and CZ
 ```
 
@@ -185,7 +186,7 @@ ga4gh-cli tes list
 ga4gh-cli wes list
 ```
 
-## Part 1: Run tasks at both Nodes
+## Part 1: Run tasks at the Nodes
 
 Each task runs one command in a small public container image (Alpine
 Linux): it says hello and prints the date. proTES forwards it to one of

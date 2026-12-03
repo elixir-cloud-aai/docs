@@ -63,7 +63,7 @@ Nodes](../policies.md#identity-of-submitters-at-the-nodes).
 
 The effective configuration of the ELIXIR On-Cloud's proTES, as of
 18 November 2026, of 1 December 2026 for the deployment and the roles, and
-of 29 November 2026 for its TES services (see [Access control in the
+of 3 December 2026 for its TES services (see [Access control in the
 proTES 0.8.0 docs](https://protes.readthedocs.io/en/v0.8.0/access-control/)
 for what the roles may do):
 
