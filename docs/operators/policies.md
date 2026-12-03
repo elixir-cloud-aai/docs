@@ -325,8 +325,10 @@ the user.
 **To whom.** The Nodes whose TES services the gateway sends tasks to, and
 only for the TES services that it is set up for. Since 3 December 2026,
 the gateway passes the tags to all the TES services that it sends tasks to:
-the TESK and the Poiesis of the FI Node, at CSC, and the TESK and the
-Poiesis of the CZ Node, at CERIT-SC (see
+the TESK and the Poiesis of the FI Node, at CSC, the TESK and the
+Poiesis of the CZ Node, at CERIT-SC, and, since it was added on the same
+day, the TESK of the DE Node, at the Berlin Institute of Health at
+Charité (BIH) (see
 [proTES](services/protes.md#in-the-elixir-on-cloud)). Each Node decides how
 long it keeps the tags and who can see them; TES services keep tasks, with
 their tags, until they are deleted. At a Poiesis, the tasks of the gateway
@@ -353,8 +355,9 @@ controller isn't formally determined yet.
 **Other notices.** The [privacy policy of the ELIXIR On-Cloud
 website][eoc-privacy] covers the website only. The Nodes have general
 privacy notices of their own: [CSC][csc-privacy] for the FI Node, and
-[Masaryk University][muni-privacy], which runs CERIT-SC, for the CZ Node.
-These may not cover this use.
+[Masaryk University][muni-privacy], which runs CERIT-SC, for the CZ Node;
+BIH publishes its own on its website for the DE Node. These may not cover
+this use.
 
 **Your questions and rights.** For questions about the tags, and to use
 your rights under the GDPR, write to

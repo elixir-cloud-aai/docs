@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-29
+last_verified: 2026-12-03
 ---
 
 # proTES
@@ -31,7 +31,7 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 
 ## In the ELIXIR On-Cloud
 
-As of November 2026:
+As of December 2026:
 
 | What | Value |
 |---|---|
@@ -40,7 +40,7 @@ As of November 2026:
 | Access | LS Login access tokens of members of the group `ECP_CLN:EOC-Compute`, issued to a client that it accepts, such as Krini's (see [Researchers](../../researchers/index.md#before-you-start)). Members of `ECP_CLN:ADMIN` can't create tasks: admins who run tasks join `ECP_CLN:EOC-Compute` (see the role `admin` below) |
 | LS Login client | client ID `7c0c1fc0-e8ca-47d6-a9b2-bdc843961146`, issuer `https://login.aai.lifescience-ri.eu/oidc/`: a TES service behind proTES lists this client ID and accepts it as audience (see [Access control for compute](../policies.md#access-control-for-compute)) |
 | Environment | `test`; its service info calls it "ELIXIR On-Cloud TES Gateway" |
-| TES services | listed in its configuration and in the `backends` of its service info: the TESK of the FI Node, at CSC (`https://tesk.rahtiapp.fi`), and the TESK of the CZ Node, at CERIT-SC (`https://tesk.dyn.cloud.e-infra.cz`), which proTES calls with an LS Login token of its own client since 26 November 2026 ([generic-issues#111][gi-111]); since 29 November 2026, also the Poiesis of the FI Node (`https://poiesis.rahtiapp.fi`) and of the CZ Node (`https://poiesis.dyn.cloud.e-infra.cz`), which proTES calls with an API key ([generic-issues#163][gi-163]) |
+| TES services | listed in its configuration and in the `backends` of its service info: the TESK of the FI Node, at CSC (`https://tesk.rahtiapp.fi`), and the TESK of the CZ Node, at CERIT-SC (`https://tesk.dyn.cloud.e-infra.cz`), which proTES calls with an LS Login token of its own client since 26 November 2026 ([generic-issues#111][gi-111]); since 29 November 2026, also the Poiesis of the FI Node (`https://poiesis.rahtiapp.fi`) and of the CZ Node (`https://poiesis.dyn.cloud.e-infra.cz`), which proTES calls with an API key ([generic-issues#163][gi-163]); since 3 December 2026, also the TESK of the DE Node, at BIH (`https://eoc-tesk.bihealth.org`), which proTES calls with an LS Login token of its own client ([generic-issues#126][gi-126]) |
 | Discovery in the Cloud Registry | off |
 
 A Node's TES service is added to the configuration when its admins ask for
@@ -52,8 +52,9 @@ services that it uses.
 From proTES 0.8.0, the gateway can pass the identity of the user who
 submitted a task to the TES services of the Nodes, as task tags, for
 accounting and audit. Since 3 December 2026 (Helm revision 19,
-[generic-issues#190][gi-190]), it does so for all four TES services
-(`identityTags: true`), and Conquest's service client may name the user
+[generic-issues#190][gi-190]), it does so for all its TES services
+(`identityTags: true`; for the DE Node's TESK since it was added the same
+day, [generic-issues#126][gi-126]), and Conquest's service client may name the user
 that it acts for (`on_behalf_of: true`, header `X-On-Behalf-Of`). What it
 passes, to whom and why is in [Identity of submitters at the
 Nodes](../policies.md#identity-of-submitters-at-the-nodes).
@@ -76,7 +77,7 @@ for what the roles may do):
 | Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: the resource usage per user, the execution reports and the provenance of all tasks, none of them with task content. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute`. Since 1 December 2026 (proTES 0.8.0), FOCA's permissions API is off: `/admin/access-control/permissions` returns `404`, so nobody can make themselves the owner of another user's task |
 | Other tokens | valid tokens without either group get `403 Forbidden` when they create tasks or use plugins, and see only their own tasks (none, unless their user created tasks before leaving `ECP_CLN:EOC-Compute`); the service info is public |
 | Own tasks | only the user who created a task can list, read and cancel it, also after leaving `ECP_CLN:EOC-Compute`; admins can read the provenance of any task, not the task |
-| TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since 29 November 2026: the Poiesis of the FI Node at `https://poiesis.rahtiapp.fi` and of the CZ Node at `https://poiesis.dyn.cloud.e-infra.cz`, both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)) |
+| TES services | since 26 November 2026: the TESK of the FI Node at `https://tesk.rahtiapp.fi` and the TESK of the CZ Node at `https://tesk.dyn.cloud.e-infra.cz`, both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since 29 November 2026: the Poiesis of the FI Node at `https://poiesis.rahtiapp.fi` and of the CZ Node at `https://poiesis.dyn.cloud.e-infra.cz`, both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)); since 3 December 2026: the TESK of the DE Node, at BIH, at `https://eoc-tesk.bihealth.org`, with `auth: client_credentials` (BIH runs it with TESK chart 0.4.0 and tesk-api 2.0.0 and lists proTES' client among its token clients, [generic-issues#170][gi-170]) |
 | Plugins | none configured (the service info lists no capabilities) |
 
 LS Login releases only the groups assigned to the client's facility, so a
@@ -92,8 +93,10 @@ role.
 
 proTES has an LS Login client of its own (client ID above). Since
 26 November 2026, it sends a token of that client (OAuth 2.0 client
-credentials) to both TESKs, which require LS Login tokens
-([generic-issues#111][gi-111], [generic-issues#138][gi-138]).
+credentials) to the TESKs of the FI and CZ Nodes, and since
+3 December 2026 to the TESK of the DE Node, which all require LS Login
+tokens ([generic-issues#111][gi-111], [generic-issues#138][gi-138],
+[generic-issues#126][gi-126]).
 
 ### API keys for Poiesis
 
@@ -194,4 +197,6 @@ To roll back, that is, to take both Poiesis out of the gateway:
 
 [gi-46]: <https://github.com/elixir-cloud-aai/generic-issues/issues/46>
 [gi-111]: <https://github.com/elixir-cloud-aai/generic-issues/issues/111>
+[gi-126]: <https://github.com/elixir-cloud-aai/generic-issues/issues/126>
+[gi-170]: <https://github.com/elixir-cloud-aai/generic-issues/issues/170>
 [gi-190]: <https://github.com/elixir-cloud-aai/generic-issues/issues/190>

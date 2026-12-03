@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ---
 
 # Tutorial: End to End Across Nodes
@@ -8,14 +8,15 @@ last_verified: 2026-12-02
 
 This tutorial is for researchers who want to see the whole of ELIXIR
 On-Cloud at work, on the live services, from their own terminal. You log in
-with LS Login, run jobs at two ELIXIR Nodes, Finland (FI, at CSC) and the
-Czech Republic (CZ, at CERIT-SC), and check where they ran and what they
-returned:
+with LS Login, run jobs at the ELIXIR Nodes Finland (FI, at CSC), the
+Czech Republic (CZ, at CERIT-SC) and, for the tasks of part 1, Germany (DE,
+at BIH), and check where they ran and what they returned:
 
 - **Part 1: tasks.** Small [GA4GH TES][ga4gh-tes] tasks, sent to the TES
   gateway of the deployment, [proTES](../operators/services/protes.md):
-  one pinned to each of the four TES services behind it (TESK and Poiesis,
-  at each Node), and one that proTES places itself.
+  one pinned to each of the five TES services behind it (TESK and Poiesis
+  at the FI and CZ Nodes, TESK at the DE Node), and one that proTES places
+  itself.
 - **Part 2: workflows.** A Nextflow and a WDL workflow, sent to the
   [GA4GH WES][ga4gh-wes] service Conquest, at the CZ Node. Conquest sends
   the tasks of each workflow through proTES to the Nodes.
@@ -81,7 +82,7 @@ jq -r '.name, .version, (.backends[].url)' protes-service-info.json
 curl -sS "$WES/service-info" | jq '.name, .workflow_type_versions'
 ```
 
-**Check:** proTES names itself and lists the four TES services that it
+**Check:** proTES names itself and lists the five TES services that it
 forwards tasks to, under `backends`:
 
 ```text
@@ -91,11 +92,13 @@ https://tesk.rahtiapp.fi
 https://tesk.dyn.cloud.e-infra.cz
 https://poiesis.rahtiapp.fi
 https://poiesis.dyn.cloud.e-infra.cz
+https://eoc-tesk.bihealth.org
 ```
 
 These are the TESK and the Poiesis of the FI Node, at CSC
 (`*.rahtiapp.fi`), and of the CZ Node, at CERIT-SC
-(`*.dyn.cloud.e-infra.cz`). Conquest answers with its name, `Conquest`,
+(`*.dyn.cloud.e-infra.cz`), and the TESK of the DE Node, at BIH
+(`eoc-tesk.bihealth.org`, since 3 December 2026). Conquest answers with its name, `Conquest`,
 and the workflow languages that it runs: Nextflow (`NFL`), Snakemake
 (`SMK`) and `WDL`, each with its versions. The version of proTES and the
 list change over time; the steps below read the list from the file.
@@ -254,13 +257,14 @@ resources; repeat the command until all are `COMPLETE`, usually within a
 minute or two.
 
 **Result:** every task is `COMPLETE`, and every pinned task ran where you
-pinned it, at both Nodes; the unpinned one ran at one of the four:
+pinned it, at each Node; the unpinned one ran at one of the five:
 
 ```text
 COMPLETE  pinned to: https://tesk.rahtiapp.fi              ran at: https://tesk.rahtiapp.fi
 COMPLETE  pinned to: https://tesk.dyn.cloud.e-infra.cz     ran at: https://tesk.dyn.cloud.e-infra.cz
 COMPLETE  pinned to: https://poiesis.rahtiapp.fi           ran at: https://poiesis.rahtiapp.fi
 COMPLETE  pinned to: https://poiesis.dyn.cloud.e-infra.cz  ran at: https://poiesis.dyn.cloud.e-infra.cz
+COMPLETE  pinned to: https://eoc-tesk.bihealth.org         ran at: https://eoc-tesk.bihealth.org
 COMPLETE  pinned to: any                                   ran at: https://poiesis.dyn.cloud.e-infra.cz
 ```
 
@@ -432,7 +436,11 @@ with `curl` on Conquest, all `COMPLETE`; an account that isn't a member of
 `ECP_CLN:EOC-Compute` got `403`, and requests without a token `401`. The
 federated learning run from Krini completed on the same day
 ([krini#133](https://github.com/elixir-cloud-aai/krini/issues/133)), with
-the example of that day. The service info and the `401` answers of step 2
+the example of that day. The TESK of the DE Node joined proTES on
+3 December 2026, after that check; tasks pinned to it through proTES passed
+proTES' integration check on that day
+([generic-issues#126](https://github.com/elixir-cloud-aai/generic-issues/issues/126)).
+The service info and the `401` answers of step 2
 were checked again when this page was written. The commands on this page,
 as written here, have not yet been run by someone who didn't write them. If
 you follow this tutorial, please tell us what didn't work: in the
