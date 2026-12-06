@@ -285,7 +285,9 @@ what they mean).
 the run and of its tasks, and its outputs. Like the task details, the page
 always shows the run on the service that you listed it from. Where the
 outputs are depends on the service, for example, in a bucket of its object
-storage.
+storage. Conquest reports them as `https` addresses of its own, which
+serve the files to the run's owner only, with the owner's token (see [Read
+the outputs](tutorial-io-schema.md#7-read-the-outputs) for an example).
 
 For runs started from an I/O Schema, Krini finds the schema again by the
 run's tags (`io_schema.*`) and shows each output by its title and

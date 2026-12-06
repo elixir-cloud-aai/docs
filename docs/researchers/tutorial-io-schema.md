@@ -165,20 +165,30 @@ Open the tab **Outputs** of the run.
 **Result:** Krini shows the three outputs of the schema in its order, each
 with its title and description: **Filtered reads (BAM)**, **Index of the
 filtered reads (BAI)** and **Alignment report (HTML)**. Conquest reports
-each as an `s3://` URI in the bucket of the run. Before the run has ended,
-the tab says that the outputs are shown once it has; for a run that ended
-without completing, Krini marks the outputs that are there as partial, and
-names those that are missing.
+each as an `https` address of its own, for example
+`https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/<key>`.
+Before the run has ended, the tab says that the outputs are shown once it
+has; for a run that ended without completing, Krini marks the outputs that
+are there as partial, and names those that are missing.
 
-!!! note "No viewers and downloads on Conquest yet"
-    The schema asks for an HTML viewer for the report, and a file can be
-    downloaded where the service offers a way to fetch it. Conquest keeps the
-    files in its object storage and offers no address for your browser to
-    fetch them yet, so Krini shows the outputs with their titles,
-    descriptions and URIs only. An owner-checked route for run files at
-    Conquest is in the works
-    ([generic-issues#198](https://github.com/elixir-cloud-aai/generic-issues/issues/198));
-    with it, Krini can show the report and offer the files for download.
+To download an output, use its address. Conquest serves the files of a run
+only to the run's owner, with the owner's token, and redirects to a download
+link of the file in its object storage that is valid for 5 minutes. With
+the command line, for example:
+
+```bash
+curl -L -H "Authorization: Bearer $TOKEN" -o report.html \
+  "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/<key>"
+```
+
+Use the address that Krini shows, and an access token from [Copy your
+access token](krini.md#copy-your-access-token).
+
+!!! note "The report may not show inside Krini"
+    The schema asks for an HTML viewer for the report. The object storage
+    of Conquest doesn't allow your browser to fetch files from other web
+    pages (CORS), so viewers inside Krini, such as the HTML report or a
+    table, may not render. Download the file instead.
 
 Runs from an uploaded schema can't find their schema again; their outputs
 show as Conquest reports them, and the page says why. So do runs whose
