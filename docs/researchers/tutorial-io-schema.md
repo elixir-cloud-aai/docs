@@ -13,8 +13,9 @@ reads the schema from the tool registry of ELIXIR On-Cloud, shows a form
 for the inputs, builds the [GA4GH WES][ga4gh-wes] run request, and later
 shows the outputs of the run by their titles. The run goes to Conquest, the
 WES service of the CZ Node at CERIT-SC, which sends the jobs of the workflow
-to TES services. It takes about 20 minutes, and you need nothing but a web
-browser.
+to TES services. It takes about 20 minutes, and you need a web browser;
+until downloads from Krini are rolled out, also Bash and `curl` to download
+the outputs (see [step 7](#7-read-the-outputs)).
 
 The flow uses only deployed services: the workflow and its schema are in
 the TRS-Filer of ELIXIR On-Cloud, the form comes from Krini, and the run
@@ -46,6 +47,8 @@ You need:
 - **Access to Conquest,** the WES service of the CZ Node. Conquest accepts
   the members of `ECP_CLN:EOC-Compute`. If it answers `401` or `403`, write
   to [cloud-service@elixir-europe.org][elixir-on-cloud-email].
+- **Bash and `curl`,** to download the outputs, until downloads from Krini
+  are rolled out (see [step 7](#7-read-the-outputs)).
 
 ## 2. What the I/O Schema says
 
@@ -185,16 +188,26 @@ in your browser doesn't work, because the browser doesn't send your token
     Krini shows the addresses only; download the files with the command
     line as below.
 
-With the command line, Conquest redirects to the download link (`curl -L`
-follows it), for example:
+With the command line (Bash and `curl`), ask Conquest with your token for
+the download link, then download the file from that link without your
+token. Use the address that Krini shows, and paste your access token from
+[Copy your access token](krini.md#copy-your-access-token) when `read` waits
+for it:
 
 ```bash
-curl -L -H "Authorization: Bearer $TOKEN" -o report.html \
-  "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/<key>"
+ADDRESS="https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/<key>"
+read -rs TOKEN  # paste the token, then press Enter
+# The token goes into a file that only you can read, not into the
+# arguments of curl, which other users of the computer could see
+( umask 077; printf 'Authorization: Bearer %s\n' "$TOKEN" > auth-header.txt )
+LINK=$(curl -fsS -H @auth-header.txt -o /dev/null -w '%{redirect_url}' "$ADDRESS")
+rm auth-header.txt
+curl -fsS -o report.html "$LINK"
 ```
 
-Use the address that Krini shows, and an access token from [Copy your
-access token](krini.md#copy-your-access-token).
+The link is valid for 5 minutes. `curl -f` stops with an error, and saves
+nothing, if Conquest refuses your token (`401` or `403`) or the link has
+expired; copy a new token, or ask for a new link.
 
 !!! note "The report may not show inside Krini"
     The schema asks for an HTML viewer for the report. The object storage
