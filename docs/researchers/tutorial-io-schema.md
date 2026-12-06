@@ -171,10 +171,22 @@ Before the run has ended, the tab says that the outputs are shown once it
 has; for a run that ended without completing, Krini marks the outputs that
 are there as partial, and names those that are missing.
 
-To download an output, use its address. Conquest serves the files of a run
-only to the run's owner, with the owner's token, and redirects to a download
-link of the file in its object storage that is valid for 5 minutes. With
-the command line, for example:
+Conquest serves the files of a run only to the run's owner, with the
+owner's token. To download an output in Krini, use the download that Krini
+offers next to it: Krini asks Conquest, with your token, for a download
+link of the file in Conquest's object storage, valid for 5 minutes, and
+your browser downloads the file from there. Opening the address directly
+in your browser doesn't work, because the browser doesn't send your token
+(`401 Unauthorized`).
+
+!!! note "Being rolled out"
+    Downloads from Krini need a new Conquest version and a new Krini
+    version, both on their way to the deployment. Until they are there,
+    Krini shows the addresses only; download the files with the command
+    line as below.
+
+With the command line, Conquest redirects to the download link (`curl -L`
+follows it), for example:
 
 ```bash
 curl -L -H "Authorization: Bearer $TOKEN" -o report.html \
