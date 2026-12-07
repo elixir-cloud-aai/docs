@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-25
+last_verified: 2026-12-07
 ---
 
 # TRS-Filer
@@ -26,12 +26,12 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 
 ## In the ELIXIR On-Cloud
 
-As of November 2026:
+As of December 2026:
 
 | What | Value |
 |---|---|
 | Address | <https://trs-filer.rahtiapp.fi/ga4gh/trs/v2> |
-| Version | A development build after the release 0.5.0, with TRS 2.0.2 and tokens for writes, as in the next release, 0.6.0 (0.5.0 reports TRS 2.0.1 and has no authentication); its service info gives the exact version |
+| Version | 0.6.0 (TRS 2.0.2) |
 | Environment | `test` |
 | Reads | public, without a token |
 | Writes | with LS Login access tokens, under the same access rules as the [Cloud Registry](../using-cloud-registry.md) |

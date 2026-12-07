@@ -60,18 +60,18 @@ not written down yet: follow [Tutorial: Onboard a Data
 Centre](data-centre-onboarding-tutorial.md). What the data products
 protect themselves depends on their version:
 
-- **TRS-Filer 0.5.0**, the current release, has no authentication: all of
-  its endpoints, writes (`POST`, `PUT`, `DELETE`) included, are open to
-  anyone who reaches it (see its [access
-  control][trsfiler-access-control-050] page). Its writes MUST be
-  restricted in front of it (see [Security](#security)).
-- **TRS-Filer from 0.6.0**, the next release, requires access tokens of the
+- **TRS-Filer 0.5.0** and earlier have no authentication: all of
+  their endpoints, writes (`POST`, `PUT`, `DELETE`) included, are open to
+  anyone who reaches them (see the [access
+  control][trsfiler-access-control-050] page of 0.5.0). Their writes MUST
+  be restricted in front of them (see [Security](#security)).
+- **TRS-Filer from 0.6.0**, the current release, requires access tokens of the
   issuers that the deployment trusts for all writes, keeps reads public
   unless the deployment requires login for them, and has owners and
-  maintainers of tools and admins (see the [access
-  control][trsfiler-access-control-latest] page of its default branch). The
+  maintainers of tools and admins (see its [access
+  control][trsfiler-access-control-060] page). The
   [TRS-Filer of the deployment](services/trsfiler.md#in-the-elixir-on-cloud)
-  runs a development build with these rules.
+  runs 0.6.0.
 - **DRS-Filer** has no release yet. On its default branch, writes require
   an access token and the admin role, and access URLs require login by
   default; owners and maintainers of objects are still missing
@@ -242,8 +242,10 @@ for products whose service info can't be set yet.
   tesk-api.
 - A TRS-Filer 0.5.0 or earlier, which has no authentication, MUST be
   set up so that only trusted clients can write (`POST`, `PUT`, `DELETE`),
-  for example, by your Ingress controller or a proxy (see [Restrict
-  writes](data-centre-onboarding-tutorial.md#restrict-writes)). From 0.6.0,
+  for example, by your Ingress controller or a proxy (see [Ingress and
+  Route][trsfiler-ingress-050] of 0.5.0), or be upgraded to 0.6.0 (see
+  [Tutorial: Onboard a Data
+  Centre](data-centre-onboarding-tutorial.md#3-deploy-trs-filer)). From 0.6.0,
   TRS-Filer requires access tokens for writes itself (see
   [Authentication](#authentication)).
 - You SHOULD report security problems of ELIXIR On-Cloud software
@@ -421,4 +423,5 @@ rules of their own.
 [tesk-api-claim-security]: <https://tesk.readthedocs.io/en/latest/tesk-api/access-control/#trust-implications>
 [tesk-upgrading]: <https://tesk.readthedocs.io/en/latest/upgrading/>
 [trsfiler-access-control-050]: <https://trs-filer.readthedocs.io/en/v0.5.0/access-control/>
-[trsfiler-access-control-latest]: <https://trs-filer.readthedocs.io/en/latest/access-control/>
+[trsfiler-access-control-060]: <https://trs-filer.readthedocs.io/en/v0.6.0/access-control/>
+[trsfiler-ingress-050]: <https://trs-filer.readthedocs.io/en/v0.5.0/deployment/#ingress-and-route>
