@@ -160,6 +160,13 @@ EOC-Compute entitlement, compute access
     [Apply for compute
     access](researchers/index.md#apply-for-compute-access).
 
+Service client
+:   A client, such as a gateway, that a TES or WES service lists by issuer
+    and client ID and lets create jobs with a token of its own (client
+    credentials), in place of a user's group membership. It owns the jobs
+    that it creates. See [Access control for
+    compute](operators/policies.md#access-control-for-compute).
+
 ## Tools for users
 
 Krini
