@@ -13,9 +13,8 @@ reads the schema from the tool registry of ELIXIR On-Cloud, shows a form
 for the inputs, builds the [GA4GH WES][ga4gh-wes] run request, and later
 shows the outputs of the run by their titles. The run goes to Conquest, the
 WES service of the CZ Node at CERIT-SC, which sends the jobs of the workflow
-to TES services. It takes about 20 minutes, and you need a web browser;
-until downloads from Krini are rolled out, also Bash and `curl` to download
-the outputs (see [step 7](#7-read-the-outputs)).
+to TES services. It takes about 20 minutes, and you need nothing but a web
+browser.
 
 The flow uses only deployed services: the workflow and its schema are in
 the TRS-Filer of ELIXIR On-Cloud, the form comes from Krini, and the run
@@ -23,15 +22,13 @@ happens on Conquest. The [I/O Schema proposal][io-schema-repo] has a demo
 of the same flow that runs on one computer; this page is the same flow on
 the real stack.
 
-!!! note "Coming to the portal"
+!!! note "Development version of Krini"
     The forms from I/O Schemas are new in Krini and not yet part of a Krini
-    release. They come to <https://portal.elixir-on.cloud> with the next
-    deployment of Krini's development version (Krini issues
+    release: <https://portal.elixir-on.cloud> runs a development version of
+    Krini that has them (Krini issues
     [krini#47](https://github.com/elixir-cloud-aai/krini/issues/47) and
     [krini#132](https://github.com/elixir-cloud-aai/krini/issues/132)).
-    Until then, the panel **Workflow from a tool registry** of step 4 is
-    missing, and you can follow this page only as a description. Krini 0.1.0
-    and the [Krini user guide](krini.md) describe the plain form.
+    Details may change before the release.
 
 !!! warning "Synthetic or public data only"
     The deployment is a sandbox for demos and tests. The demo file is
@@ -47,8 +44,6 @@ You need:
 - **Access to Conquest,** the WES service of the CZ Node. Conquest accepts
   the members of `ECP_CLN:EOC-Compute`. If it answers `401` or `403`, write
   to [cloud-service@elixir-europe.org][elixir-on-cloud-email].
-- **Bash and `curl`,** to download the outputs, until downloads from Krini
-  are rolled out (see [step 7](#7-read-the-outputs)).
 
 ## 2. What the I/O Schema says
 
@@ -93,7 +88,9 @@ https://trs-filer.rahtiapp.fi/ga4gh/trs/v2/tools/ga4gh-io-schema-demo/versions/1
    trust: Krini sends it your token.
 
 **Check:** the sidebar menu shows **User Tier : Compute** (or **Admin**),
-and Krini shows the workflow types of Conquest, among them `WDL`.
+and Krini shows the workflow types of Conquest, among them `WDL`. Without
+logging in, or without compute access, the page shows no form, only
+**Log in** with compute access to submit workflows.
 
 ## 4. Load the workflow and its schema
 
@@ -175,22 +172,23 @@ has; for a run that ended without completing, Krini marks the outputs that
 are there as partial, and names those that are missing.
 
 Conquest serves the files of a run only to the run's owner, with the
-owner's token. To download an output in Krini, use the download that Krini
-offers next to it: Krini asks Conquest, with your token, for a download
-link of the file in Conquest's object storage, valid for 5 minutes, and
-your browser downloads the file from there. Opening the address directly
-in your browser doesn't work, because the browser doesn't send your token
+owner's token. To download an output, use the download that Krini offers
+next to it: Krini asks Conquest, with your token, for a download link of
+the file in Conquest's object storage, valid for 5 minutes, and your
+browser downloads the file from there. Opening the address directly in
+your browser doesn't work, because the browser doesn't send your token
 (`401 Unauthorized`).
 
-!!! note "Being rolled out"
-    Downloads from Krini need a new Conquest version and a new Krini
-    version, both on their way to the deployment. Until they are there,
-    Krini shows the addresses only; download the files with the command
-    line as below.
+!!! note "The report may not show inside Krini"
+    The schema asks for an HTML viewer for the report. Krini reads previews
+    of reports and tables from the same download link, and the object
+    storage of Conquest doesn't allow your browser to read files for other
+    web pages (CORS). If the preview doesn't show, Krini asks you to
+    download the file instead.
 
-With the command line (Bash and `curl`), ask Conquest with your token for
-the download link, then download the file from that link without your
-token. Use the address that Krini shows, and paste your access token from
+To download an output from the command line instead (Bash and `curl`),
+ask Conquest with your token for the download link, then download the file
+from that link without your token. Use the address that Krini shows, and paste your access token from
 [Copy your access token](krini.md#copy-your-access-token) when `read` waits
 for it:
 
@@ -208,12 +206,6 @@ curl -fsS -o report.html "$LINK"
 The link is valid for 5 minutes. `curl -f` stops with an error, and saves
 nothing, if Conquest refuses your token (`401` or `403`) or the link has
 expired; copy a new token, or ask for a new link.
-
-!!! note "The report may not show inside Krini"
-    The schema asks for an HTML viewer for the report. The object storage
-    of Conquest doesn't allow your browser to fetch files from other web
-    pages (CORS), so viewers inside Krini, such as the HTML report or a
-    table, may not render. Download the file instead.
 
 Runs from an uploaded schema can't find their schema again; their outputs
 show as Conquest reports them, and the page says why. So do runs whose
@@ -238,13 +230,17 @@ The run data at Conquest is deleted automatically after a while.
 ## How this tutorial was tested
 
 The tool and its schema were read from the tool registry of ELIXIR On-Cloud
-on 6 December 2026. The steps follow the Krini changes that bring the forms
-and the outputs ([krini#155](https://github.com/elixir-cloud-aai/krini/pull/155)
-and [krini#156](https://github.com/elixir-cloud-aai/krini/pull/156)), and
-the components of [Cloud Components][cloud-components-repo] that Krini
-uses; Krini's end-to-end tests run the same flow against a mock tool
-registry. The steps have not yet been run end to end at the portal. If you
-follow this tutorial, please tell us what didn't work: in the
+on 6 December 2026. On 7 December 2026, without logging in, the portal
+listed the tool registry and loaded the demo tool with its schema through
+Krini, and Conquest listed WDL 1.1 and refused its run-files addresses
+without a token. The steps that need a login (3 to 7) follow the Krini
+changes that bring the forms and the outputs
+([krini#155](https://github.com/elixir-cloud-aai/krini/pull/155) and
+[krini#156](https://github.com/elixir-cloud-aai/krini/pull/156)), and the
+components of [Cloud Components][cloud-components-repo] that Krini uses;
+Krini's end-to-end tests run the same flow against a mock tool registry.
+They have not yet been run end to end at the portal with a member account.
+If you follow this tutorial, please tell us what didn't work: in the
 [Discussions][elixir-on-cloud-forum] or in an issue in the [docs
 repository](https://github.com/elixir-cloud-aai/docs/issues).
 

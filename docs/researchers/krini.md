@@ -12,8 +12,11 @@ tasks and [GA4GH WES][ga4gh-wes] workflows on them with your own access
 token, and follow your runs. This page shows how, and says what doesn't
 work yet.
 
-The portal runs Krini 0.1.0 (see its [release
-notes](https://github.com/elixir-cloud-aai/krini/releases/tag/v0.1.0)).
+The portal runs a development version of Krini after 0.1.0 (see the 0.1.0
+[release
+notes](https://github.com/elixir-cloud-aai/krini/releases/tag/v0.1.0)),
+which adds [workflows from I/O
+Schemas](#run-a-workflow-from-its-io-schema).
 Krini's own [documentation](https://krini.readthedocs.io/en/v0.1.0/) has a
 short user guide and the guides for operators and developers. The old
 address `https://krini.rahtiapp.fi` leads to the same Krini; logging in
@@ -249,9 +252,9 @@ With a WES service in the list and [compute access](#before-you-start):
 
 ### Run a workflow from its I/O Schema
 
-!!! note "Coming to the portal"
-    This part is new in Krini and not yet part of a Krini release; it comes
-    to the portal with the next deployment of Krini's development version.
+!!! note "Development version of Krini"
+    This part is new in Krini and not yet part of a Krini release; the
+    portal runs a development version of Krini that has it.
 
 A [GA4GH I/O Schema](https://github.com/elixir-cloud-aai/ga4gh-io-schema)
 describes the inputs and outputs of a workflow. For a workflow with one,
@@ -293,8 +296,8 @@ For runs started from an I/O Schema, Krini finds the schema again by the
 run's tags (`io_schema.*`) and shows each output by its title and
 description, and the outputs of runs that didn't complete as partial (see
 [Read the outputs](tutorial-io-schema.md#7-read-the-outputs) in the
-tutorial). Like the forms, this comes to the portal with the next
-deployment of Krini.
+tutorial). Krini offers each such output for download, and previews
+tables and reports where the service's storage allows it.
 
 ## Copy your access token
 
@@ -329,11 +332,6 @@ The token expires after a while; copy a new one when a service answers
 
 These are planned in the [Krini repository][krini-repo], not available yet:
 
-- Forms for workflow inputs, built from the workflow's I/O Schema
-  ([krini#47](https://github.com/elixir-cloud-aai/krini/issues/47)), and
-  the outputs of such runs by their titles
-  ([krini#132](https://github.com/elixir-cloud-aai/krini/issues/132)): see
-  [Run a workflow from its I/O Schema](#run-a-workflow-from-its-io-schema).
 - For tasks through the proTES gateway: where a task ran
   ([krini#48](https://github.com/elixir-cloud-aai/krini/issues/48)), and
   which gateway plugins to use
