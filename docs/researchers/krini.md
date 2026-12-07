@@ -32,6 +32,7 @@ there takes you to the portal address.
 | Follow your tasks | [A list of tasks, and the details of each](#follow-your-tasks) | What a service lists depends on the service. |
 | Run a workflow | [A form for WES runs](#run-a-workflow) | Two WES services are listed; none runs CWL yet (see [Which WES services you can use](#which-wes-services-you-can-use)). |
 | Follow your workflow runs | [A list of runs, and the details of each](#follow-your-workflow-runs) | As above. |
+| Read the logs, previews and provenance of a run | [The details of a run](#logs-previews-and-provenance-of-a-run), with your token | Only for services that serve the files of a run, as Conquest does; only your own runs. |
 | Use your token elsewhere | [Copy your access token](#copy-your-access-token) | Only while you are logged in. |
 
 ## Before you start
@@ -290,14 +291,55 @@ always shows the run on the service that you listed it from. Where the
 outputs are depends on the service, for example, in a bucket of its object
 storage. Conquest reports them as `https` addresses of its own, which
 serve the files to the run's owner only, with the owner's token (see [Read
-the outputs](tutorial-io-schema.md#7-read-the-outputs) for an example).
+the outputs](tutorial-io-schema.md#8-read-the-outputs) for an example).
 
 For runs started from an I/O Schema, Krini finds the schema again by the
 run's tags (`io_schema.*`) and shows each output by its title and
 description, and the outputs of runs that didn't complete as partial (see
-[Read the outputs](tutorial-io-schema.md#7-read-the-outputs) in the
+[Read the outputs](tutorial-io-schema.md#8-read-the-outputs) in the
 tutorial). Krini offers each such output for download, and previews
-tables and reports where the service's storage allows it.
+tables and reports.
+
+### Logs, previews and provenance of a run
+
+For a service that serves the files of a run by addresses of its own, as
+Conquest does, Krini reads them with your token:
+
+- **Run Log:** the log of the workflow engine. Conquest saves it every 30
+  seconds while the run is running, so you can follow it.
+- **Task Logs:** the jobs of the run, each with its standard output and
+  error. Conquest saves them from the TES service when the job ends; what
+  they hold depends on the TES service (TESK, for example, reports both
+  streams as standard output).
+- **Provenance:** for jobs that went through proTES, the system logs of
+  the job name its provenance record, proTES' record of where it routed
+  the job. Conquest saves a copy with the outputs of the run, since at
+  proTES the job's owner is Conquest, which sent it (in proTES 0.8.0, the
+  administrators of proTES can read the records too; see [Read the logs
+  and provenance of the
+  jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)).
+  **View** shows the record in Krini, **Download** saves it as a JSON
+  file.
+- **Previews:** reports and tables are shown in the page; HTML reports
+  only in a sandboxed frame, in which none of their scripts run, though
+  images that a report links from other web sites still load. Files
+  above the service's limit for previews (2 MiB at Conquest) aren't
+  previewed: Krini says that the file is too large to preview, and you
+  download it instead.
+- **Downloads:** Krini asks the service for a short-lived link to the
+  file (5 minutes at Conquest), and your browser downloads the file from
+  there.
+
+Logs show their last 64 KiB; a longer log starts with a line that says so
+and gives its size. A log that isn't there yet shows as "Log not available
+yet". While the run hasn't ended, Krini loads it again every 15 seconds:
+its state, its jobs and the logs that weren't there yet; **Refresh** above
+the run loads it again at once. [Read the logs and provenance of the
+jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)
+walks you through them.
+
+Only the run's owner can read these files: Conquest has no view of other
+people's runs for administrators.
 
 ## Copy your access token
 
