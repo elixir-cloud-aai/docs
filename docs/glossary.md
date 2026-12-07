@@ -52,6 +52,12 @@ TRS
 :   [GA4GH Tool Registry Service][ga4gh-trs] API: it lists tools and
     workflows.
 
+I/O Schema
+:   A JSON Schema profile that describes the inputs and outputs of a
+    workflow, so that portals can build forms for them and show the
+    outputs. See the [GA4GH I/O Schema proposal](https://github.com/elixir-cloud-aai/ga4gh-io-schema)
+    and [Tutorial: Run a Workflow from Its I/O Schema](researchers/tutorial-io-schema.md).
+
 DRS
 :   [GA4GH Data Repository Service][ga4gh-drs] API: it serves data
     objects.
