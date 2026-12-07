@@ -102,6 +102,7 @@ nav:
     - "Onboarding": "operators/onboarding.md"
     - "Tutorial: Onboard a Node": "operators/node-onboarding-tutorial.md"
     - "Tutorial: Onboard a Data Centre": "operators/data-centre-onboarding-tutorial.md"
+    - "Build Your Own Federation": "operators/build-your-own-federation.md"
     - "Policies and Requirements": "operators/policies.md"
     - "Central Addresses": "operators/addresses.md"
     - "LS Login": "operators/ls-login.md"

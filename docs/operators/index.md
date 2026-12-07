@@ -50,6 +50,9 @@ today. Write to the admins at
 4. Optional: deploy more [services](services/index.md), and connect your own
    services to [LS Login](ls-login.md).
 
+To set up a federation of your own with the same products instead, see
+[Build Your Own Federation](build-your-own-federation.md).
+
 ## Pages in this section
 
 | Page | What it covers |
@@ -59,6 +62,7 @@ today. Write to the admins at
 | [Onboarding](onboarding.md) | The steps for a Node to join the federation. |
 | [Tutorial: Onboard a Node](node-onboarding-tutorial.md) | Step by step, from a cluster to a registered, verified TES service behind the gateway. |
 | [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md) | Step by step, from a cluster to storage for tasks and a registered, verified TRS service. |
+| [Build Your Own Federation](build-your-own-federation.md) | The parts, trust model and steps to set up a federation of your own with the same products and patterns, instead of joining this one. |
 | [Automatic Upgrades](automatic-upgrades.md) | How a service installs the patch releases of its product by itself with Pubgrade and Pubgrade-Sidecar, how to restrict, check and roll back these upgrades, and what runs at our Nodes. |
 | [Cloud Registry](cloud-registry.md) | The settings of the deployment's registry, for the admins who run it. |
 | [Using the Cloud Registry](using-cloud-registry.md) | How to look up, register and maintain services, and what the labels mean. |
