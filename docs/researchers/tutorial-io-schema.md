@@ -11,7 +11,8 @@ parameters by hand. The workflow comes with a [GA4GH I/O
 Schema][io-schema-repo], which describes its inputs and outputs. Krini
 reads the schema from the tool registry of ELIXIR On-Cloud, shows a form
 for the inputs, builds the [GA4GH WES][ga4gh-wes] run request, and later
-shows the outputs of the run by their titles. The run goes to Conquest, the
+shows the logs of the run and of its jobs, the provenance of the jobs, and
+the outputs of the run by their titles. The run goes to Conquest, the
 WES service of the CZ Node at CERIT-SC, which sends the jobs of the workflow
 to TES services. It takes about 20 minutes, and you need nothing but a web
 browser.
@@ -145,20 +146,59 @@ parameters with the names that WDL expects (for example,
 Krini also writes where the schema came from into the tags of the run:
 `io_schema.source` (here `trs`), `io_schema.trs_url`, `io_schema.tool_id`,
 `io_schema.version_id` and `io_schema.descriptor_type`. With them, it
-finds the schema again when you open the run (step 7).
+finds the schema again when you open the run (step 8).
 
-## 6. Follow the run and its jobs
+## 6. Follow the run and its log
 
 1. Open **Workflows** again. Your run is in the list with its state (see
    [Follow your workflow runs](krini.md#follow-your-workflow-runs)).
 2. Select **View Details** for your run.
-3. Open the tab **Task Logs**. Conquest runs each step of the workflow as a
-   job on a TES service and lists them page by page; Krini shows each job
-   with its name, ID, start and end time, exit code, the address of its TES
-   task, and its logs, which Krini fetches when you open the job.
+3. Open the tab **Run Log**. It shows the log of the workflow engine
+   (its standard output and error), which you can read while the run is
+   running: Conquest saves the log so far every 30 seconds, and Krini
+   loads the run again every 15 seconds until it has ended. **Refresh**
+   above the run loads it again at once.
 4. Wait until the state of the run is `COMPLETE`.
 
-## 7. Read the outputs
+**Result:** the log grows while the run runs, about half a minute behind
+the engine. Until Conquest has saved the log for the first time, the tab
+shows "Log not available yet". A long log shows only its last 64 KiB,
+with a first line that says so and gives the size of the whole log.
+
+## 7. Read the logs and provenance of the jobs
+
+Conquest runs each step of the workflow as a job, and sends the jobs
+through the TES gateway proTES to TES services at the Nodes.
+
+1. Open the tab **Task Logs**. Krini lists the jobs of the run, page by
+   page, each with its name, ID, start and end time, exit code and the
+   address of the job at the TES service.
+2. Open a job. Its logs show the standard output and standard error of
+   the job, which Conquest saves from the TES service when the job ends.
+   What they hold depends on the TES service: TESK, for example, reports
+   both streams together as standard output and leaves standard error
+   empty. Long logs show their end, as the run log does.
+3. Read the system logs of the job. They say where the job ran: its state
+   at the TES service, the service (`endpoint`) and the ID of the job
+   there (`remote task`), and a line `provenance:` with the address of
+   the job's provenance record.
+4. Next to the provenance record, select **View** to read it in Krini, or
+   **Download** to save it as a JSON file.
+
+**Result:** the provenance record is proTES' record of the job: to which
+TES service it routed the job, and its attempts there. proTES shows it
+only to the owner of the job, and the owner there is Conquest, which sent
+the job for you. So when a job ends, Conquest fetches the record and saves
+a copy with the outputs of your run, where only you can read it.
+
+A job's logs and its provenance record appear a few seconds after the job
+has ended; until then, a log that isn't there yet shows as "Log not
+available yet". A job whose TES service reports no output has no logs.
+If Conquest couldn't save the logs or the record, the system logs say why
+(`executor logs not stored: <reason>` or `provenance not attached:
+<reason>`).
+
+## 8. Read the outputs
 
 Open the tab **Outputs** of the run.
 
@@ -179,12 +219,16 @@ browser downloads the file from there. Opening the address directly in
 your browser doesn't work, because the browser doesn't send your token
 (`401 Unauthorized`).
 
-!!! note "The report may not show inside Krini"
-    The schema asks for an HTML viewer for the report. Krini reads previews
-    of reports and tables from the same download link, and the object
-    storage of Conquest doesn't allow your browser to read files for other
-    web pages (CORS). If the preview doesn't show, Krini asks you to
-    download the file instead.
+The schema asks for an HTML viewer for the report, so Krini previews
+**Alignment report (HTML)** in the tab: it reads the file from Conquest
+with your token and shows it in a sandboxed frame, in which none of the
+report's scripts run. Conquest sends files for previews (and logs) only up
+to 2 MiB; for a larger file, Krini says that it is too large to preview,
+and you download it instead.
+
+Conquest gives the logs, outputs and provenance records of a run only to
+the run's owner; it has no view of other people's runs for
+administrators.
 
 To download an output from the command line instead (Bash and `curl`),
 ask Conquest with your token for the download link, then download the file
@@ -211,7 +255,7 @@ Runs from an uploaded schema can't find their schema again; their outputs
 show as Conquest reports them, and the page says why. So do runs whose
 schema can't be loaded, and runs from the plain form.
 
-## 8. Clean up
+## 9. Clean up
 
 - Log out of Krini (see [Log in](krini.md#log-in)).
 
@@ -233,12 +277,18 @@ The tool and its schema were read from the tool registry of ELIXIR On-Cloud
 on 6 December 2026. On 7 December 2026, without logging in, the portal
 listed the tool registry and loaded the demo tool with its schema through
 Krini, and Conquest listed WDL 1.1 and refused its run-files addresses
-without a token. The steps that need a login (3 to 7) follow the Krini
-changes that bring the forms and the outputs
-([krini#155](https://github.com/elixir-cloud-aai/krini/pull/155) and
-[krini#156](https://github.com/elixir-cloud-aai/krini/pull/156)), and the
-components of [Cloud Components][cloud-components-repo] that Krini uses;
-Krini's end-to-end tests run the same flow against a mock tool registry.
+without a token. The steps that need a login (3 to 8) follow the Krini
+changes that bring the forms, the outputs and the run's logs, previews and
+provenance
+([krini#155](https://github.com/elixir-cloud-aai/krini/pull/155),
+[krini#156](https://github.com/elixir-cloud-aai/krini/pull/156) and
+[krini#159](https://github.com/elixir-cloud-aai/krini/pull/159), live at
+the portal since 7 December 2026), the Conquest changes that serve them
+([conquest#22](https://github.com/elixir-cloud-aai/conquest/pull/22),
+[conquest#23](https://github.com/elixir-cloud-aai/conquest/pull/23) and
+[conquest#24](https://github.com/elixir-cloud-aai/conquest/pull/24)), and
+the components of [Cloud Components][cloud-components-repo] that Krini
+uses; Krini's end-to-end tests run the same flow against mock services.
 They have not yet been run end to end at the portal with a member account.
 If you follow this tutorial, please tell us what didn't work: in the
 [Discussions][elixir-on-cloud-forum] or in an issue in the [docs
