@@ -98,9 +98,10 @@ a task, and keeps get, list and cancel to the owner itself (see the
 ### Gateways find and try, backends decide
 
 A gateway such as proTES acts for its users, like a mail client: it finds
-TES services, picks one and keeps track of the task. It never grants
-access. Each TES service decides on its own who may run what, and a
-refusal by one service doesn't give the gateway a right elsewhere.
+TES services, picks one and keeps track of the task. It may refuse
+requests itself, for example, from users outside the group, but it never
+grants access to a TES service: each TES service decides on its own who
+may run what there.
 
 Along a chain, for example, client to WES service to TES gateway to TES
 service, each hop may narrow the set of services that a job may go to,
