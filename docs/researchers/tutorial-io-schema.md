@@ -186,10 +186,14 @@ through the TES gateway proTES to TES services at the Nodes.
    **Download** to save it as a JSON file.
 
 **Result:** the provenance record is proTES' record of the job: to which
-TES service it routed the job, and its attempts there. proTES shows it
-only to the owner of the job, and the owner there is Conquest, which sent
-the job for you. So when a job ends, Conquest fetches the record and saves
-a copy with the outputs of your run, where only you can read it.
+TES service it routed the job, and its attempts there. The owner of the
+job at proTES is Conquest, which sent the job for you, so proTES doesn't
+show you the record itself. When a job ends, Conquest fetches the record
+and saves a copy with the outputs of your run, where only you can read it.
+At proTES, the administrators of proTES 0.8.0, the version that the
+deployment runs, can read the records of all jobs too; the next release
+shows them only to a job's owner
+([proTES#568](https://github.com/elixir-cloud-aai/proTES/issues/568)).
 
 A job's logs and its provenance record appear a few seconds after the job
 has ended; until then, a log that isn't there yet shows as "Log not
@@ -225,6 +229,13 @@ with your token and shows it in a sandboxed frame, in which none of the
 report's scripts run. Conquest sends files for previews (and logs) only up
 to 2 MiB; for a larger file, Krini says that it is too large to preview,
 and you download it instead.
+
+!!! warning "Previews may load images from other web sites"
+    The frame stops a report's scripts, but not the images that it links
+    from other web sites: your browser loads them, and those sites learn
+    your IP address and the addresses that the report links. Preview
+    reports only from workflows that you trust; download the others and
+    open them without network access.
 
 Conquest gives the logs, outputs and provenance records of a run only to
 the run's owner; it has no view of other people's runs for

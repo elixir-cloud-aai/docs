@@ -314,10 +314,15 @@ Conquest does, Krini reads them with your token:
 - **Provenance:** for jobs that went through proTES, the system logs of
   the job name its provenance record, proTES' record of where it routed
   the job. Conquest saves a copy with the outputs of the run, since at
-  proTES only Conquest, which sent the job, may read it. **View** shows
-  the record in Krini, **Download** saves it as a JSON file.
+  proTES the job's owner is Conquest, which sent it (in proTES 0.8.0, the
+  administrators of proTES can read the records too; see [Read the logs
+  and provenance of the
+  jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)).
+  **View** shows the record in Krini, **Download** saves it as a JSON
+  file.
 - **Previews:** reports and tables are shown in the page; HTML reports
-  only in a sandboxed frame, in which none of their scripts run. Files
+  only in a sandboxed frame, in which none of their scripts run, though
+  images that a report links from other web sites still load. Files
   above the service's limit for previews (2 MiB at Conquest) aren't
   previewed: Krini says that the file is too large to preview, and you
   download it instead.
