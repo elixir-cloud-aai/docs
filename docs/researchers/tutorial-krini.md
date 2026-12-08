@@ -161,7 +161,8 @@ before, or none. Conquest shows only your own runs.
 ### 7. Start the workflow
 
 1. Select **Create Workflow**.
-2. Next to **Use an example**, select **Snakemake**. Krini fills in the
+2. Next to **Use an example:**, select **Snakemake** (see [Start from an
+   example](krini.md#start-from-an-example)). Krini fills in the
    form (see [Run a workflow](krini.md#run-a-workflow) for all fields):
 
     | Field | Value |
@@ -197,10 +198,9 @@ In the list of runs, select **View Details** for your run (see [Read the
 details and outputs of a
 run](krini.md#read-the-details-and-outputs-of-a-run)).
 
-**Result:** the state is `COMPLETE`, the **Run Log** shows the log of
-Snakemake, and the **Task Logs** list the four jobs (see [Logs, previews
-and provenance of a run](krini.md#logs-previews-and-provenance-of-a-run)).
-The outputs list the four files:
+**Result:** **Overview** shows the state `COMPLETE`, **Run Log** the log
+of Snakemake, and **Task Logs** the four jobs. **Outputs** lists the four
+files:
 
 ```text
 Bonjour/world.txt
@@ -209,9 +209,9 @@ Hello/world.txt
 Hola/world.txt
 ```
 
-Conquest serves each as an `https` address of its own, to you only, with
-your token: download a file with the download that Krini offers next to
-it. `Hello/world.txt` holds one line:
+Conquest serves each by an `https` address of its own, to you only, with
+your token: download a file with the link that Krini offers for it.
+`Hello/world.txt` holds one line:
 
 ```text
 Hello, World!
