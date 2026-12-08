@@ -368,8 +368,9 @@ def load_tracked(name: str, data: Any, where: str) -> Tracked:
     if not strings(readthedocs, PROJECT):
         raise CheckError(f"{where}: readthedocs must be a list of project slugs")
     images = data.get("images", [])
+    # The pattern of image references adds an optional `docker.io/` itself
     if not strings(images, IMAGE) or any(
-        image.lower().startswith("docker.io/") for image in images
+        image.split("/", 1)[0].lower() == "docker.io" for image in images
     ):
         raise CheckError(
             f"{where}: images must be a list of image names without tag and "
@@ -489,7 +490,9 @@ def image_pattern(images: Iterable[str]) -> re.Pattern[str] | None:
         return None
     alternatives = "|".join(re.escape(name) for name in names)
     return re.compile(
-        rf"(?<![\w./-])(?:docker\.io/)?(?P<image>{alternatives}):(?P<ref>[\w][\w.-]*)",
+        # Also right after `oci://`, as in `gh attestation verify oci://...`
+        rf"(?:(?<=oci://)|(?<![\w./-]))(?:docker\.io/)?"
+        rf"(?P<image>{alternatives}):(?P<ref>[\w][\w.-]*)",
         re.IGNORECASE,
     )
 
@@ -676,6 +679,94 @@ def release_link(repo: str, tag: str) -> str:
     return f"[{code(tag)}](https://github.com/{repo}/releases/tag/{quoted})"
 
 
+def series(
+    tracked: Tracked, releases: list[Release]
+) -> tuple[dict[str, tuple[Key, str]], Finding | None]:
+    """Finds the latest releases of a repository and checks its tag scheme.
+
+    Args:
+        tracked: The repository's configuration.
+        releases: Its releases.
+
+    Returns:
+        The version key and tag of the latest release by tag prefix, from
+        `latest_releases`, and a finding if the newest release (by date)
+        isn't a version with one of the prefixes, e.g. after a change of
+        the tag scheme.
+    """
+    dated = [item for item in releases if item.published]
+    finding = None
+    if dated:
+        last = max(dated, key=lambda item: item.published)
+        if split_tag(last.tag, tracked.tag_prefixes) is None:
+            finding = Finding(
+                code(tracked.name),
+                f"newest release {code(last.tag)} is not a version with one of "
+                "the `tag_prefixes` in `release-check.toml`",
+            )
+    return latest_releases(releases, tracked), finding
+
+
+def grouped(subject: str, problem: str, cited: list[Pin]) -> Finding:
+    """Builds a finding that lists the pins it concerns.
+
+    Args:
+        subject: What the problem concerns (Markdown).
+        problem: What is wrong (Markdown).
+        cited: The pins.
+
+    Returns:
+        The finding.
+    """
+    return Finding(subject, problem, tuple(detail(pin) for pin in cited))
+
+
+def config_findings(
+    config: Config, named: set[str], used: set[str], today: datetime.date
+) -> list[Finding]:
+    """Checks the configuration against the pins.
+
+    Args:
+        config: The configuration.
+        named: The repositories that pages link, in lower case.
+        used: The allow entries that allowed a pin.
+        today: The date against which allow entries expire.
+
+    Returns:
+        Tracked and ignored repositories that no page links, and allow
+        entries that are expired or not needed.
+    """
+    findings = [
+        Finding(code(tracked.name), "no page links it; remove it from `tracked`")
+        for key, tracked in config.tracked.items()
+        if key not in named
+    ]
+    findings += [
+        Finding(code(name), "no page links it; remove it from `ignored`")
+        for key, name in config.ignored_names.items()
+        if key not in named
+    ]
+    for allow in config.allow:
+        subject = f"allow {code(allow.entry)}"
+        if allow.until < today:
+            findings.append(
+                Finding(
+                    subject,
+                    f"expired on {allow.until.isoformat()} ({allow.reason}); "
+                    "update the pages or renew the entry",
+                )
+            )
+        elif allow.entry not in used:
+            findings.append(
+                Finding(
+                    subject,
+                    "no page cites that version behind the latest release; "
+                    "remove the entry",
+                )
+            )
+    return findings
+
+
 def check(
     pins: list[Pin],
     config: Config,
@@ -683,6 +774,11 @@ def check(
     today: datetime.date,
 ) -> tuple[list[Finding], int]:
     """Checks the pins against the latest releases and the configuration.
+
+    Each pin falls into one group: unlisted (its repository or Read the
+    Docs project is not configured), ignored, not a version, an unknown tag
+    scheme, a prefix without releases, current, allowed or behind. Pins
+    behind are grouped by page and product, the others by product.
 
     Args:
         pins: The pins, from `collect`.
@@ -694,7 +790,7 @@ def check(
         The findings, and the number of pins checked against a release.
     """
     latest: dict[str, dict[str, tuple[Key, str]]] = {}
-    newest: list[Finding] = []
+    scheme: list[Finding] = []
     behind: dict[tuple[str, str, str], list[Pin]] = {}
     unlisted: dict[str, list[Pin]] = {}
     unknown: dict[str, list[Pin]] = {}
@@ -722,104 +818,63 @@ def check(
         prefix, version = split
         checked += 1
         if key not in latest:
-            items = releases(tracked.name)
-            latest[key] = latest_releases(items, tracked)
-            dated = [item for item in items if item.published]
-            if dated:
-                last = max(dated, key=lambda item: item.published)
-                if split_tag(last.tag, tracked.tag_prefixes) is None:
-                    newest.append(
-                        Finding(
-                            code(tracked.name),
-                            f"newest release {code(last.tag)} matches no "
-                            "`tag_prefixes` in `release-check.toml`",
-                        )
-                    )
+            latest[key], finding = series(tracked, releases(tracked.name))
+            scheme += [finding] if finding is not None else []
         if prefix not in latest[key]:
             missing.setdefault((tracked.name, prefix), []).append(pin)
-            continue
-        if version >= latest[key][prefix][0]:
-            continue
-        allowed = [
-            allow
-            for allow in active
-            if (allow.repo, allow.prefix, allow.version) == (key, prefix, version)
-        ]
-        if allowed:
-            used.update(allow.entry for allow in allowed)
-            continue
-        behind.setdefault((pin.path, key, prefix), []).append(pin)
+        elif version < latest[key][prefix][0]:
+            allowed = {
+                allow.entry
+                for allow in active
+                if (allow.repo, allow.prefix, allow.version) == (key, prefix, version)
+            }
+            used |= allowed
+            if not allowed:
+                behind.setdefault((pin.path, key, prefix), []).append(pin)
     findings = []
     for (path, key, prefix), cited in sorted(
         behind.items(), key=lambda item: item[0][0]
     ):
         name = config.tracked[key].name
         refs = ", ".join(code(ref) for ref in sorted({pin.ref for pin in cited}))
-        tag = latest[key][prefix][1]
+        link = release_link(name, latest[key][prefix][1])
         findings.append(
-            Finding(
-                code(path),
-                f"cites {code(name)} {refs}; latest release: {release_link(name, tag)}",
-                tuple(detail(pin) for pin in cited),
+            grouped(
+                code(path), f"cites {code(name)} {refs}; latest release: {link}", cited
             )
         )
-    for cited in unlisted.values():
-        findings.append(
-            Finding(
-                code(cited[0].source),
-                "not in `release-check.toml`; add it to `tracked` or `ignored`",
-                tuple(detail(pin) for pin in cited),
-            )
+    findings += [
+        grouped(
+            code(cited[0].source),
+            "not in `release-check.toml`; add its repository to `tracked` or "
+            "`ignored`"
+            + (
+                " (Read the Docs projects and images go into `readthedocs` "
+                "and `images` of a tracked repository)"
+                if cited[0].repo is None
+                else ""
+            ),
+            cited,
         )
-    for name, cited in unknown.items():
-        findings.append(
-            Finding(
-                code(name),
-                "tag matches no `tag_prefixes` in `release-check.toml`",
-                tuple(detail(pin) for pin in cited),
-            )
+        for cited in unlisted.values()
+    ]
+    findings += [
+        grouped(
+            code(name), "tag matches no `tag_prefixes` in `release-check.toml`", cited
         )
-    for (name, prefix), cited in missing.items():
-        findings.append(
-            Finding(
-                code(name),
-                f"no release with tag prefix {code(prefix)}; fix `tag_prefixes` "
-                "or ignore the repository",
-                tuple(detail(pin) for pin in cited),
-            )
+        for name, cited in unknown.items()
+    ]
+    findings += [
+        grouped(
+            code(name),
+            f"no release with tag prefix {code(prefix)}; fix `tag_prefixes` "
+            "or ignore the repository",
+            cited,
         )
-    findings += newest
-    for key, tracked in config.tracked.items():
-        if key not in named:
-            findings.append(
-                Finding(
-                    code(tracked.name), "no page links it; remove it from `tracked`"
-                )
-            )
-    for key, name in config.ignored_names.items():
-        if key not in named:
-            findings.append(
-                Finding(code(name), "no page links it; remove it from `ignored`")
-            )
-    for allow in config.allow:
-        subject = f"allow {code(allow.entry)}"
-        if allow.until < today:
-            findings.append(
-                Finding(
-                    subject,
-                    f"expired on {allow.until.isoformat()} ({allow.reason}); "
-                    "update the pages or renew the entry",
-                )
-            )
-        elif allow.entry not in used:
-            findings.append(
-                Finding(
-                    subject,
-                    "no page cites that version behind the latest release; "
-                    "remove the entry",
-                )
-            )
-    return findings, checked
+        for (name, prefix), cited in missing.items()
+    ]
+    findings += scheme
+    return findings + config_findings(config, named, used, today), checked
 
 
 def report(findings: list[Finding], checked: int) -> str:

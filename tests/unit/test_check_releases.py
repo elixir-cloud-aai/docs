@@ -422,6 +422,10 @@ images = ["elixircloud/protes", "ghcr.io/ga4gh/ga4gh-cli"]
         ("myelixircloud/protes:0.1.0 elixircloud/protes-x:0.1.0", []),
         ("docker.io/other/protes:0.1.0", []),
         (
+            "gh attestation verify oci://docker.io/elixircloud/protes:0.8.0",
+            [("elixircloud/protes", "elixir-cloud-aai/proTES", "0.8.0")],
+        ),
+        (
             (
                 "git clone --depth 1 --branch v0.3.1 "
                 "https://github.com/elixir-cloud-aai/Pubgrade-Sidecar.git"
@@ -611,6 +615,13 @@ def test_check_prereleases_opt_in() -> None:
     assert [f.problem.split(";")[0] for f in findings] == ["cites `a/cc` `v1.0.1`"]
 
 
+UNLISTED = "not in `release-check.toml`; add its repository to `tracked` or `ignored`"
+RTD_HINT = (
+    " (Read the Docs projects and images go into `readthedocs` and `images` of a "
+    "tracked repository)"
+)
+
+
 def test_check_unlisted() -> None:
     """Reports version pins of repositories and projects that aren't configured."""
     findings, checked = run(
@@ -624,12 +635,12 @@ def test_check_unlisted() -> None:
     assert findings == [
         Finding(
             "`c/d`",
-            "not in `release-check.toml`; add it to `tracked` or `ignored`",
+            UNLISTED,
             ("`docs/a.md:1`: `v1.0.0`", "`docs/b.md:2`: `v1.0.1`"),
         ),
         Finding(
             "`x.readthedocs.io`",
-            "not in `release-check.toml`; add it to `tracked` or `ignored`",
+            UNLISTED + RTD_HINT,
             ("`docs/c.md:3`: `v1.0.0`",),
         ),
     ]
@@ -681,7 +692,8 @@ def test_check_newest_release_unknown_scheme() -> None:
     assert findings == [
         Finding(
             "`a/b`",
-            "newest release `app-2.0.0` matches no `tag_prefixes` in `release-check.toml`",
+            "newest release `app-2.0.0` is not a version with one of the `tag_prefixes` "
+            "in `release-check.toml`",
         )
     ]
 
