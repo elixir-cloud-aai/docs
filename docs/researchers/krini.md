@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-11-21
+last_verified: 2026-12-08
 ---
 
 # Use Krini
@@ -12,15 +12,26 @@ tasks and [GA4GH WES][ga4gh-wes] workflows on them with your own access
 token, and follow your runs. This page shows how, and says what doesn't
 work yet.
 
-The portal runs a development version of Krini after 0.1.0 (see the 0.1.0
-[release
-notes](https://github.com/elixir-cloud-aai/krini/releases/tag/v0.1.0)),
-which adds [workflows from I/O
-Schemas](#run-a-workflow-from-its-io-schema).
-Krini's own [documentation](https://krini.readthedocs.io/en/v0.1.0/) has a
-short user guide and the guides for operators and developers. The old
-address `https://krini.rahtiapp.fi` leads to the same Krini; logging in
-there takes you to the portal address.
+!!! info "Which Krini this page describes"
+    The portal runs a development version of Krini, not a release: the
+    image `docker.io/elixircloud/krini:sha-82aa79b44b962f7291bc6c9d77dd2637dec0e9c7`,
+    built from Krini's development branch at commit
+    [`82aa79b`](https://github.com/elixir-cloud-aai/krini/commit/82aa79b44b962f7291bc6c9d77dd2637dec0e9c7)
+    and deployed on 7 December 2026. This page describes that version.
+    Since the last release, 0.1.0 (see its [release
+    notes](https://github.com/elixir-cloud-aai/krini/releases/tag/v0.1.0)),
+    it adds [examples](#start-from-an-example) that fill the forms,
+    [federated learning runs](#run-federated-learning), [workflows from
+    I/O Schemas](#run-a-workflow-from-its-io-schema) and the [logs and
+    files of runs](#read-the-details-and-outputs-of-a-run). Once the next
+    Krini release is tagged and deployed, the portal and this page move to
+    it.
+
+Krini's own [documentation](https://krini.readthedocs.io/en/latest/) has a
+short user guide, a page about its built-in examples and the guides for
+operators and developers; its `latest` version follows Krini's development
+branch. The old address `https://krini.rahtiapp.fi` leads to the same
+Krini; logging in there takes you to the portal address.
 
 ## What works now
 
@@ -28,11 +39,13 @@ there takes you to the portal address.
 |---|---|---|
 | Look around | [The task and workflow pages](#find-your-way), without logging in | You see the services, not the forms to run tasks and workflows. |
 | Log in and out | [LS Login](#log-in) | No other login provider. |
+| Try it out | [Examples that fill the forms](#start-from-an-example) with one click | Only with [compute access](#before-you-start). |
 | Run a task | [A form for TES tasks](#run-a-task), with your token | Only with [compute access](#before-you-start). |
 | Follow your tasks | [A list of tasks, and the details of each](#follow-your-tasks) | What a service lists depends on the service. |
-| Run a workflow | [A form for WES runs](#run-a-workflow) | Two WES services are listed; none runs CWL yet (see [Which WES services you can use](#which-wes-services-you-can-use)). |
+| Run a workflow | [A form for WES runs](#run-a-workflow) | Three WES services are listed, two of which work from the portal; none runs CWL yet (see [Which WES services you can use](#which-wes-services-you-can-use)). |
+| Run federated learning | [A WES run on the NVFlare hub](#run-federated-learning), at four sites | One run at a time on the hub; no download of the model. |
 | Follow your workflow runs | [A list of runs, and the details of each](#follow-your-workflow-runs) | As above. |
-| Read the logs, previews and provenance of a run | [The details of a run](#logs-previews-and-provenance-of-a-run), with your token | Only for services that serve the files of a run, as Conquest does; only your own runs. |
+| Read the logs and outputs of a run | [The details of a run](#read-the-details-and-outputs-of-a-run), with your token | Only your own runs; how much Krini shows depends on the service. |
 | Use your token elsewhere | [Copy your access token](#copy-your-access-token) | Only while you are logged in. |
 
 ## Before you start
@@ -151,6 +164,30 @@ to open its service info.
     To find services and their addresses, see [Using the
     APIs](../partners-and-developers/apis.md#1-find-the-services).
 
+## Start from an example
+
+The fastest way to try Krini: above the forms of **Create Task** and
+**Create Workflow**, the buttons next to **Use an example:** fill the form
+with a small public example that needs no data of yours. You can submit it
+as it is, or change it first. You see the buttons only with [compute
+access](#before-you-start), like the forms.
+
+| Form | Button | What it runs |
+|---|---|---|
+| **Create Task** | **Hello world** | One executor in the image `alpine:3.22` that prints a greeting, the user ID it runs as and the date. Runs on any TES service that can pull images from Docker Hub, for example, the TES gateway. |
+| **Create Workflow** | **Nextflow** | [nextflow-io/hello](https://github.com/nextflow-io/hello): says hello in four languages, as four jobs (type `NFL`, version `DSL2`). |
+| **Create Workflow** | **Snakemake** | [nathanhaigh/snakemake-hello-world](https://github.com/nathanhaigh/snakemake-hello-world): four small shell jobs (type `SMK`, version `9.17.3`). |
+| **Create Workflow** | **WDL** | [openwdl/learn-wdl](https://github.com/openwdl/learn-wdl): greets the name it gets as its input (type `WDL`, version `1.0`). |
+| **Create Workflow** | **Federated learning** | The demo job `logreg-fedavg-4` of the NVFlare hub, at four sites (see [Run federated learning](#run-federated-learning)). |
+
+The workflow form offers only the examples whose workflow type and version
+the selected WES service runs: **Nextflow**, **Snakemake** and **WDL** on
+Conquest, **Federated learning** on the NVFlare hub. The three workflows
+run from public GitHub repositories at a fixed commit, which is in their
+engine parameters (under **Advanced Configuration**), as Conquest requires.
+Krini's page about its [examples][krini-examples] shows each of them in
+full.
+
 ## Run a task
 
 A TES task runs one or more container images, one after the other. See
@@ -160,8 +197,9 @@ A TES task runs one or more container images, one after the other. See
 1. Open **Tasks** and select **Create Task**.
 2. Choose a TES service in **Select TES Instance**, for example, **ELIXIR
    On-Cloud TES Gateway**.
-3. Fill in the form. Only the image and the command of one executor are
-   required:
+3. Fill in the form, or select **Hello world** next to **Use an example:**
+   (see [Start from an example](#start-from-an-example)). Only the image
+   and the command of one executor are required:
 
     | Field | What to enter |
     |---|---|
@@ -217,16 +255,18 @@ WDL, depending on the service. See [GA4GH WES][ga4gh-wes].
 
 ### Which WES services you can use
 
-As of 26 November 2026, Krini lists two WES services from the Cloud
-Registry. Both require a token; ask their operators whether they accept
+As of 8 December 2026, Krini lists three WES services from the Cloud
+Registry, with the workflow types and versions that their service info
+names. All three require a token; ask their operators whether they accept
 yours (see [Before you start](#before-you-start)):
 
-| Service | Workflow types | From Krini |
+| Service (name in the list) | Workflow types | From Krini |
 |---|---|---|
-| **Conquest**, at CERIT-SC (CZ) | Nextflow (`NFL`, `DSL2`), Snakemake (`SMK`), WDL | Allows requests from the portal. |
-| **WESkit**, at the Berlin Institute of Health (BIH) | Nextflow (`NFL`), Snakemake (`SMK`) | Doesn't allow requests from the portal (CORS) yet, so its lists and forms fail in Krini. |
+| **Conquest**, at CERIT-SC (CZ) | Nextflow (`NFL` `DSL2`), Snakemake (`SMK` `7.32.4`, `9.17.3`), WDL (`1.0`, `1.1`) | Allows requests from the portal. Sends the jobs of its runs through the TES gateway, proTES. |
+| **nvflare-wes**, the NVFlare hub at CSC (FI) | Federated learning (`NVFLARE` `2.9`; also `FEDAVG` `1.0`) | Allows requests from the portal. Runs only the federated learning jobs that come with the hub (see [Run federated learning](#run-federated-learning)). |
+| **WESkit**, at the Berlin Institute of Health (BIH) | Nextflow (`NFL` `23.04.1`), Snakemake (`SMK` `7.30.2`) | Doesn't allow requests from the portal (CORS) yet, so its lists and forms fail in Krini. |
 
-Neither runs CWL yet. To run workflows on TES services now, you can also
+None runs CWL yet. To run workflows on TES services now, you can also
 let a workflow engine send their tasks to a TES service (see [Run Workflows
 Across Nodes](federated-workflows.md)).
 
@@ -237,7 +277,8 @@ With a WES service in the list and [compute access](#before-you-start):
 1. Open **Workflows** and select **Create Workflow**.
 2. Choose a WES service in **Select WES Instance**. Krini shows the
    workflow types and versions that it supports.
-3. Fill in the form:
+3. Fill in the form, or select one of the buttons next to **Use an
+   example:** (see [Start from an example](#start-from-an-example)):
 
     | Field | What to enter |
     |---|---|
@@ -253,9 +294,13 @@ With a WES service in the list and [compute access](#before-you-start):
 
 ### Run a workflow from its I/O Schema
 
-!!! note "Development version of Krini"
-    This part is new in Krini and not yet part of a Krini release; the
-    portal runs a development version of Krini that has it.
+!!! note "A proposal in Krini"
+    This part is a proposal in Krini
+    ([krini#47](https://github.com/elixir-cloud-aai/krini/issues/47)). It
+    builds on a development version of [Cloud
+    Components](https://github.com/elixir-cloud-aai/cloud-components),
+    which Krini's forms are made of, and may change before a Krini release
+    has it.
 
 A [GA4GH I/O Schema](https://github.com/elixir-cloud-aai/ga4gh-io-schema)
 describes the inputs and outputs of a workflow. For a workflow with one,
@@ -272,6 +317,49 @@ and **Use the plain form** goes back to the form above.
 [Tutorial: Run a Workflow from Its I/O Schema](tutorial-io-schema.md) walks
 you through it, and through the outputs of the run.
 
+## Run federated learning
+
+In federated learning (FL), a model is trained at several sites, each on
+its own data, and only the models, not the data, are combined. In Krini,
+an FL run is a WES run like any other, on the NVFlare hub (**nvflare-wes**
+in **Select WES Instance**). The hub sends the training of each site as a
+TES task through the TES gateway, proTES, with your token. Its four sites
+are the TESK and Poiesis services of two Nodes: `tesk-fi`, `tesk-cz`,
+`poiesis-fi` and `poiesis-cz`, each with its own share of synthetic test
+data. [Tutorial: Federated Learning with NVFlare](tutorial-federated-learning.md)
+explains the hub and runs it from the command line.
+
+With [compute access](#before-you-start):
+
+1. Open **Workflows** and select **Create Workflow**.
+2. Choose **nvflare-wes** in **Select WES Instance**.
+3. Select **Federated learning** next to **Use an example:**. It fills in
+   the form:
+
+    | Field | Value |
+    |---|---|
+    | **Workflow URL** | `logreg-fedavg-4`, the name of a job that comes with the hub: a logistic regression model, trained at four sites and averaged (federated averaging). |
+    | **Workflow Type**, **Workflow Type Version** | `NVFLARE`, `2.9` |
+    | **Workflow Parameters (JSON)** | `{"sites": ["tesk-fi", "tesk-cz", "poiesis-fi", "poiesis-cz"]}` |
+
+    For fewer sites, name two or three of them and choose the job for that
+    number: `logreg-fedavg` for two sites, `logreg-fedavg-3` for three.
+4. Select **Submit Run**, and follow the run under **Workflows** (see
+   [Follow your workflow runs](#follow-your-workflow-runs)) until it is
+   `COMPLETE`. Earlier runs of the hub with two sites took about two
+   minutes.
+
+The details of the run list its outputs: the final status of the job and
+the path of the global model at the hub. Krini can't download the model;
+the hub keeps it. The **Workflow URL** in the details shows the job name as
+a link, which leads nowhere, as the name is no web address.
+
+!!! warning "Limits of the hub"
+    The hub runs one run at a time, for all users. A run must end before
+    the access token that Krini sent with it expires (about an hour), as
+    the hub can't renew it. See
+    [Limits](tutorial-federated-learning.md#limits) in the tutorial.
+
 ## Follow your workflow runs
 
 **Workflows** lists the runs of the selected service, ten per page, with
@@ -284,62 +372,45 @@ what they mean).
 
 ### Read the details and outputs of a run
 
-**View Details** opens the details of a run: its state, the request
-(workflow URL, type, parameters, engine parameters and tags), the log of
-the run and of its tasks, and its outputs. Like the task details, the page
-always shows the run on the service that you listed it from. Where the
-outputs are depends on the service, for example, in a bucket of its object
-storage. Conquest reports them as `https` addresses of its own, which
-serve the files to the run's owner only, with the owner's token (see [Read
-the outputs](tutorial-io-schema.md#8-read-the-outputs) for an example).
+**View Details** opens the details of a run. Like the task details, the
+page always shows the run on the service that you listed it from, so you
+can reload or bookmark it. The details have these tabs:
+
+- **Overview:** the state of the run and its request (workflow URL, type,
+  parameters, engine parameters and tags).
+- **Run Log:** the log of the workflow engine.
+- **Task Logs:** the jobs of the run, each with its logs. What they hold
+  depends on the WES service and on the TES service that ran the job.
+  For jobs that went through proTES, the system logs of a job name its
+  provenance record, proTES' record of where it routed the job.
+- **Outputs:** the outputs of the run, with links to download them where
+  the service offers them.
+
+While the run hasn't ended, Krini loads it again from time to time, so
+you can follow it; **Refresh** above the run loads it again at once. A log
+that the service hasn't written yet shows as not available yet.
+
+Where the logs and outputs are depends on the service, for example, in a
+bucket of its object storage. Conquest serves them by `https` addresses of
+its own, to the run's owner only, with the owner's token; Krini reads them
+with your token. Conquest has no view of other people's runs for
+administrators. The NVFlare hub lists the outputs of a run, but serves no
+files (see [Run federated learning](#run-federated-learning)).
 
 For runs started from an I/O Schema, Krini finds the schema again by the
-run's tags (`io_schema.*`) and shows each output by its title and
-description, and the outputs of runs that didn't complete as partial (see
-[Read the outputs](tutorial-io-schema.md#8-read-the-outputs) in the
-tutorial). Krini offers each such output for download, and previews
-tables and reports.
-
-### Logs, previews and provenance of a run
-
-For a service that serves the files of a run by addresses of its own, as
-Conquest does, Krini reads them with your token:
-
-- **Run Log:** the log of the workflow engine. Conquest saves it every 30
-  seconds while the run is running, so you can follow it.
-- **Task Logs:** the jobs of the run, each with its standard output and
-  error. Conquest saves them from the TES service when the job ends; what
-  they hold depends on the TES service (TESK, for example, reports both
-  streams as standard output).
-- **Provenance:** for jobs that went through proTES, the system logs of
-  the job name its provenance record, proTES' record of where it routed
-  the job. Conquest saves a copy with the outputs of the run, since at
-  proTES the job's owner is Conquest, which sent it (in proTES 0.8.0, the
-  administrators of proTES can read the records too; see [Read the logs
-  and provenance of the
-  jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)).
-  **View** shows the record in Krini, **Download** saves it as a JSON
-  file.
-- **Previews:** reports and tables are shown in the page; HTML reports
-  only in a sandboxed frame, in which none of their scripts run, though
-  images that a report links from other web sites still load. Files
-  above the service's limit for previews (2 MiB at Conquest) aren't
-  previewed: Krini says that the file is too large to preview, and you
-  download it instead.
-- **Downloads:** Krini asks the service for a short-lived link to the
-  file (5 minutes at Conquest), and your browser downloads the file from
-  there.
-
-Logs show their last 64 KiB; a longer log starts with a line that says so
-and gives its size. A log that isn't there yet shows as "Log not available
-yet". While the run hasn't ended, Krini loads it again every 15 seconds:
-its state, its jobs and the logs that weren't there yet; **Refresh** above
-the run loads it again at once. [Read the logs and provenance of the
+run's tags (`io_schema.*`) and uses it to describe the run's outputs.
+[Read the logs and provenance of the
 jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)
-walks you through them.
+and [Read the outputs](tutorial-io-schema.md#8-read-the-outputs), in the
+tutorial, walk you through a run's details.
 
-Only the run's owner can read these files: Conquest has no view of other
-people's runs for administrators.
+!!! note "Run details are being reworked"
+    How Krini shows logs, provenance records and previews of output files
+    (for example, tables and reports) is changing in Krini's development
+    version, for example in
+    [krini#160](https://github.com/elixir-cloud-aai/krini/issues/160).
+    This page says only where to find the logs and outputs, not how each
+    file is shown.
 
 ## Copy your access token
 
@@ -378,8 +449,26 @@ These are planned in the [Krini repository][krini-repo], not available yet:
   ([krini#48](https://github.com/elixir-cloud-aai/krini/issues/48)), and
   which gateway plugins to use
   ([krini#49](https://github.com/elixir-cloud-aai/krini/issues/49)).
-- A prefilled demo task and workflow
-  ([krini#57](https://github.com/elixir-cloud-aai/krini/issues/57)).
+- Reworked views of the logs, provenance records and output files of a run
+  (see [Read the details and outputs of a
+  run](#read-the-details-and-outputs-of-a-run)).
+
+## How this page was checked
+
+The maintainer of ELIXIR On-Cloud walked this guide at the live portal
+on 2 December 2026
+([docs#112](https://github.com/elixir-cloud-aai/docs/issues/112)). The
+parts for the Krini version of 7 December 2026, the
+[examples](#start-from-an-example), [federated learning
+runs](#run-federated-learning) and the [three WES
+services](#which-wes-services-you-can-use), were checked on 8 December
+2026 against Krini's source code at
+[`82aa79b`](https://github.com/elixir-cloud-aai/krini/commit/82aa79b44b962f7291bc6c9d77dd2637dec0e9c7),
+the pages of the portal that you see without logging in, the Cloud
+Registry and the service info of the WES services. They haven't been
+walked at the portal with a logged-in account yet. If something doesn't
+match what you see, please tell us in an issue in the [docs
+repository](https://github.com/elixir-cloud-aai/docs/issues).
 
 ## Getting help
 
@@ -391,6 +480,7 @@ These are planned in the [Krini repository][krini-repo], not available yet:
   Report security problems privately instead, as the [security
   policy][security-policy] describes.
 
+[krini-examples]: <https://krini.readthedocs.io/en/latest/user-guide/workflow-examples/>
 [krini-repo]: <https://github.com/elixir-cloud-aai/krini>
 [ls-login]: <https://www.lifescience-ri.eu/life-science-login/>
 [ls-login-guide]: <https://www.lifescience-ri.eu/ls-login-and-registration-guide/>
