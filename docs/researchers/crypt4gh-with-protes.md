@@ -43,7 +43,7 @@ machines of your own.
     [`tes.data.crypt4gh`](https://github.com/elixir-cloud-aai/foca-plugins/tree/dev/plugins/tes/data/crypt4gh)
     of [foca-plugins](https://foca-plugins.readthedocs.io/en/latest/), for
     current proTES. Its first release,
-    [0.1.0](https://github.com/elixir-cloud-aai/foca-plugins/releases/tag/foca-plugin-tes-data-crypt4gh-v0.1.0),
+    [0.1.0](https://github.com/elixir-cloud-aai/foca-plugins/releases/tag/foca-plugin-tes-data-crypt4gh-v0.1.0), <!-- historical -->
     came out on 21 November 2026 as a pre-release. The proTES of ELIXIR
     On-Cloud doesn't run it yet
     ([generic-issues#120](https://github.com/elixir-cloud-aai/generic-issues/issues/120)).
@@ -482,7 +482,7 @@ the same way. This setup serves proTES over plain HTTP on port 8080, so
 send the tasks from the proTES machine itself (`localhost`), or put proTES
 behind a reverse proxy with TLS before you send tokens or keys over the
 network. If your proTES requires access tokens (see its [access
-control](https://protes.readthedocs.io/en/v0.3.0/access-control/)), add an
+control](https://protes.readthedocs.io/en/v0.3.0/access-control/)), add an <!-- historical -->
 `Authorization: Bearer` header to every request. To watch a task, set
 `TASK_ID` to the `id` that its submission returned, and ask proTES for the
 task:

@@ -1498,6 +1498,7 @@ policy is `Retain`.
 [cr-making-admins]: <https://cloud-registry.readthedocs.io/en/v1.0.0rc2/operations/#making-users-admins>
 [cr-service-environments]: <https://cloud-registry.readthedocs.io/en/v1.0.0rc2/configuration/#service-environments>
 [cr-service-types-config]: <https://cloud-registry.readthedocs.io/en/v1.0.0rc2/configuration/#service-types>
+<!-- historical -->
 [foca-networkpolicy-peers]: <https://github.com/elixir-cloud-aai/foca/blob/chart-v0.4.0/docs/helm-chart.md#networkpolicy-peers>
 [ls-login]: <https://www.lifescience-ri.eu/life-science-login/>
 [ls-login-discovery]: <https://login.aai.lifescience-ri.eu/oidc/.well-known/openid-configuration>

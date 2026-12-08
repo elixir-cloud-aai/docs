@@ -19,7 +19,7 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 ## Docs
 
 - [TESK docs](https://tesk.readthedocs.io/)
-- [Helm chart and its values](https://github.com/elixir-cloud-aai/TESK/tree/v0.5.0/charts/tesk)
+- [Helm chart and its values](https://github.com/elixir-cloud-aai/TESK/tree/v0.5.2/charts/tesk)
 
 ## Notes for the deployment
 
@@ -118,6 +118,6 @@ Then check the deployment as in [Check it with a test
 task](../node-onboarding-tutorial.md#4-check-it-with-a-test-task), and that
 sync updated the registry entry.
 
-[tesk-api-access]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md>
-[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#authentication-and-authorisation>
-[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/upgrading.md#access-control-of-tesk-api-210>
+[tesk-api-access]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.1/docs/access-control.md>
+[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#authentication-and-authorisation>
+[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/upgrading.md#access-control-of-tesk-api-210>

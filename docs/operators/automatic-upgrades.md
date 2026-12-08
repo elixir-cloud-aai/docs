@@ -397,4 +397,4 @@ themselves through the central Pubgrade:
 [sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#registries>
 [sidecar-resources]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#resources>
 [tesk-354]: <https://github.com/elixir-cloud-aai/TESK/issues/354>
-[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/upgrading.md>
+[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/upgrading.md>
