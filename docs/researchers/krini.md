@@ -346,7 +346,8 @@ With [compute access](#before-you-start):
     number: `logreg-fedavg` for two sites, `logreg-fedavg-3` for three.
 4. Select **Submit Run**, and follow the run under **Workflows** (see
    [Follow your workflow runs](#follow-your-workflow-runs)) until it is
-   `COMPLETE`. The verified runs took about two minutes.
+   `COMPLETE`. Earlier runs of the hub with two sites took about two
+   minutes.
 
 The details of the run list its outputs: the final status of the job and
 the path of the global model at the hub. Krini can't download the model;
@@ -397,8 +398,7 @@ administrators. The NVFlare hub lists the outputs of a run, but serves no
 files (see [Run federated learning](#run-federated-learning)).
 
 For runs started from an I/O Schema, Krini finds the schema again by the
-run's tags (`io_schema.*`), and shows each output by its title and
-description, and the outputs of runs that didn't complete as partial.
+run's tags (`io_schema.*`) and uses it to describe the run's outputs.
 [Read the logs and provenance of the
 jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)
 and [Read the outputs](tutorial-io-schema.md#8-read-the-outputs), in the
