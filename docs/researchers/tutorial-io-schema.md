@@ -231,8 +231,9 @@ to 2 MiB; for a larger file, Krini says that it is too large to preview,
 and you download it instead.
 
 A preview shows only what the report itself contains: images, styles,
-fonts and frames from other web sites are blocked, so those sites don't
-learn that you opened the report. This needs the Krini development build
+fonts and frames from other web sites are blocked, so your browser loads
+nothing from them (but see the note below on address lookups and
+connections). This needs the Krini development build
 from [krini#161](https://github.com/elixir-cloud-aai/krini/pull/161)
 (8 December 2026) on. Earlier builds, including the one that the portal
 runs on 8 December 2026 (see [the Krini user guide](krini.md)), still load
