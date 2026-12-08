@@ -1,0 +1,18 @@
+# Configuration of the fixture of `tests/unit/test_check_releases.py`
+
+[tracked."elixir-cloud-aai/TESK"]
+
+[tracked."elixir-cloud-aai/tesk-api"]
+images = ["elixircloud/tesk-api"]
+
+[tracked."elixir-cloud-aai/trs-filer"]
+readthedocs = ["trs-filer"]
+
+[tracked."elixir-cloud-aai/Pubgrade-Sidecar"]
+
+[ignored]
+"ga4gh/task-execution-schemas" = "GA4GH specification"
+
+[allow."elixir-cloud-aai/TESK@v0.4.0"]
+reason = "the BIH Node runs chart 0.4.0"
+until = 2099-12-31
