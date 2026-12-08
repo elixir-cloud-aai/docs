@@ -230,12 +230,22 @@ report's scripts run. Conquest sends files for previews (and logs) only up
 to 2 MiB; for a larger file, Krini says that it is too large to preview,
 and you download it instead.
 
-!!! warning "Previews may load images from other web sites"
-    The frame stops a report's scripts, but not the images that it links
-    from other web sites: your browser loads them, and those sites learn
-    your IP address and the addresses that the report links. Preview
-    reports only from workflows that you trust; download the others and
-    open them without network access.
+A preview shows only what the report itself contains: images, styles,
+fonts and frames from other web sites are blocked, so your browser loads
+nothing from them (but see the note below on address lookups and
+connections). This needs the Krini development build
+from [krini#161](https://github.com/elixir-cloud-aai/krini/pull/161)
+(8 December 2026) on. Earlier builds, including the one that the portal
+runs on 8 December 2026 (see [the Krini user guide](krini.md)), still load
+a report's images from other web sites.
+
+!!! note "Previews can still look up other web sites' addresses"
+    A report can still make your browser look up the address of another
+    web site, or open a connection to it, through `preconnect` and
+    `dns-prefetch` links, without loading anything from it, until
+    [cloud-components#630](https://github.com/elixir-cloud-aai/cloud-components/issues/630)
+    is fixed. Preview reports only from workflows that you trust; download
+    the others and open them without network access.
 
 Conquest gives the logs, outputs and provenance records of a run only to
 the run's owner; it has no view of other people's runs for

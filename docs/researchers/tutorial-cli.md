@@ -1,5 +1,5 @@
 ---
-last_verified: null
+last_verified: 2026-12-07
 ---
 
 # Tutorial: Your First Run from the Command Line
@@ -9,13 +9,23 @@ last_verified: null
 This tutorial takes you from installing `ga4gh-cli`, the command-line tool of
 the [GA4GH SDK](https://github.com/ga4gh/ga4gh-sdk), to the results of your
 first analysis on ELIXIR On-Cloud. You find services in the Cloud Registry,
-log in with an LS Login token, and count the lines, words and characters of
-a small text file twice: once as a [GA4GH TES][ga4gh-tes] task, and once as
-a [GA4GH WES][ga4gh-wes] workflow. How long it takes depends mostly on how
-long the services need to run the task and the workflow.
+log in with an LS Login token, and run two jobs:
 
-The tutorial uses the demo files in this documentation. Each step does one
-thing and links to [Use the Command Line](cli.md), the reference of the
+- **Part 1:** a [GA4GH TES][ga4gh-tes] task that counts the lines, words
+  and characters of a small text file.
+- **Part 2:** a small [Snakemake](https://snakemake.github.io/) workflow,
+  on the [GA4GH WES][ga4gh-wes] service Conquest, that writes a greeting in
+  four languages into four files. Conquest sends the jobs of the workflow
+  through the TES gateway of the deployment, proTES, to the TES services of
+  the Nodes.
+
+How long it takes depends mostly on how long the services need to run the
+task and the workflow.
+
+The tutorial uses a demo file of this documentation and the Snakemake
+example that the web portal Krini offers, so that you can do the same in
+your browser ([Tutorial: Your First Run in Krini](tutorial-krini.md)). Each
+step does one thing and links to [Use the Command Line](cli.md), the reference of the
 tool, which explains all commands and options; this page doesn't repeat it.
 The commands are for Bash or Zsh on Linux or macOS.
 
@@ -37,27 +47,24 @@ You need:
   to check the download.
 - **An LS Login account.** See the [LS Login and registration
   guide](https://www.lifescience-ri.eu/ls-login-and-registration-guide/).
-- **Access to a TES service,** for part 1, and **to a WES service that runs
-  CWL `v1.0`,** for part 2, and the information which LS Login tokens they accept.
+- **Compute access,** that is, membership in the LS Login group
+  `ECP_CLN:EOC-Compute` (see [Apply for compute
+  access](index.md#apply-for-compute-access)).
 
 The Cloud Registry lists the TES and WES services of the deployment (step
-4), but a listed service doesn't always accept your token. For part 1, the
-TES gateway of the deployment, proTES, accepts the tokens of members of the
-LS Login group `ECP_CLN:EOC-Compute` (see [Apply for compute
-access](index.md#apply-for-compute-access)). As of 26 November 2026, no
-WES service in the registry runs CWL: for part 2, you need one that you
-got access to elsewhere. To
-ask for services that you can use, write to
+4), but a listed service doesn't always accept your token. The TES gateway
+of the deployment, proTES, for part 1, and the WES service Conquest, for
+part 2, accept the access tokens that members of `ECP_CLN:EOC-Compute`
+copy from Krini (step 5). To ask for other services that you can use, write to
 [cloud-service@elixir-europe.org][elixir-on-cloud-email] and say that you
 want to follow this tutorial.
 
-The demo files:
+What you run:
 
-| File | What it is |
+| What | What it is |
 |---|---|
-| [`LICENSE`](https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/LICENSE) of this documentation | The text file that you count. |
-| [`count-words.cwl`](tutorial-files/count-words.cwl) | A workflow in CWL that counts the lines, words and characters of a text file with `wc`, in the container image `alpine:3.20`. |
-| [`count-words.json`](tutorial-files/count-words.json) | The parameters of the workflow: the address of the text file. |
+| [`LICENSE`](https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/LICENSE) of this documentation | The text file that the task of part 1 counts. |
+| [nathanhaigh/snakemake-hello-world](https://github.com/nathanhaigh/snakemake-hello-world) | The Snakemake workflow of part 2, at a fixed commit: the example **Snakemake** of Krini's workflow form. |
 
 ## 2. Install the CLI
 
@@ -138,6 +145,12 @@ ga4gh-cli registry list --type wes
 ZNJ5SN  org.ga4gh:tes:1.1.0    https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1
 ```
 
+The WES list has the WES service Conquest, at the CZ Node:
+
+```text
+SUAP0W  org.ga4gh:wes:1.1.0  https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1
+```
+
 The lists also have the other TES and WES services, with their `URL`s. If a
 service that you got access to isn't listed, use the address that its
 operators gave you.
@@ -157,9 +170,9 @@ Then add a `TES` and a `WES` section to `~/.ga4gh-cli/config.json` in a text
 editor. `base_path` is the root of the API of the service (see
 [Configure](cli.md#configure)): copy the `URL` from the list as it is, and
 add the path of the API only if the `URL` ends before it, for example,
-`/ga4gh/tes/v1` for a TES service. The `URL` of proTES is its API root
-already. Your file then looks like this, with proTES as the TES service,
-and the API root of your WES service instead of `<WES API ROOT>`:
+`/ga4gh/tes/v1` for a TES service. The `URL`s of proTES and Conquest are
+their API roots already. Your file then looks like this, with proTES as the
+TES service and Conquest as the WES service:
 
 ```json
 {
@@ -171,7 +184,7 @@ and the API root of your WES service instead of `<WES API ROOT>`:
     "oauth_access_token_env": "LS_LOGIN_TOKEN"
   },
   "WES": {
-    "base_path": "<WES API ROOT>",
+    "base_path": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1",
     "oauth_access_token_env": "LS_LOGIN_TOKEN"
   }
 }
@@ -179,7 +192,6 @@ and the API root of your WES service instead of `<WES API ROOT>`:
 
 `oauth_access_token_env` tells the CLI to send the token in the variable
 `LS_LOGIN_TOKEN`. Leave it out for a service that doesn't need a token.
-Without a WES service for part 2, leave out the `WES` section.
 
 ## 5. Log in
 
@@ -211,8 +223,9 @@ ga4gh-cli wes list
 
 The commands list your tasks and runs, or none. `401 Unauthorized` means
 that the token expired or that the service doesn't accept it: get a new one,
-or ask the operators. Without a `WES` section, `ga4gh-cli wes list` ends
-with `Configuration file must contain a 'WES' object`: skip it.
+or ask the operators. `403 Forbidden` means that your account isn't a member
+of `ECP_CLN:EOC-Compute` yet, or that your token is older than your
+membership: get a new one.
 
 ## Part 1: Run a task
 
@@ -296,37 +309,49 @@ output in the logs; then the result is `null`.
 
 ## Part 2: Run a workflow
 
-A WES service runs a whole workflow. Here, the workflow is
-[`count-words.cwl`](tutorial-files/count-words.cwl), which does the same as
-the task, and writes the result to the file `counts.txt`. As of
-26 November 2026, none of the WES services in the Cloud Registry runs CWL.
-Check with the operators of your WES service that it runs CWL `v1.0`. If
-no WES service that you can use runs it, stop after part 1 and ask the operators for
-access to one that does: the steps below work only with CWL `v1.0`.
+A WES service runs a whole workflow. Here, the service is Conquest, at the
+CZ Node, and the workflow is
+[nathanhaigh/snakemake-hello-world](https://github.com/nathanhaigh/snakemake-hello-world),
+in Snakemake: it writes `Bonjour, World!`, `Ciao, World!`, `Hello, World!`
+and `Hola, World!` into four files, one job per file. Conquest sends the
+four jobs through proTES to the TES services of the Nodes.
 
 ### 9. Start the workflow
 
-Download the parameters of the workflow, then start a run with the address
-of the workflow (see [Start a run](cli.md#start-a-run)):
+Start a run with the address of the workflow, its language and version,
+and the workflow engine (see [Start a run](cli.md#start-a-run)). Conquest
+runs workflows from public GitHub repositories, at a full commit, which
+you pass as the engine parameter `revision`. The workflow has no inputs, so
+its parameters are empty:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/docs/researchers/tutorial-files/count-words.json
-RUN_ID=$(ga4gh-cli wes run \
-  https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/docs/researchers/tutorial-files/count-words.cwl \
-  --type CWL --type_version v1.0 --params count-words.json)
-echo "$RUN_ID"
+RUN_ID=$(ga4gh-cli wes run https://github.com/nathanhaigh/snakemake-hello-world \
+  --type SMK --type_version 9.17.3 \
+  --engine snakemake --engine_version 9.17.3 \
+  --engine_parameter revision=225cc26bdb097d8deb060306e64c24adbc8ccffc \
+  --params '{}')
+echo "${RUN_ID:?no run ID, see Check for errors}"
 ```
 
-**Check:** the CLI prints the ID of the new run.
+These are the values of the example **Snakemake** in Krini.
+
+**Check:** the CLI prints the ID of the new run. Conquest may take a
+moment to answer. If the CLI ends with an error, see [Check for
+errors](cli.md#check-for-errors) before you start the run again.
 
 ### 10. Follow the run
 
 Ask for its state until it is `COMPLETE` (see [Follow a
-run](cli.md#follow-a-run)):
+run](cli.md#follow-a-run)). This usually takes a few minutes, and longer
+if the TES services are busy:
 
 ```bash
 ga4gh-cli wes status "$RUN_ID"
 ```
+
+The four jobs of the workflow belong to Conquest, which sent them to
+proTES, not to you: `ga4gh-cli tes list` doesn't show them. You follow
+them in the run.
 
 ### 11. Read the result
 
@@ -336,17 +361,42 @@ Get the run, and pick its outputs:
 ga4gh-cli wes get "$RUN_ID" | jq '.outputs'
 ```
 
-**Result:** `outputs` lists the file `counts.txt` with its address. Where
-the file is, and how you download it, depends on the service, for example, in a
-bucket of its object storage. Its content is the same as in step 8, without
-the file name:
+**Result:** `outputs` lists the four files, each with an `https` address
+of Conquest:
 
-```text
-      121      1066      7048
+```json
+{
+  "Bonjour/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Bonjour/world.txt",
+  "Ciao/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Ciao/world.txt",
+  "Hello/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Hello/world.txt",
+  "Hola/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Hola/world.txt"
+}
 ```
 
-If the run failed, `jq '.run_log'` instead of `jq '.outputs'` shows the log
-of the workflow engine.
+Conquest serves these files to you only, with your token. To read a small
+file, ask for it with `inline=1`, and send your token in a header that a
+small function writes, so that the token doesn't show in the list of
+processes of your computer:
+
+```bash
+auth() { printf 'Authorization: Bearer %s\n' "$LS_LOGIN_TOKEN"; }
+ADDRESS=$(ga4gh-cli wes get "$RUN_ID" | jq -r '.outputs["Hello/world.txt"]')
+curl -fsS -H @<(auth) "$ADDRESS?inline=1"
+```
+
+**Result:**
+
+```text
+Hello, World!
+```
+
+`curl -f` stops with an error if Conquest refuses your token (`401`) or
+the run has no such file (`404`). Conquest keeps the files of a run for a
+limited time only, and deletes them afterwards.
+
+If the run failed, `jq '.run_log'` instead of `jq '.outputs'` shows the
+log of the workflow engine: its `stdout` is an `https` address of Conquest,
+which you read as above, with `inline=1` and your token.
 
 ## 12. Clean up
 
@@ -354,7 +404,8 @@ Remove the token from the terminal, and the demo files and their folder:
 
 ```bash
 unset LS_LOGIN_TOKEN
-rm count-words-task.json count-words.json
+unset -f auth
+rm count-words-task.json
 cd ..
 rmdir ga4gh-cli-tutorial
 ```
@@ -368,6 +419,8 @@ The configuration file holds no token, so you can keep it for next time.
 
 - All commands and options, for example, to find workflows in WorkflowHub or to
   attach files to a run: [Use the Command Line](cli.md).
+- More workflows on Conquest, in Nextflow and WDL, and tasks at every
+  Node: [Tutorial: End to End Across Nodes](tutorial-end-to-end.md).
 - Do the same in your browser: [Tutorial: Your First Run in
   Krini](tutorial-krini.md).
 - Run a workflow on the TES services of several Nodes: [Run Workflows
@@ -375,15 +428,18 @@ The configuration file holds no token, so you can keep it for next time.
 
 ## How this tutorial was tested
 
-The workflow [`count-words.cwl`](tutorial-files/count-words.cwl) ran with
-`cwltool` and Docker on one computer, with
-[`count-words.json`](tutorial-files/count-words.json), and gave the result
-shown in step 11; the command of the task gave the result shown in step 8 in
-the image `alpine:3.20`. Step 2 was run as written on Linux on x86-64.
-The commands and options of the CLI follow [Use the Command
-Line](cli.md), which was tested with release 0.1.0 of the SDK.
-The steps have not yet been run against deployed TES and WES services of
-ELIXIR On-Cloud, and not yet by someone who didn't write them. If you follow
-this tutorial, please tell us what didn't work: in the
-[Discussions][elixir-on-cloud-forum] or in an issue in the [docs
+The maintainer of ELIXIR On-Cloud walked this tutorial against the live
+services on 2 December 2026
+([docs#112](https://github.com/elixir-cloud-aai/docs/issues/112)). Part 2
+was rewritten on 7 December 2026 for the Snakemake example on Conquest,
+instead of a CWL workflow that no WES service of the deployment runs
+([docs#269](https://github.com/elixir-cloud-aai/docs/issues/269)). Its
+command follows the check of Conquest's examples, in which the same
+workflow ran `COMPLETE` on Conquest through proTES on 4 December 2026, and
+its result follows the workflow and Conquest's documentation; the
+rewritten part 2 hasn't been walked as written yet. The commands and
+options of the CLI follow [Use the Command Line](cli.md), which was tested
+with release 0.1.0 of the SDK. If you follow this tutorial, please tell us
+what didn't work: in the [Discussions][elixir-on-cloud-forum] or in an
+issue in the [docs
 repository](https://github.com/elixir-cloud-aai/docs/issues).

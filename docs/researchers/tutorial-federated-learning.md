@@ -369,9 +369,6 @@ hacks][testbed-shortcuts]). As of 29 November 2026:
   approval by the sites.
 - **Short runs only.** A run must end before your token expires; the hub
   can't renew it. The verified runs took about two minutes.
-- **Not in Krini yet.** Krini lists WES services from the Cloud Registry,
-  but starting NVFlare runs from Krini hasn't been tested: see
-  [krini#133](https://github.com/elixir-cloud-aai/krini/issues/133).
 
 ## How this tutorial was tested
 

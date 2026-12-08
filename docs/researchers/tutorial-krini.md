@@ -1,5 +1,5 @@
 ---
-last_verified: null
+last_verified: 2026-12-07
 ---
 
 # Tutorial: Your First Run in Krini
@@ -7,25 +7,34 @@ last_verified: null
 ## Synopsis
 
 This tutorial takes you from your first login to the results of your first
-analysis in [Krini][krini-repo], the web portal of ELIXIR On-Cloud. You count
-the lines, words and characters of a small text file twice: once as a
-[GA4GH TES][ga4gh-tes] task, and once as a [GA4GH WES][ga4gh-wes] workflow.
+analysis in [Krini][krini-repo], the web portal of ELIXIR On-Cloud. You run
+two jobs:
+
+- **Part 1:** a [GA4GH TES][ga4gh-tes] task that counts the lines, words
+  and characters of a small text file.
+- **Part 2:** a small [Snakemake](https://snakemake.github.io/) workflow,
+  on the [GA4GH WES][ga4gh-wes] service Conquest, that writes a greeting in
+  four languages into four files. Conquest sends the jobs of the workflow
+  through the TES gateway of the deployment, proTES, to the TES services of
+  the Nodes.
+
 It takes about 30 minutes, and you need nothing but a web browser.
 
-The tutorial uses the demo files in this documentation. Each step does one
-thing and links to the [Krini user guide](krini.md), which explains every
-field, button and message; this page doesn't repeat it.
+The tutorial uses a demo file of this documentation and an example
+workflow that Krini offers. Each step does one thing and links to the
+[Krini user guide](krini.md), which explains every field, button and
+message; this page doesn't repeat it.
 
-!!! note "Krini 0.1.0, part 2 not possible yet"
-    This tutorial describes Krini 0.1.0 at <https://portal.elixir-on.cloud>,
-    like the [Krini user guide](krini.md). None of the WES services in
-    Krini runs CWL yet (see [Which WES services you can
-    use](krini.md#which-wes-services-you-can-use)), so for now you can
-    follow part 1 only.
+!!! note "Development version of Krini"
+    The portal at <https://portal.elixir-on.cloud> runs a development
+    version of Krini after 0.1.0, as the [Krini user guide](krini.md)
+    describes. Part 2 uses an example of the workflow form, which Krini
+    0.1.0 doesn't have.
 
 !!! warning "Synthetic or public data only"
-    The deployment is a sandbox for demos and tests. The demo file is public;
-    don't use Krini with personal or other sensitive data.
+    The deployment is a sandbox for demos and tests. The demo file and the
+    workflow are public; don't use Krini with personal or other sensitive
+    data.
 
 ## 1. Before you start
 
@@ -34,23 +43,22 @@ You need:
 - **An LS Login account.** See [Before you start](krini.md#before-you-start)
   in the user guide.
 - **Compute access,** that is, membership in the LS Login group
-  `ECP_CLN:EOC-Compute`, for part 1: Krini offers the task form to its
-  members, and the TES gateway of the deployment, proTES, accepts their
-  tokens (see [Before you start](krini.md#before-you-start)).
-- **Access to a WES service that runs CWL `v1.0`,** for part 2.
+  `ECP_CLN:EOC-Compute`: Krini offers the task and workflow forms to its
+  members, and the TES gateway of the deployment, proTES, and the WES
+  service Conquest accept their tokens (see [Before you
+  start](krini.md#before-you-start)).
 
 Krini shows the services of the Cloud Registry, but doesn't give you access
 to them. To ask for other services that you can use, write to
 [cloud-service@elixir-europe.org][elixir-on-cloud-email] and say that you
 want to follow this tutorial.
 
-The demo files:
+What you run:
 
-| File | What it is |
+| What | What it is |
 |---|---|
-| [`LICENSE`](https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/LICENSE) of this documentation | The text file that you count. |
-| [`count-words.cwl`](tutorial-files/count-words.cwl) | A workflow in CWL that counts the lines, words and characters of a text file with `wc`, in the container image `alpine:3.20`. |
-| [`count-words.json`](tutorial-files/count-words.json) | The parameters of the workflow: the address of the text file. |
+| [`LICENSE`](https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/LICENSE) of this documentation | The text file that the task of part 1 counts. |
+| [nathanhaigh/snakemake-hello-world](https://github.com/nathanhaigh/snakemake-hello-world) | The Snakemake workflow of part 2, at a fixed commit: the example **Snakemake** of Krini's workflow form. |
 
 ## 2. Log in
 
@@ -128,54 +136,46 @@ The numbers change if the file changes. If the state is `EXECUTOR_ERROR` or
 !!! tip "Result files"
     This task writes its result to the standard output only. Tasks that
     write result files need **Outputs**, with an address that the service
-    can write to (see [Run a task](krini.md#run-a-task)). Part 2 gets a
-    result file through WES instead.
+    can write to (see [Run a task](krini.md#run-a-task)). Part 2 gets
+    result files through WES instead.
 
 ## Part 2: Run a workflow
 
-!!! warning "Not possible at the portal yet"
-    None of the WES services in Krini runs CWL yet (see [Which WES
-    services you can use](krini.md#which-wes-services-you-can-use)). The
-    steps below are for when one does.
+A WES service runs a whole workflow. Here, the service is Conquest, at the
+CZ Node, and the workflow is
+[nathanhaigh/snakemake-hello-world](https://github.com/nathanhaigh/snakemake-hello-world),
+in Snakemake: it writes `Bonjour, World!`, `Ciao, World!`, `Hello, World!`
+and `Hola, World!` into four files, one job per file. Conquest sends the
+four jobs through proTES to the TES services of the Nodes.
 
-A WES service runs a whole workflow. Here, the workflow is
-[`count-words.cwl`](tutorial-files/count-words.cwl), which does the same as
-the task, and writes the result to the file `counts.txt`.
-
-### 6. Choose a WES service
+### 6. Choose the WES service
 
 1. Open **Workflows** in the sidebar.
-2. Choose the WES service that you got access to in **Select WES Instance**
-   (see [Choose a service](krini.md#choose-a-service)). Choose only a
-   service that you trust: Krini sends it your token.
-3. Point at the info icon next to the service and check that it supports
-   the workflow type `CWL` in the version `v1.0`.
+2. Choose **Conquest** in **Select WES Instance** (see [Choose a
+   service](krini.md#choose-a-service)). Krini sends your token to the
+   service that you choose: choose only a service that you trust.
 
-If no WES service that you can use runs CWL `v1.0`, stop after part 1 and
-ask the operators for access to one that does: the steps below work only
-with CWL `v1.0`.
+**Check:** the list below shows the runs that you started on Conquest
+before, or none. Conquest shows only your own runs.
 
 ### 7. Start the workflow
 
 1. Select **Create Workflow**.
-2. Fill in the form (see [Run a workflow](krini.md#run-a-workflow) for all
-   fields):
+2. Next to **Use an example:**, select **Snakemake** (see [Start from an
+   example](krini.md#start-from-an-example)). Krini fills in the
+   form (see [Run a workflow](krini.md#run-a-workflow) for all fields):
 
     | Field | Value |
     |---|---|
-    | **Workflow URL** | `https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/docs/researchers/tutorial-files/count-words.cwl` |
-    | **Workflow Type** | `CWL` |
-    | **Workflow Type Version** | `v1.0` |
-    | **Workflow Parameters (JSON)** | The content of [`count-words.json`](tutorial-files/count-words.json), shown below |
+    | **Workflow URL** | `https://github.com/nathanhaigh/snakemake-hello-world` |
+    | **Workflow Type** | `SMK` |
+    | **Workflow Type Version** | `9.17.3` |
+    | **Workflow Parameters (JSON)** | `{}`: the workflow has no inputs. |
+    | **Engine Parameters (JSON)**, under **Advanced Configuration** | `{"revision": "225cc26bdb097d8deb060306e64c24adbc8ccffc"}`: the commit of the workflow to run. |
 
-    ```json
-    {
-      "text": {
-        "class": "File",
-        "location": "https://raw.githubusercontent.com/elixir-cloud-aai/docs/main/LICENSE"
-      }
-    }
-    ```
+    Conquest runs workflows from public GitHub repositories, at a full
+    commit. Krini offers the example only for services that run Snakemake
+    9.17.3.
 
 3. Select **Submit Run**.
 
@@ -185,7 +185,12 @@ with CWL `v1.0`.
 
 1. Open **Workflows** again. Your run is in the list with its state (see
    [Follow your workflow runs](krini.md#follow-your-workflow-runs)).
-2. Wait until the state is `COMPLETE`.
+2. Wait until the state is `COMPLETE`. This usually takes a few minutes,
+   and longer if the TES services are busy.
+
+The four jobs of the workflow belong to Conquest, which sent them to
+proTES, not to you: they don't show in your list of tasks. You follow
+them in the details of the run.
 
 ### 9. Read the result
 
@@ -193,14 +198,28 @@ In the list of runs, select **View Details** for your run (see [Read the
 details and outputs of a
 run](krini.md#read-the-details-and-outputs-of-a-run)).
 
-**Result:** the outputs of the run list the file `counts.txt` with its
-address. Where the file is, and how you download it, depends on the service,
-for example, in a bucket of its object storage. Its content is the same as in step
-5, without the file name:
+**Result:** **Overview** shows the state `COMPLETE`, **Run Log** the log
+of Snakemake, and **Task Logs** the four jobs. **Outputs** lists the four
+files:
 
 ```text
-      121      1066      7048
+Bonjour/world.txt
+Ciao/world.txt
+Hello/world.txt
+Hola/world.txt
 ```
+
+Conquest serves each by an `https` address of its own, to you only, with
+your token: download a file with the link that Krini offers for it.
+`Hello/world.txt` holds one line:
+
+```text
+Hello, World!
+```
+
+If the state is `EXECUTOR_ERROR` or `SYSTEM_ERROR`, the run log and the
+task logs say why. Conquest keeps the files of a run for a limited time
+only, and deletes them afterwards.
 
 ## 10. Clean up
 
@@ -218,14 +237,16 @@ for example, in a bucket of its object storage. Its content is the same as in st
 
 ## How this tutorial was tested
 
-The workflow [`count-words.cwl`](tutorial-files/count-words.cwl) ran with
-`cwltool` and Docker on one computer, with
-[`count-words.json`](tutorial-files/count-words.json), and gave the result
-shown in step 9. The values of the forms follow the [Krini user
-guide](krini.md) and the source code of Krini 0.1.0. The steps have not yet
-been run end to end at the portal, and not yet by someone who didn't write
-them. If you follow this
-tutorial, please tell us what didn't work: in the
+The maintainer of ELIXIR On-Cloud walked this tutorial at the live portal
+on 2 December 2026
+([docs#112](https://github.com/elixir-cloud-aai/docs/issues/112)). Part 2
+was rewritten on 7 December 2026 for the Snakemake example on Conquest,
+instead of a CWL workflow that no WES service of the deployment runs
+([docs#269](https://github.com/elixir-cloud-aai/docs/issues/269)): its
+values are those of Krini's example and its result follows the workflow and
+Conquest's documentation; the rewritten part 2 hasn't been walked at the
+portal yet. The same example ran `COMPLETE` on Conquest through proTES on
+4 December 2026. If you follow this tutorial, please tell us what didn't work: in the
 [Discussions][elixir-on-cloud-forum] or in an issue in the [docs
 repository](https://github.com/elixir-cloud-aai/docs/issues).
 
