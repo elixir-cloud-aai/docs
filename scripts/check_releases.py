@@ -124,6 +124,8 @@ REPO_URL = re.compile(
 )
 BRANCH = re.compile(r"(?<![\w-])--branch[ =](?P<ref>[^\s\"'`]+)")
 GH_DOWNLOAD = re.compile(r"\bgh[ \t]+release[ \t]+download[ \t]+(?P<ref>[^\s\"'`-]\S*)")
+# Separators of shell commands on one line
+COMMANDS = re.compile(r"&&|\|\||;|\|")
 GH_REPO = re.compile(rf"(?:--repo|-R)[ =](?P<repo>{REPO})")
 TOML_KEYS = {"tracked", "ignored", "allow"}
 TRACKED_KEYS = {"tag_prefixes", "prereleases", "readthedocs", "images"}
@@ -516,20 +518,27 @@ def line_pins(
     for match in READTHEDOCS.finditer(text):
         project = match["project"].lower()
         pins.append(
-            (f"{project}.readthedocs.io", config.readthedocs.get(project), match["ref"])
+            (
+                f"{project}.readthedocs.io",
+                config.readthedocs.get(project),
+                match["ref"].rstrip(".,;:"),
+            )
         )
     if images is not None:
         for match in images.finditer(text):
             image = match["image"]
             pins.append((image, config.images[image.lower()], match["ref"].rstrip(".")))
-    branch = BRANCH.search(text)
-    url = REPO_URL.search(text)
-    if branch is not None and url is not None:
-        pins.append((url["repo"], url["repo"], branch["ref"]))
-    download = GH_DOWNLOAD.search(text)
-    repo = GH_REPO.search(text)
-    if download is not None and repo is not None:
-        pins.append((repo["repo"], repo["repo"], download["ref"]))
+    # Each shell command on its own, so that a branch or tag pairs with the
+    # repository of the same command
+    for command in COMMANDS.split(text):
+        branch = BRANCH.search(command)
+        url = REPO_URL.search(command)
+        if branch is not None and url is not None:
+            pins.append((url["repo"], url["repo"], branch["ref"]))
+        download = GH_DOWNLOAD.search(command)
+        repo = GH_REPO.search(command)
+        if download is not None and repo is not None:
+            pins.append((repo["repo"], repo["repo"], download["ref"]))
     return pins
 
 

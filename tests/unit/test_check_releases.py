@@ -444,6 +444,22 @@ images = ["elixircloud/protes", "ghcr.io/ga4gh/ga4gh-cli"]
         ),
         ("git clone --branch v1.0.0 ./local", []),
         (
+            (
+                "git clone --branch v1.0.0 https://github.com/a/b.git && "
+                "git clone --branch v2.0.0 https://github.com/c/d.git; "
+                "cat https://github.com/e/f"
+            ),
+            [("a/b", "a/b", "v1.0.0"), ("c/d", "c/d", "v2.0.0")],
+        ),
+        (
+            "gh release download v1.0.0 -R a/b && gh release download v2.0.0 -R c/d",
+            [("a/b", "a/b", "v1.0.0"), ("c/d", "c/d", "v2.0.0")],
+        ),
+        (
+            "See https://protes.readthedocs.io/en/v0.8.0.",
+            [("protes.readthedocs.io", "elixir-cloud-aai/proTES", "v0.8.0")],
+        ),
+        (
             "gh release download v0.6.0 --repo elixir-cloud-aai/trs-filer \\",
             [("elixir-cloud-aai/trs-filer", "elixir-cloud-aai/trs-filer", "v0.6.0")],
         ),
@@ -1002,6 +1018,14 @@ def test_main_default_paths(
     write(site / "mkdocs.yml", "")
     (site / "includes").mkdir()
     assert check_releases.main(["--api-url", api]) == 0
+    old = "https://github.com/elixir-cloud-aai/TESK/blob/v0.5.1/x.md\n"
+    write(site / "README.md", old)
+    write(site / "mkdocs.yml", f"# {old}")
+    write(site / "includes" / "x.md", old)
+    assert check_releases.main(["--api-url", api]) == 2
+    out = capsys.readouterr().out
+    for path in ["README.md:1", "mkdocs.yml:1", "includes/x.md:1"]:
+        assert f"`{path}`: `v0.5.1`" in out
 
 
 def test_script(site: Path, monkeypatch: pytest.MonkeyPatch) -> None:
