@@ -1,0 +1,20 @@
+{
+  "elixir-cloud-aai/TESK": [
+    {"tag_name": "v0.5.2", "draft": false, "published_at": "2026-12-03T18:10:00Z"},
+    {"tag_name": "v0.5.1", "draft": false, "published_at": "2026-12-02T20:00:00Z"},
+    {"tag_name": "v0.5.0", "draft": false, "published_at": "2026-12-02T12:00:00Z"},
+    {"tag_name": "v0.4.0", "draft": false, "published_at": "2026-11-20T12:00:00Z"},
+    {"tag_name": "tesk-0.1.1", "draft": false, "published_at": "2020-01-01T00:00:00Z"}
+  ],
+  "elixir-cloud-aai/tesk-api": [
+    {"tag_name": "v2.1.1", "draft": false, "published_at": "2026-12-01T20:00:00Z"},
+    {"tag_name": "v2.1.0", "draft": false, "published_at": "2026-12-01T10:00:00Z"}
+  ],
+  "elixir-cloud-aai/trs-filer": [
+    {"tag_name": "v0.6.0", "draft": false, "published_at": "2026-11-26T10:00:00Z"},
+    {"tag_name": "v0.5.0", "draft": false, "published_at": "2026-11-10T10:00:00Z"}
+  ],
+  "elixir-cloud-aai/Pubgrade-Sidecar": [
+    {"tag_name": "v0.3.1", "draft": false, "published_at": "2026-11-26T10:00:00Z"}
+  ]
+}

@@ -178,7 +178,7 @@ To roll back, that is, to take both Poiesis out of the gateway:
    upgrade the release, or roll the Helm release back to the revision
    before the Poiesis were added (`helm history` and `helm rollback` in
    the `protes` namespace). The deployment before ran the
-   [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0),
+   [v0.7.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0), <!-- historical -->
    which has no API keys.
 2. Check that the service info of proTES lists only the TESKs under
    `backends`.

@@ -422,6 +422,8 @@ rules of their own.
 [sidecar-docs]: <https://pubgrade.readthedocs.io/en/latest/sidecar/>
 [tesk-api-claim-security]: <https://tesk.readthedocs.io/en/latest/tesk-api/access-control/#trust-implications>
 [tesk-upgrading]: <https://tesk.readthedocs.io/en/latest/upgrading/>
+<!-- historical -->
 [trsfiler-access-control-050]: <https://trs-filer.readthedocs.io/en/v0.5.0/access-control/>
 [trsfiler-access-control-060]: <https://trs-filer.readthedocs.io/en/v0.6.0/access-control/>
+<!-- historical -->
 [trsfiler-ingress-050]: <https://trs-filer.readthedocs.io/en/v0.5.0/deployment/#ingress-and-route>
