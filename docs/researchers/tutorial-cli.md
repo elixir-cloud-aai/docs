@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-02
+last_verified: 2026-12-07
 ---
 
 # Tutorial: Your First Run from the Command Line
