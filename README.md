@@ -55,9 +55,8 @@ workflow (links, services, archived repositories, [product
 releases](#product-releases) and [last verified
 dates](#last-verified-dates), below) run every Monday and can be started
 by hand (`gh workflow run links.yml --repo elixir-cloud-aai/docs`); they
-run only in the
-`elixir-cloud-aai` organization, not in forks, and are not required
-checks of pull requests. While a problem persists, each run
+run only in the `elixir-cloud-aai` organization, not in forks, and are not
+required checks of pull requests. While a problem persists, each run
 comments on the open issue. To run the service check locally:
 
 ```sh
@@ -135,16 +134,20 @@ It recognizes, in Markdown, YAML, JSON and shell files:
   image references (`elixircloud/<image>:1.2.3`) of the projects and images
   that the configuration maps to a repository;
 - `--branch <tag>` on a line with a GitHub repository URL (e.g.
-  `git clone`), and `gh release download <tag> --repo <owner>/<repo>`.
+  `git clone`), and `gh release download <tag> --repo <owner>/<repo>`
+  (tag first, `--repo` or `-R` on the same line).
 
-Branches, commit SHAs and placeholders such as `v$VERSION` are not
-versions and are left out. The latest release is the highest version among
+Other forms, such as `--source-ref refs/tags/<tag>` or options before the
+tag of `gh release download`, are not recognized; a page that uses them
+should also link the version. Branches, commit SHAs and placeholders such
+as `v$VERSION` are not versions and are left out. The latest release is the highest version among
 the published releases of the repository, pre-releases included (our
 releases are pre-releases until 1.0), but alpha, beta and rc versions only
 where the configuration opts in.
 
 Where a page deliberately cites an older version (upgrade notes from an
-older version, deployment history, what a partner runs), mark the
+older version, deployment history, what a partner runs, the version of a
+dependency that a pinned release uses), mark the
 reference with `<!-- historical -->`, as for links to archived
 repositories: on the same line, or alone on the line above (above
 reference definitions; in YAML and shell files `# <!-- historical -->`).
