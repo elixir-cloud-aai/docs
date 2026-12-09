@@ -72,9 +72,11 @@ one Apptainer container per task
 - **Storage:** tasks read and write `s3://` URLs on the S3 server set by the
   parameters `src_s3_*`, and HTTP(S) URLs (see [Using S3][tesp-src-s3]).
 - **Network fence:** tasks run as the user `pulsar`, and a firewall chain
-  keeps them off the machine's own services (MongoDB, tesp-api, Pulsar, the
-  gateway) and stops them from serving ports (see [Task network
-  fence][tesp-src-fence]).
+  keeps them off the network ports of the machine's own services (MongoDB,
+  tesp-api, Pulsar, the gateway) and stops them from serving ports (see
+  [Task network fence][tesp-src-fence]). This is a network boundary only:
+  tasks run as Pulsar's own user, so they can still reach Pulsar on the
+  machine itself (see [Known limitations](#known-limitations)).
 
 ## Deploy it on SURF Research Cloud
 
@@ -124,8 +126,11 @@ catalog item][tesp-src-catalog-item]).
 !!! warning "A new workspace gets a new address"
     The domain name of a workspace contains its name, and changes with
     every new workspace. Test on workspaces that you delete, and register
-    only the one that you keep. If you replace it, update the URL of the
-    registry entry, and ask the admins to verify it again.
+    only the one that you keep. The service ID is made from the domain
+    name, so it changes too, and sync checks that the ID stays the same:
+    the old registry entry can't sync with a new workspace. If you replace
+    the workspace, import the new workspace's service info, and ask the
+    admins to verify the new entry and to remove the old one.
 
 ## Deploy it elsewhere
 
@@ -218,10 +223,14 @@ B=https://<HOST>/tes/v1
 curl -s -o /dev/null -w '%{http_code}\n' "$B/tasks"
 curl -s -o /dev/null -w '%{http_code}\n' -X OPTIONS \
   -H 'Origin: https://portal.elixir-on.cloud' \
-  -H 'Access-Control-Request-Method: POST' "$B/tasks"
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: authorization,content-type' \
+  -D - "$B/tasks" | tr -d '\r' | grep -iE '^access-control-allow-headers|^[0-9]{3}$'
 ```
 
-The first prints `401`, the second `204`. For the second, `401` means
+The first prints `401`. The second prints the allowed headers, which must
+include `authorization` and `content-type`, and then `204`. For the
+second, `401` means
 that the origin is missing from `src_tes_cors_origins`, and `405` that no
 gateway answered: the workspace runs a commit without it.
 
@@ -281,7 +290,13 @@ As of December 2026, with TESP-src `44d1b5f` and TESP API `c3a9f23`:
   see and stop other tasks and reach Pulsar itself; the network fence
   protects the rest of the machine, not other tasks.
 - **Restarts lose tasks.** TESP API doesn't pick up queued or running tasks
-  after a restart. Redeploy only when no tasks run.
+  after a restart. Redeploy only when no tasks are queued or running.
+- **Admins can create tasks by default.** Without
+  `src_tes_oauth_entitlements`, TESP-src also admits the members of
+  `ECP_CLN:ADMIN`, while the policy lets only members of
+  `ECP_CLN:EOC-Compute` create tasks. Set the EOC-Compute value alone (see
+  [Deploy it on SURF Research Cloud](#deploy-it-on-surf-research-cloud)).
+  The NL Node still runs with the default.
 
 ## In the ELIXIR On-Cloud
 
