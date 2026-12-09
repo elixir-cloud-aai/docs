@@ -1,0 +1,98 @@
+# Configuration of the weekly release check (`scripts/check_releases.py`,
+# job `releases` of `.github/workflows/links.yml`). The check collects the
+# versions of products that the docs pin (versioned GitHub links, Read the
+# Docs version paths, image references, `git clone --branch <tag>`,
+# `gh release download <tag>`) and reports the pages that cite an older
+# version than the latest GitHub release of the product. Mark deliberate
+# references to older versions in the page with `<!-- historical -->`
+# instead (see "Product releases" in `README.md`)
+
+# Repositories whose releases the docs follow, as
+# `[tracked."<owner>/<repo>"]`, with the optional keys:
+#
+# - `tag_prefixes`: prefixes of the release tags, each its own series
+#   (default `["v"]`; `""` for tags without one, e.g. `1.0.0`)
+# - `prereleases`: whether alpha, beta and rc versions count as releases
+#   (default false; GitHub pre-releases before 1.0 always count)
+# - `readthedocs`: Read the Docs projects of the repository, whose version
+#   paths (`<project>.readthedocs.io/en/<tag>/`) are pins too
+# - `images`: container images built from the repository, without tag and
+#   without `docker.io/`; their tags are compared with the first prefix,
+#   with or without a leading `v`
+#
+# A version pin of a repository that is neither tracked nor ignored is
+# reported, so that new products can't slip through; an entry that no
+# page links any more is reported too
+
+[tracked."calypr/funnel"]
+
+[tracked."elixir-cloud-aai/cloud-registry"]
+prereleases = true
+readthedocs = ["cloud-registry"]
+images = ["elixircloud/cloud-registry"]
+
+[tracked."elixir-cloud-aai/cloud-registry-ui"]
+prereleases = true
+readthedocs = ["cloud-registry-ui"]
+images = ["elixircloud/cloud-registry-ui"]
+
+[tracked."elixir-cloud-aai/demo-tes-hybrid-cloud"]
+tag_prefixes = [""]
+
+# A monorepo: one series per package
+[tracked."elixir-cloud-aai/foca-plugins"]
+tag_prefixes = [
+  "foca-plugins-v",
+  "foca-plugin-generic-routing-random-v",
+  "foca-plugin-tes-data-crypt4gh-v",
+  "foca-plugin-tes-routing-distance-v",
+]
+readthedocs = ["foca-plugins"]
+
+[tracked."elixir-cloud-aai/krini"]
+readthedocs = ["krini"]
+
+[tracked."elixir-cloud-aai/nvflare-wes-testbed"]
+readthedocs = ["nvflare-wes-testbed"]
+images = ["elixircloud/nvflare-wes-testbed"]
+
+[tracked."elixir-cloud-aai/proTES"]
+readthedocs = ["protes"]
+images = ["elixircloud/protes"]
+
+# Its docs cover Pubgrade-Sidecar, too
+[tracked."elixir-cloud-aai/Pubgrade"]
+readthedocs = ["pubgrade"]
+
+[tracked."elixir-cloud-aai/Pubgrade-Sidecar"]
+
+[tracked."elixir-cloud-aai/TESK"]
+readthedocs = ["tesk"]
+
+[tracked."elixir-cloud-aai/tesk-api"]
+images = ["elixircloud/tesk-api"]
+
+[tracked."elixir-cloud-aai/trs-filer"]
+readthedocs = ["trs-filer"]
+images = ["elixircloud/trs-filer"]
+
+[tracked."ga4gh/ga4gh-sdk"]
+images = ["ghcr.io/ga4gh/ga4gh-cli"]
+
+[tracked."JaeAeich/poiesis"]
+
+# Repositories whose versioned links are not product versions, each with
+# the reason (`"<owner>/<repo>" = "<reason>"`)
+[ignored]
+"ga4gh-discovery/ga4gh-service-registry" = "GA4GH specification: the docs cite the API version that services implement"
+"ga4gh/data-repository-service-schemas" = "GA4GH specification: the docs cite the API version that services implement"
+"ga4gh/task-execution-schemas" = "GA4GH specification: the docs cite the API version that services implement"
+"ga4gh/tool-registry-service-schemas" = "GA4GH specification: the docs cite the API version that services implement"
+"ga4gh/workflow-execution-service-schemas" = "GA4GH specification: the docs cite the API version that services implement"
+
+# Deliberate lags of the docs behind a release of a whole product version,
+# as `[allow."<owner>/<repo>@<tag>"]` with a `reason` and an `until` date
+# (YYYY-MM-DD). Prefer a `<!-- historical -->` marker on the page, which
+# covers one reference. The check reports an entry once its date has
+# passed (it then no longer allows anything) or no page needs it any more,
+# so that this list only shrinks

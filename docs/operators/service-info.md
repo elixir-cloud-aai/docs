@@ -163,8 +163,10 @@ set `id`, `name`, `description`, `organization`, `contactUrl` and
 
 - **proTES:** in the chart's values, under `config.service_info.service`
   (see [Service info][protes-service-info]).
-- **TRS-Filer** 0.5.0: in a config overlay of your own, as the chart has no
-  value for it yet (see [Service info][trsfiler-service-info]).
+- **TRS-Filer:** from 0.6.0 on, in the chart's values, under
+  `config.service_info.service` (see [Service info][trsfiler-service-info]
+  and [Tutorial: Onboard a Data
+  Centre](data-centre-onboarding-tutorial.md#write-the-values)).
 
 ### Funnel, Poiesis and TESP API
 
@@ -283,4 +285,4 @@ services][cr-ui-syncing]).
 [tesk-service-info]: <https://tesk.readthedocs.io/en/latest/configuration/#service-info-serviceinfo>
 [tesp-api]: <https://github.com/CESNET/tesp-api>
 [tesp-api-62]: <https://github.com/CESNET/tesp-api/issues/62>
-[trsfiler-service-info]: <https://trs-filer.readthedocs.io/en/v0.5.0/configuration/#service-info>
+[trsfiler-service-info]: <https://trs-filer.readthedocs.io/en/v0.6.0/deployment/#configuration>

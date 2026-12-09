@@ -20,7 +20,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 
 | Product | Version | Role |
 |---|---|---|
-| [TESK][tesk] (Helm chart) | 0.5.0, with tesk-api 2.1.0 (TES 1.1) and tes-authz 0.1.0 | TES service for Kubernetes |
+| [TESK][tesk] (Helm chart) | 0.5.2, with tesk-api 2.1.1 (TES 1.1) and tes-authz 0.1.0 | TES service for Kubernetes |
 | [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
@@ -34,9 +34,13 @@ product docs: they are the reference, and this page doesn't repeat them.
     check](using-cloud-registry.md#what-the-admins-check). Write to
     [cloud-service@elixir-europe.org][elixir-on-cloud-email] before you
     start. A reader who didn't write the steps below ran them on a local
-    test cluster: steps 2, 4 (with authentication off) and 8. The steps
-    that need LS Login, the registry or the admins haven't been tested
-    that way yet: please report what doesn't work.
+    test cluster: steps 2, 4 (with authentication off) and 8. With chart
+    0.5.2, steps 2 and 3 were run again on a local test cluster (with the
+    values of step 3, every request without a token, except for the
+    service info, gets `401 Unauthorized`), and step 4 with
+    authentication off. The steps that need LS Login, the registry or the
+    admins haven't been tested that way yet: please report what doesn't
+    work.
 
 ## 1. Prerequisites
 
@@ -85,7 +89,7 @@ Funnel among them, join later. What each of them supports today:
 | Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info, checked by a decision service (tes-authz, `authz.policy`) | by a claim of the user info (`requiredClaim`) | no, any valid token ([generic-issues#20][gi-20]) |
 | How the gateway calls it | with a token of its own LS Login client (`auth.issuers[].serviceClients`) | with an API key (`auth.apiKeys`) | not yet |
 | Service info for the registry | set in the chart's values: import | set in the chart's values: import | fixed by the code in 0.12.3: manual entry ([calypr/funnel#1493][funnel-1493], fixed by [calypr/funnel#1495][funnel-1495], not released yet) |
-| Released | chart 0.5.0, with tesk-api 2.1.0 and tes-authz 0.1.0 | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
+| Released | chart 0.5.2, with tesk-api 2.1.1 and tes-authz 0.1.0 | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
 
 For Poiesis, use the default branch at commit `c506d9d`, as the FI and CZ
 Nodes do, not the latest release: 0.2.0 checks no groups, has no API keys
@@ -99,7 +103,7 @@ first.
 ### Install TESK
 
 The [deployment guide of TESK][tesk-deployment] covers the installation;
-this is the short path. Download chart 0.5.0 from its release, check that
+this is the short path. Download chart 0.5.2 from its release, check that
 TESK's release workflow built and signed it from the release tag (with the
 [GitHub CLI](https://cli.github.com/) and
 [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), see
@@ -108,14 +112,14 @@ files in the chart directory:
 
 ```bash
 set -e  # stop if a check fails (Bash; in Fish, run the commands one by one)
-gh release download v0.5.0 --repo elixir-cloud-aai/TESK --pattern 'tesk-*'
-gh attestation verify tesk-0.5.0.tgz --repo elixir-cloud-aai/TESK \
+gh release download v0.5.2 --repo elixir-cloud-aai/TESK --pattern 'tesk-*'
+gh attestation verify tesk-0.5.2.tgz --repo elixir-cloud-aai/TESK \
     --signer-workflow elixir-cloud-aai/TESK/.github/workflows/release.yml \
-    --source-ref refs/tags/v0.5.0
-cosign verify-blob tesk-0.5.0.tgz --bundle tesk-0.5.0.tgz.sigstore.json \
-    --certificate-identity https://github.com/elixir-cloud-aai/TESK/.github/workflows/release.yml@refs/tags/v0.5.0 \
+    --source-ref refs/tags/v0.5.2
+cosign verify-blob tesk-0.5.2.tgz --bundle tesk-0.5.2.tgz.sigstore.json \
+    --certificate-identity https://github.com/elixir-cloud-aai/TESK/.github/workflows/release.yml@refs/tags/v0.5.2 \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
-tar -xzf tesk-0.5.0.tgz  # unpacks the chart into tesk/
+tar -xzf tesk-0.5.2.tgz  # unpacks the chart into tesk/
 ```
 
 Write your settings into `my-values.yaml`. For an
@@ -406,6 +410,20 @@ command again. The gateway needs one more entry,
 `auth.issuers[].serviceClients` (see [step
 7](#7-get-added-behind-the-gateway)): you can add it now.
 
+!!! note "Upgrading from chart 0.5.0 or 0.5.1"
+    Releases of chart 0.5.0 and 0.5.1 are upgraded in place, with the same
+    values files, once these don't set `auth.taskVisibility`: chart 0.5.2
+    fails if they do, as tesk-api 2.1.0 and later refuse it (see [No task
+    visibility][tesk-upgrading-052]). From chart 0.5.0, the account that
+    runs `helm upgrade` needs `list` on `events` in the namespace, as
+    chart 0.5.1 grants it to the taskmasters (namespace admins have it);
+    and if a Pubgrade-Sidecar (see [step
+    8](#8-optional-automatic-upgrades-with-pubgrade-sidecar)) changed the
+    API's image since the last `helm upgrade`, set `tesk.image.tag` to that
+    image's tag, or the upgrade moves the API back to the chart's default
+    (see [0.5.1][tesk-upgrading-051]). Upgrade with your values files, not
+    with `helm upgrade --reuse-values`.
+
 !!! note "Upgrading from chart 0.4.0"
     Chart 0.5.0 removes the values of the old access model (`auth.userInfoUri`,
     `auth.groups`, `auth.envBaseGroup`, `auth.envSubgroup`, `auth.claim`,
@@ -418,10 +436,10 @@ command again. The gateway needs one more entry,
     runs, and upgrade then: the upgrade starts the new API. Convert your
     values and upgrade as in TESK's [upgrade
     notes][tesk-upgrading-210], with your values files, not with `helm
-    upgrade --reuse-values`.
+    upgrade --reuse-values`, then those of chart 0.5.2 (see above).
 
 !!! note "What runs at the FI and CZ Nodes"
-    The TESKs of the FI and CZ Nodes run chart 0.5.0, with tesk-api 2.1.0
+    The TESKs of the FI and CZ Nodes run chart 0.5, with tesk-api 2.1.1
     and the tes-authz 0.1.0 sidecar, and the values of this step: they
     accept LS Login tokens of members of `ECP_CLN:EOC-Compute` only
     ([generic-issues#35][gi-35], [generic-issues#122][gi-122]), and the
@@ -649,9 +667,8 @@ services with credentials of its own: an access token of its own client
 (`client_credentials`, the default, also for discovered services), HTTP Basic
 credentials (`basic`, a transitional mode for TES services that don't accept
 tokens yet), or none (see [Credentials of TES
-instances][protes-credentials]); its development branch, to be released
-with 0.8.0, adds API keys (`api_key`, see [API keys of TES
-instances][protes-api-keys]). Agree with the
+instances][protes-credentials]); from 0.8.0 on, also with API keys
+(`api_key`, see [API keys of TES instances][protes-api-keys]). Agree with the
 [admins][elixir-on-cloud-email] how the gateway authenticates at your
 service, and make your service accept it:
 
@@ -795,7 +812,7 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
     TESK back to an older release, or out to a tag that moves, such as
     `latest`; it gets `409 Conflict` instead (see [Refusing
     downgrades][sidecar-downgrades]). Both need the Deployment's image to
-    have a version tag, such as `2.1.0`. Minor and
+    have a version tag, such as `2.1.1`. Minor and
     major releases come with upgrade notes: install them by hand, as below.
     On clusters that reject pods asking for the `RuntimeDefault` seccomp
     profile (for example, CSC Rahti), add `podSecurityContext: {seccompProfile:
@@ -827,7 +844,10 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
     [admins][elixir-on-cloud-email] to subscribe yours. Until then, and for
     minor and major releases, upgrade TESK by hand, following the [upgrade
     notes][tesk-upgrading], and end with [step
-    9](#9-keep-the-registry-entry-up-to-date). How to check, keep and roll
+    9](#9-keep-the-registry-entry-up-to-date). Before you upgrade TESK by
+    hand after an automatic upgrade, set `tesk.image.tag` to the tag that
+    the sidecar rolled out, or `helm upgrade` moves the API back to the
+    chart's default (see [0.5.1][tesk-upgrading-051]). How to check, keep and roll
     back automatic upgrades: [Automatic Upgrades](automatic-upgrades.md).
 
 ## 9. Keep the registry entry up to date
@@ -882,7 +902,7 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [poiesis-restricted]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#restricted-namespaces>
 [poiesis-service-info]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#service-info>
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
-[protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
+[protes-api-keys]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#api-keys-of-tes-instances>
 [protes-credentials]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#credentials-of-tes-instances>
 [protes-discovery]: <https://protes.readthedocs.io/en/v0.8.0/configuration/#discovery-in-a-service-registry>
 [protes-docs]: <https://protes.readthedocs.io/en/v0.8.0/>
@@ -893,20 +913,22 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.3.1>
 [sidecar-downgrades]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#refusing-downgrades>
 [sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#registries>
-[tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/api.md>
-[tesk-api-token-validation]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md#token-validation>
-[tesk-api-trust]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.0/docs/access-control.md#trust-implications>
-[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#authentication-and-authorisation>
-[tesk-authz-external]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#an-external-decision-service>
-[tesk-authz-sidecar]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#the-tes-authz-sidecar>
-[tesk-checking]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#checking-a-deployment>
-[tesk-deployment]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md>
-[tesk-exposing]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#exposing-the-api>
-[tesk-from-release]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#from-a-release>
-[tesk-requirements]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#requirements>
-[tesk-restricted]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#openshift-and-other-restricted-clusters>
-[tesk-service-info]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/configuration.md#service-info-serviceinfo>
-[tesk-storage]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#storage-backends>
-[tesk-token-clients]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/deployment.md#tokens-of-services>
-[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/upgrading.md>
-[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.0/docs/upgrading.md#access-control-of-tesk-api-210>
+[tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/api.md>
+[tesk-api-token-validation]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.1/docs/access-control.md#token-validation>
+[tesk-api-trust]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.1/docs/access-control.md#trust-implications>
+[tesk-auth]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#authentication-and-authorisation>
+[tesk-authz-external]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#an-external-decision-service>
+[tesk-authz-sidecar]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#the-tes-authz-sidecar>
+[tesk-checking]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#checking-a-deployment>
+[tesk-deployment]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md>
+[tesk-exposing]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#exposing-the-api>
+[tesk-from-release]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#from-a-release>
+[tesk-requirements]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#requirements>
+[tesk-restricted]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#openshift-and-other-restricted-clusters>
+[tesk-service-info]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/configuration.md#service-info-serviceinfo>
+[tesk-storage]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#storage-backends>
+[tesk-token-clients]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/deployment.md#tokens-of-services>
+[tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/upgrading.md>
+[tesk-upgrading-051]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/upgrading.md#051>
+[tesk-upgrading-052]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/upgrading.md#no-task-visibility>
+[tesk-upgrading-210]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/upgrading.md#access-control-of-tesk-api-210>

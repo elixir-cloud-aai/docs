@@ -17,15 +17,25 @@ holdout accuracy of 0.975, the same as in the testbed's simulator. What ran,
 the evidence, and what it does and doesn't show are in the testbed's
 [Report][docs-report]; the raw rows are in [Results][docs-results].
 
-[Release 0.1.0][release], of the same day, brings the testbed as it ran: the
-thin WES with the FL server beside it, the client and probe tasks, a Helm
-chart for the hub, and the synthetic test set. Its image, for all
-participants, is `docker.io/elixircloud/nvflare-wes-testbed:0.1.0` (see the
-[release notes][docs-release]).
+Later runs went through the [proTES](../operators/services/protes.md)
+gateway, with the token of the user who started them, and on Poiesis as a
+second TES implementation. On 2026-12-02, run `af5882fa`, started from the
+[Krini portal](https://portal.elixir-on.cloud), trained the model on four
+sites: tesk-fi and tesk-cz, the TESK of the FI and CZ Nodes, and poiesis-fi
+and poiesis-cz, their Poiesis. Each site had its own share of the synthetic
+data. The run ended `COMPLETE`, and the federated model reached a holdout
+accuracy of 1.000, against 0.825 to 0.925 for the models trained at any one
+site alone (see [Runs from the Krini portal][docs-krini-runs]).
+
+[Release 0.2.1][release], of 2026-12-07, is the current release: it records
+these runs, and its Helm chart for the hub accepts the release tags of the
+image. Its image, for all participants, is
+`docker.io/elixircloud/nvflare-wes-testbed:0.2.1` (see the [release
+notes][docs-release] and the [docs of the release][docs-v021]).
 
 !!! warning "A sandbox, never for production or real data"
-    Both TES of the run on two Nodes are run by the testbed's maintainers,
-    both are TESK, and the model and the data are toys. The testbed takes
+    All TES of the runs on real Nodes are run by the testbed's
+    maintainers, and the model and the data are toys. The testbed takes
     every shortcut it can: see its [Limitations][docs-limitations] and
     [shortcuts][docs-shortcuts]. Use synthetic or public data only.
 
@@ -41,7 +51,7 @@ The Funnel containers get the Docker socket of your computer, to start the
 containers of the tasks. Access to the Docker socket amounts to full control
 of the computer, so run the testbed in a virtual machine or on a Docker host
 that you can throw away, and read the repository's
-[`compose.yaml`](https://github.com/elixir-cloud-aai/nvflare-wes-testbed/blob/v0.1.0/compose.yaml)
+[`compose.yaml`](https://github.com/elixir-cloud-aai/nvflare-wes-testbed/blob/v0.2.1/compose.yaml)
 before you start.
 
 To send the tasks through the [proTES](../operators/services/protes.md)
@@ -64,12 +74,14 @@ tests on every change.
 [docs-limitations]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/outcomes/report/#limitations>
 [docs-options]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/testbed/options/>
 [docs-real-sites]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/setup/real-sites/>
-[docs-release]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/releases/0.1.0/>
+[docs-krini-runs]: <https://nvflare-wes-testbed.readthedocs.io/en/v0.2.1/outcomes/report/#runs-from-the-krini-portal>
+[docs-release]: <https://nvflare-wes-testbed.readthedocs.io/en/v0.2.1/releases/0.2.1/>
 [docs-report]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/outcomes/report/>
 [docs-results]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/outcomes/results/>
 [docs-shortcuts]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/testbed/shortcuts/>
 [docs-t4]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/tests/t4-protes/>
 [docs-tests]: <https://nvflare-wes-testbed.readthedocs.io/en/stable/tests/>
-[release]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/releases/tag/v0.1.0>
+[docs-v021]: <https://nvflare-wes-testbed.readthedocs.io/en/v0.2.1/>
+[release]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/releases/tag/v0.2.1>
 [repo]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed>
-[repo-quick-start]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/blob/v0.1.0/README.md#quick-start>
+[repo-quick-start]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/blob/v0.2.1/README.md#quick-start>

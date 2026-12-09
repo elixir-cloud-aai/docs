@@ -50,12 +50,13 @@ Set `GITHUB_TOKEN` to any token first to avoid GitHub's rate limits.
 The same workflow checks the GA4GH service URLs in the docs (URLs with
 `/ga4gh/<api>/v<n>`) and opens an issue "Service URLs in the docs" if a
 service is not in the [Cloud Registry](#services-from-the-cloud-registry)
-or does not answer `GET <url>/service-info`. All four checks of the
-workflow (links, services, archived repositories and [last verified
+or does not answer `GET <url>/service-info`. All five checks of the
+workflow (links, services, archived repositories, [product
+releases](#product-releases) and [last verified
 dates](#last-verified-dates), below) run every Monday and can be started
-by hand (`gh workflow run links.yml`); they run only in the
-`elixir-cloud-aai` organization, not in forks, and are not required
-checks of pull requests. While a problem persists, each run
+by hand (`gh workflow run links.yml --repo elixir-cloud-aai/docs`); they
+run only in the `elixir-cloud-aai` organization, not in forks, and are not
+required checks of pull requests. While a problem persists, each run
 comments on the open issue. To run the service check locally:
 
 ```sh
@@ -110,6 +111,84 @@ python scripts/check_archived.py
 ```
 
 Set `GITHUB_TOKEN` to any token first to avoid GitHub's rate limits.
+
+### Product releases
+
+The docs pin versions of the products they describe, and a new release can
+change what a page says. The release check of the `Links` workflow (job
+`releases`) compares each pinned version with the latest GitHub release of
+the product and opens an issue "Docs behind product releases" for every
+page that cites an older one, with the lines, the cited and the latest
+version and a link to the release notes. Review the whole page against the
+release notes, not only the version string: a release can change facts
+that the page states without a link. Patch releases count, too.
+
+**When a page names a version of a product, link that version**, e.g.
+`https://github.com/<owner>/<repo>/blob/v1.2.3/docs/x.md` rather than
+`.../blob/main/...` next to "version 1.2.3", so that the check sees it.
+It recognizes, in Markdown, YAML, JSON and shell files:
+
+- versioned GitHub links of any owner (`/blob/<tag>/`, `/tree/<tag>/`,
+  `/releases/tag/<tag>`, `/releases/download/<tag>/`);
+- Read the Docs version paths (`<project>.readthedocs.io/en/<tag>/`) and
+  image references (`elixircloud/<image>:1.2.3`) of the projects and images
+  that the configuration maps to a repository;
+- `--branch <tag>` on a line with a GitHub repository URL (e.g.
+  `git clone`), and `gh release download <tag> --repo <owner>/<repo>`
+  (tag first, `--repo` or `-R` on the same line).
+
+Other forms, such as `--source-ref refs/tags/<tag>` or options before the
+tag of `gh release download`, are not recognized; a page that uses them
+should also link the version. Branches, commit SHAs and placeholders such
+as `v$VERSION` are not versions and are left out. The latest release is the highest version among
+the published releases of the repository, pre-releases included (our
+releases are pre-releases until 1.0), but alpha, beta and rc versions only
+where the configuration opts in.
+
+Where a page deliberately cites an older version (upgrade notes from an
+older version, deployment history, what a partner runs, the version of a
+dependency that a pinned release uses), mark the
+reference with `<!-- historical -->`, as for links to archived
+repositories: on the same line, or alone on the line above (above
+reference definitions; in YAML and shell files `# <!-- historical -->`).
+A marker covers every pin on its line, or on the next line if it stands
+alone:
+
+```markdown
+The deployment before ran [proTES 0.7.0](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.7.0). <!-- historical -->
+```
+
+Configure the check in [`release-check.toml`](release-check.toml):
+
+- `tracked`: every repository whose versions the docs pin, with its tag
+  prefixes (`v` by default; each prefix is its own series, e.g. `v` and
+  `chart-v`), whether alpha, beta and rc versions count, and its Read the
+  Docs projects and images.
+- `ignored`: repositories whose versioned links are not product versions,
+  each with the reason (e.g. GA4GH specifications, whose pages cite the
+  API version that services implement).
+- `allow`: deliberate lags of a whole product version
+  (`[allow."<owner>/<repo>@<tag>"]`), each with a `reason` and an `until`
+  date. Prefer a marker, which covers one reference.
+
+A versioned link to a repository that is neither tracked nor ignored is
+reported, so that new products can't slip through. The check also reports
+entries that are no longer needed (a repository that no page links, an
+`allow` entry that no page needs) and `allow` entries past their date,
+which then no longer allow anything, so that the configuration only
+shrinks. To run the check locally (it checks `README.md`, `mkdocs.yml`,
+`docs` and `includes`, or the paths you pass):
+
+```sh
+python scripts/check_releases.py
+```
+
+It exits with 0 if no page is behind, 2 if it found problems (the run
+then opens or comments on the issue and fails) and 1 if it could not run
+(e.g. the GitHub API is down or the configuration is invalid);
+`--output FILE` also writes the report to a file, and `--help` lists all
+options. Set `GITHUB_TOKEN` to any token first to avoid GitHub's rate
+limits.
 
 ### Services from the Cloud Registry
 

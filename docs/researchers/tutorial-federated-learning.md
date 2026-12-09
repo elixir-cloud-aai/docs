@@ -136,8 +136,8 @@ cd nvflare-wes-testbed
 git checkout c4b869b8a906b525182c1751bcff7fbb542b1460
 ```
 
-The script needs nothing beyond Python's standard library. The script
-isn't in the testbed's [release 0.1.0][testbed-release] yet.
+The script needs nothing beyond Python's standard library. The script is
+also in the testbed's [release 0.2.1][testbed-release].
 
 ### 5. Start the run
 
@@ -369,9 +369,6 @@ hacks][testbed-shortcuts]). As of 29 November 2026:
   approval by the sites.
 - **Short runs only.** A run must end before your token expires; the hub
   can't renew it. The verified runs took about two minutes.
-- **Not in Krini yet.** Krini lists WES services from the Cloud Registry,
-  but starting NVFlare runs from Krini hasn't been tested: see
-  [krini#133](https://github.com/elixir-cloud-aai/krini/issues/133).
 
 ## How this tutorial was tested
 
@@ -423,7 +420,7 @@ repository](https://github.com/elixir-cloud-aai/docs/issues).
   [cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
 [testbed]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed>
-[testbed-release]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/releases/tag/v0.1.0>
+[testbed-release]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/releases/tag/v0.2.1>
 [testbed-report]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/outcomes/report/>
 [testbed-results]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/outcomes/results/>
 [testbed-sdk-run]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/setup/real-sites/#running-a-job-from-the-ga4gh-sdk-cli>
