@@ -43,10 +43,14 @@ written down yet.
 These rules apply to the TES and WES services of a Node.
 
 - Your service MUST require [LS Login](ls-login.md) access tokens for
-  every endpoint except `GET /service-info`: no anonymous access. The
-  issuer of LS Login is `https://login.aai.lifescience-ri.eu/oidc/`.
+  every endpoint except `GET /service-info` and the description of its
+  API: no anonymous access to jobs or data. The issuer of LS Login is
+  `https://login.aai.lifescience-ri.eu/oidc/`.
 - `GET /service-info` MUST stay public: it answers without a token (see
   [Prepare Your Service Info](service-info.md#checklist)).
+- The description of the API (the OpenAPI document and a Swagger UI or
+  similar page that renders it) MAY stay public. It MUST describe only the
+  API: no jobs, data, users or settings of the deployment.
 - You SHOULD register **one LS Login client for each service**, and move
   it to the production environment of LS Login in time (see [Register
   your service](ls-login.md#register-your-service) and [Test and
