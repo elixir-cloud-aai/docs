@@ -18,8 +18,9 @@ connect it to the ELIXIR On-Cloud. It describes TESP-src at commit
 
 TESP is a TES service for Nodes with a batch system, or with a single
 virtual machine; the NL Node, at SURF, runs it on SRC. It can't enforce
-all of the [access control for compute](../policies.md#access-control-for-compute)
-yet: every user shares one owner of the tasks (see [Known
+all of the [access control for
+compute](../policies.md#access-control-for-compute) yet: every user
+shares one owner of the tasks (see [Known
 limitations](#known-limitations)). So, like [Funnel](funnel.md), it isn't
 added behind the [gateway](protes.md) yet; ask the
 [admins][elixir-on-cloud-email] before you join with it.
@@ -204,7 +205,8 @@ deployment](../service-info.md#the-rules-of-this-deployment), so:
 
 2. Import `https://<HOST>/tes/v1/service-info` in the [Cloud
    Registry][elixir-cloud-registry] and keep sync on (see [Register by
-   import, and keep sync on](../service-info.md#register-by-import-and-keep-sync-on)).
+   import, and keep sync
+   on](../service-info.md#register-by-import-and-keep-sync-on)).
 3. Check that the entry's **Service URL** is `https://<HOST>/tes/v1`,
    without `/service-info`: clients such as Krini use it as the base of
    the API.

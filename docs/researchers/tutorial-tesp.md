@@ -34,6 +34,11 @@ takes about 20 minutes. For part 1 you need only a web browser.
     - **It runs on one virtual machine.** Each task runs in an Apptainer
       container, as a Slurm job. Keep tasks small.
     - **It is a test service.** Its registry entry says `test`.
+    - **It isn't verified in the Cloud Registry.** Only the services behind
+      proTES are verified. Its operator is SURF (see its [registry
+      entry][tesp-registry-entry]). You decide whether you send your token
+      to it (see [Which TES services you can
+      use](index.md#which-tes-services-you-can-use)).
 
 ## 1. Before you start
 
@@ -171,6 +176,12 @@ its `TES` part.
 
 ### 8. Get a token
 
+TESP isn't verified in the Cloud Registry: only the services behind proTES
+are. Its operator is SURF (see its [registry
+entry][tesp-registry-entry]). Send it your token only if you trust SURF
+with it: anyone who runs a service that receives your token can act as you
+until the token expires.
+
 1. In Krini, open the menu in the sidebar and select **Copy access
    token** (see [Log in](krini.md#log-in)).
 2. In your terminal, read it into a variable. The prompt shows nothing
@@ -251,7 +262,8 @@ Log out of Krini. If you did part 2, remove the token from your terminal:
 unset TOKEN
 ```
 
-Delete `~/tesp-tutorial` if you don't need the CLI any more. TESP keeps the record of your task, and other users can see it.
+Delete `~/tesp-tutorial` if you don't need the CLI any more. TESP keeps
+the record of your task, and other users can see it.
 
 ## What TESP can and can't run
 
@@ -282,14 +294,15 @@ Delete `~/tesp-tutorial` if you don't need the CLI any more. TESP keeps the reco
 | The task disappeared, or ended in `SYSTEM_ERROR` while it ran | The service was restarted. TESP loses queued and running tasks on a restart. Create the task again. |
 
 For anything else, write to the operator, at the contact address in the
-registry entry of TESP, or to [cloud-service@elixir-europe.org][elixir-on-cloud-email].
+registry entry of TESP, or to
+[cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
 ## Where to go next
 
 - Run your own tasks: the [Krini user guide](krini.md) explains all fields,
   and [Use the Command Line](cli.md) all commands of `ga4gh-cli`.
-- How TESP is deployed, and its limitations in detail: [TESP](../operators/services/tesp.md)
-  for operators.
+- How TESP is deployed, and its limitations in detail:
+  [TESP](../operators/services/tesp.md) for operators.
 - Run tasks on the TES services of other Nodes, through proTES: [Tutorial:
   Your First Run in Krini](tutorial-krini.md).
 
@@ -307,3 +320,4 @@ tutorial, please tell us what didn't work: in the
 repository](https://github.com/elixir-cloud-aai/docs/issues).
 
 [cli-release]: <https://github.com/ga4gh/ga4gh-sdk/releases/tag/v0.1.0>
+[tesp-registry-entry]: <https://elixir-on.cloud/ga4gh/registry/v1/services/8JBVST>
