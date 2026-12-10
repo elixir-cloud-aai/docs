@@ -53,7 +53,9 @@ You need:
   later and a PostgreSQL database (see [Production
   checklist][poiesis-production]). For
   Funnel, an HPC or HTC cluster, for example, with Slurm (see
-  [Funnel](services/funnel.md)).
+  [Funnel](services/funnel.md)). For TESP, TESP-src installs everything on
+  one virtual machine of SURF Research Cloud, so the namespace and the
+  storage class below don't apply (see [TESP](services/tesp.md)).
 - **A namespace** of its own for the TES service, for example, `tesk`.
 - **Storage.** A default storage class (TESK creates a temporary volume
   claim for each task with inputs or outputs; `ReadWriteOnce` is enough),
