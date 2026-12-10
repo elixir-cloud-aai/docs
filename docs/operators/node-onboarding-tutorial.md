@@ -23,6 +23,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 | [TESK][tesk] (Helm chart) | 0.5.2, with tesk-api 2.1.1 (TES 1.1) and tes-authz 0.1.0 | TES service for Kubernetes |
 | [Poiesis](services/poiesis.md) | the default branch at commit [`c506d9d`][poiesis-c506d9d] (TES 1.1), which the FI and CZ Nodes run; not the latest release, 0.2.0 (see [step 2](#2-deploy-a-tes-service)) | TES service for Kubernetes (alternative) |
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
+| [TESP](services/tesp.md) | TESP-src at commit `44d1b5f`, which deploys TESP API at commit `c3a9f23` (TES 1.0.0) | TES service for a batch system behind Pulsar, or one virtual machine (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
 | [proTES][protes-docs] | 0.8.0 (API keys for Poiesis need 0.8.0), which the ELIXIR On-Cloud's gateway runs since 1 December 2026 (see [step 7](#7-get-added-behind-the-gateway) and [proTES](services/protes.md#in-the-elixir-on-cloud)) | Gateway in front of the TES services |
 | [Pubgrade-Sidecar][sidecar-docs] | 0.3.1 | Automatic upgrades (optional) |
@@ -80,16 +81,16 @@ You need:
 Choose the TES service that fits your cluster. **For now, a Node joins
 with TESK or Poiesis**: the gateway's contract with the TES services and
 their access control are settled for these two first. Other TES services,
-Funnel among them, join later. What each of them supports today:
+Funnel and TESP among them, join later. What each of them supports today:
 
-| | TESK | Poiesis | Funnel |
-|---|---|---|---|
-| Runs on | Kubernetes, OpenShift | Kubernetes 1.29+ | HPC, HTC (for example, Slurm) |
-| Validates LS Login tokens | yes (issuer, audience, signature against LS Login's keys) | yes (OIDC issuer and audience, user info) | yes (OIDC issuer and audience) |
-| Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info, checked by a decision service (tes-authz, `authz.policy`) | by a claim of the user info (`requiredClaim`) | no, any valid token ([generic-issues#20][gi-20]) |
-| How the gateway calls it | with a token of its own LS Login client (`auth.issuers[].serviceClients`) | with an API key (`auth.apiKeys`) | not yet |
-| Service info for the registry | set in the chart's values: import | set in the chart's values: import | fixed by the code in 0.12.3: manual entry ([calypr/funnel#1493][funnel-1493], fixed by [calypr/funnel#1495][funnel-1495], not released yet) |
-| Released | chart 0.5.2, with tesk-api 2.1.1 and tes-authz 0.1.0 | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 |
+| | TESK | Poiesis | Funnel | [TESP](services/tesp.md) |
+|---|---|---|---|---|
+| Runs on | Kubernetes, OpenShift | Kubernetes 1.29+ | HPC, HTC (for example, Slurm) | a batch system behind Pulsar (for example, Slurm); TESP-src deploys it on one virtual machine of SURF Research Cloud, not tested elsewhere |
+| Validates LS Login tokens | yes (issuer, audience, signature against LS Login's keys) | yes (OIDC issuer and audience, user info) | yes (OIDC issuer and audience) | yes, in the gateway of TESP-src (issuer, signature against LS Login's keys, client ID, user info); not TESP API's own OAuth2, which accepts any issuer |
+| Access by membership in `ECP_CLN:EOC-Compute` | by a claim of the user info, checked by a decision service (tes-authz, `authz.policy`) | by a claim of the user info (`requiredClaim`) | no, any valid token ([generic-issues#20][gi-20]) | by a claim of the user info (`src_tes_oauth_entitlements`), but no owner per task: every user who gets in can list, read and cancel all jobs |
+| How the gateway calls it | with a token of its own LS Login client (`auth.issuers[].serviceClients`) | with an API key (`auth.apiKeys`) | not yet | not yet: no owner per task, and no service client |
+| Service info for the registry | set in the chart's values: import | set in the chart's values: import | fixed by the code in 0.12.3: manual entry ([calypr/funnel#1493][funnel-1493], fixed by [calypr/funnel#1495][funnel-1495], not released yet) | set by TESP-src's parameters: import; TESP API alone serves a fixed one that the registry refuses |
+| Released | chart 0.5.2, with tesk-api 2.1.1 and tes-authz 0.1.0 | no: the default branch at `c506d9d`, without a chart or images of its own | 0.12.3 | no release named: TESP-src at `44d1b5f`, with TESP API from a fork at `c3a9f23` (TES 1.0.0) |
 
 For Poiesis, use the default branch at commit `c506d9d`, as the FI and CZ
 Nodes do, not the latest release: 0.2.0 checks no groups, has no API keys
@@ -98,7 +99,8 @@ and can't set its service info, all of which the ELIXIR On-Cloud needs.
 The rest of this step deploys TESK, then Poiesis. For Funnel, follow the
 [Slurm guide][funnel-slurm] of version 0.12.3, and the notes on
 [Funnel](services/funnel.md), and ask the [admins][elixir-on-cloud-email]
-first.
+first. For TESP, follow [TESP](services/tesp.md), and ask the admins first
+too: it isn't added behind the gateway yet.
 
 ### Install TESK
 
