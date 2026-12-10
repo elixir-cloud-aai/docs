@@ -107,7 +107,7 @@ catalog item][tesp-src-catalog-item]).
     | `src_tes_oauth_audiences` | empty: Krini's tokens carry no audience for your service, so a value locks Krini's users out |
     | `src_tes_oauth_exempt_client_ids`, `src_tes_oauth_exempt_audiences` | empty: no service client (see [Known limitations](#known-limitations)) |
     | `src_tes_service_name` | the name of your service (see [Names and organizations](../service-info.md#names-and-organizations)); default `TESP on SURF Research Cloud` |
-    | `src_tes_organization_name`, `src_tes_organization_url` | the organization that hosts the service; default `SURF` and `https://www.surf.nl/` |
+    | `src_tes_organization_name`, `src_tes_organization_url` | the organization that hosts the service; default `SURF` and `https://www.surf.nl` |
     | `src_tes_environment` | `test` or `prod`; default `test` |
     | `src_tes_contact_url` | an `https://` or `mailto:` address where users reach you |
 
@@ -130,7 +130,7 @@ catalog item][tesp-src-catalog-item]).
     name, so it changes too, and sync checks that the ID stays the same:
     the old registry entry can't sync with a new workspace. If you replace
     the workspace, import the new workspace's service info, and ask the
-    admins to verify the new entry and to remove the old one.
+    admins to remove the old one.
 
 ## Deploy it elsewhere
 
@@ -208,8 +208,9 @@ deployment](../service-info.md#the-rules-of-this-deployment), so:
 3. Check that the entry's **Service URL** is `https://<HOST>/tes/v1`,
    without `/service-info`: clients such as Krini use it as the base of
    the API.
-4. Ask the [admins][elixir-on-cloud-email] to verify the entry (see
-   [Verified services](../using-cloud-registry.md#verified-services)).
+4. Don't ask for verification yet: only TES services behind the
+   [gateway](protes.md) are verified, so the entry stays unverified until
+   TESP joins it (see [Registry entry](../policies.md#registry-entry)).
 
 Krini offers only the TES services of the registry, so register the
 service before you test it from Krini.
@@ -282,9 +283,9 @@ As of December 2026, with TESP-src `44d1b5f` and TESP API `c3a9f23`:
   leave both empty.
 - **TES 1.0.0.** TESP API reports TES 1.0.0. The GA4GH conformance suite
   ([openapi-test-runner][openapi-test-runner]) passes all 23 test files for
-  TES 1.0.0 against a test deployment of TESP-src `44d1b5f`. For TES 1.1.0, 5 fail: optional
-  file types, `ignore_error`, filters by state and tag, and strict backend
-  parameters. They are tracked in the fork
+  TES 1.0.0 against a test deployment of TESP-src `44d1b5f`. For TES
+  1.1.0, 5 fail: optional file types, `ignore_error`, filters by state and
+  tag, and strict backend parameters. They are tracked in the fork
   ([mirelaminkova/tesp-api#2][tesp-api-fork-2]).
 - **Tasks share a user.** All tasks run as the user `pulsar`, so a task can
   see and stop other tasks and reach Pulsar itself; the network fence

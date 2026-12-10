@@ -17,6 +17,13 @@ You run the same small task twice:
 The task counts the lines, words and characters of a small text file. It
 takes about 20 minutes. For part 1 you need only a web browser.
 
+!!! warning "Every user can see and cancel your tasks"
+    TESP doesn't keep an owner per task yet. Every user who gets in can
+    list, read and cancel all tasks of the service, including yours, and
+    tasks running at the same time share one user on the machine. Use only
+    public or synthetic data: never personal or other sensitive data, and
+    never a password, token or key in a task.
+
 !!! note "How TESP differs from the other TES services"
     - **You call it directly.** TESP isn't behind the TES gateway of the
       deployment, proTES. Choose it in Krini, or send your requests to its
@@ -27,12 +34,6 @@ takes about 20 minutes. For part 1 you need only a web browser.
     - **It runs on one virtual machine.** Each task runs in an Apptainer
       container, as a Slurm job. Keep tasks small.
     - **It is a test service.** Its registry entry says `test`.
-
-!!! warning "Other users can see your tasks"
-    TESP doesn't keep an owner per task yet. Every user who gets in can
-    list, read and cancel all tasks of the service, including yours. Use
-    only public or synthetic data, and never put a password, token or key in
-    a task.
 
 ## 1. Before you start
 
@@ -242,14 +243,15 @@ and the last command prints the same line as in part 1:
       121      1066      7048 /data/LICENSE
 ```
 
-### 11. Clean up
+## 11. Clean up
+
+Log out of Krini. If you did part 2, remove the token from your terminal:
 
 ```bash
 unset TOKEN
 ```
 
-Then log out of Krini. Delete `~/tesp-tutorial` if you don't need the CLI
-any more. TESP keeps the record of your task, and other users can see it.
+Delete `~/tesp-tutorial` if you don't need the CLI any more. TESP keeps the record of your task, and other users can see it.
 
 ## What TESP can and can't run
 
@@ -263,7 +265,7 @@ any more. TESP keeps the record of your task, and other users can see it.
 | A service that listens on a port, such as RStudio or Jupyter | No. Tasks can't serve ports, or connect to other ports on the machine. So [Run Interactive Services on TES](../tutorials/tes-services/interactive_services_tes.md) doesn't work on TESP. |
 | Through proTES, or in [Tutorial: End to End Across Nodes](tutorial-end-to-end.md) | No. TESP isn't behind proTES; call it directly. |
 | Private data | No. Other users can see your tasks. |
-| Features of TES 1.1.0 | Not all. TESP reports TES 1.0.0: filters by state and tag, `ignore_error`, and strict `backend_parameters` aren't supported. |
+| Features of TES 1.1.0 | Not all. TESP reports TES 1.0.0: optional file types, filters by state and tag, `ignore_error`, and strict `backend_parameters` aren't supported. |
 
 ## Troubleshooting
 
