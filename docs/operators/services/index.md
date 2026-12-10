@@ -19,6 +19,7 @@ Every Node runs one of these in front of its cluster (see
 | [TESK](tesk.md) | [GA4GH TES][ga4gh-tes] | Kubernetes, OpenShift |
 | [Poiesis](poiesis.md) | [GA4GH TES][ga4gh-tes] | Kubernetes |
 | [Funnel](funnel.md) | [GA4GH TES][ga4gh-tes] | HPC or HTC (Slurm, OpenPBS) |
+| [TESP](tesp.md) | [GA4GH TES][ga4gh-tes] | one virtual machine with Slurm, on SURF Research Cloud |
 
 ## WES services
 

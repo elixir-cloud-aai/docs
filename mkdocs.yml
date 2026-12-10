@@ -119,6 +119,7 @@ nav:
       - "proTES": "operators/services/protes.md"
       - "proWES": "operators/services/prowes.md"
       - "TESK": "operators/services/tesk.md"
+      - "TESP": "operators/services/tesp.md"
       - "TRS-Filer": "operators/services/trsfiler.md"
       - "WESkit": "operators/services/weskit.md"
   - Partners and Developers:
@@ -132,6 +133,7 @@ nav:
     - "researchers/index.md"
     - "Tutorial: Your First Run in Krini": "researchers/tutorial-krini.md"
     - "Tutorial: Your First Run from the Command Line": "researchers/tutorial-cli.md"
+    - "Tutorial: Run a Task on the NL Node (TESP)": "researchers/tutorial-tesp.md"
     - "Tutorial: Federated Learning with NVFlare": "researchers/tutorial-federated-learning.md"
     - "Tutorial: End to End Across Nodes": "researchers/tutorial-end-to-end.md"
     - "Tutorial: Run a Workflow from Its I/O Schema": "researchers/tutorial-io-schema.md"

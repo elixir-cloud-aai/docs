@@ -181,6 +181,10 @@ are resolved.
 | [Poiesis](services/poiesis.md) 0.2.0 | `id: org.ga4gh.poiesis` and the project's organization and contacts, no `environment` | can pass, but describes the project, not your Node | [JaeAeich/poiesis#112][poiesis-112] |
 | [TESP API][tesp-api] 0.2.0 | `id: fi.muni.cz.tesp`, `environment: dev` | refused (`environment`) | [CESNET/tesp-api#62][tesp-api-62] |
 
+[TESP-src](services/tesp.md), which deploys TESP API on SURF Research
+Cloud, serves service info of your Node instead of TESP API's: import it
+with sync.
+
 The default branch of Poiesis, which has no release yet, sets the service
 info with the Helm values `serviceInfo.*` (see
 [Poiesis](services/poiesis.md#notes-for-the-deployment)): if you run it,
