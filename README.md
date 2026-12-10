@@ -288,6 +288,21 @@ last_verified: 2026-11-17
 - The partial is a copy of Material's: when you upgrade Material, compare
   it with the new release's `partials/content.html`.
 
+### Short addresses
+
+Printed materials (flyer, poster) carry QR codes to short addresses of the
+three audience entry pages. They are exact redirects in the settings of the
+Read the Docs project (Admin > Redirects), not files in this repository:
+
+| From | To |
+|---|---|
+| `/operators` | `/en/latest/operators/` |
+| `/developers` | `/en/latest/partners-and-developers/` |
+| `/researchers` | `/en/latest/researchers/` |
+
+Don't remove them: printed codes point to them. If an entry page moves,
+change only the target of its redirect.
+
 ### Design
 
 The site looks like the main page, [elixir-on.cloud][main-page] (repository
