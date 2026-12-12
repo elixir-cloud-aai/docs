@@ -334,7 +334,8 @@ the gateway passes the tags to all the TES services that it sends tasks to:
 the TESK and the Poiesis of the FI Node, at CSC, the TESK and the
 Poiesis of the CZ Node, at CERIT-SC, and, since it was added on the same
 day, the TESK of the DE Node, at the Berlin Institute of Health at
-Charité (BIH) (see
+Charité (BIH), and, since it was added on 11 December 2026, the TESK that
+JAN DIGITRUST operates (see
 [proTES](services/protes.md#in-the-elixir-on-cloud)). Each Node decides how
 long it keeps the tags and who can see them; TES services keep tasks, with
 their tags, until they are deleted. At a Poiesis, the tasks of the gateway

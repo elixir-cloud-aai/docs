@@ -83,7 +83,7 @@ jq -r '.name, .version, (.backends[].url)' protes-service-info.json
 curl -sS "$WES/service-info" | jq '.name, .workflow_type_versions'
 ```
 
-**Check:** proTES names itself and lists the five TES services that it
+**Check:** proTES names itself and lists the six TES services that it
 forwards tasks to, under `backends`:
 
 ```text
@@ -94,12 +94,16 @@ https://tesk.dyn.cloud.e-infra.cz
 https://poiesis.rahtiapp.fi
 https://poiesis.dyn.cloud.e-infra.cz
 https://eoc-tesk.bihealth.org
+https://tes.jandigitrust.org
 ```
 
 These are the TESK and the Poiesis of the FI Node, at CSC
 (`*.rahtiapp.fi`), and of the CZ Node, at CERIT-SC
 (`*.dyn.cloud.e-infra.cz`), and the TESK of the DE Node, at BIH
-(`eoc-tesk.bihealth.org`, since 3 December 2026). Conquest answers with its name, `Conquest`,
+(`eoc-tesk.bihealth.org`, since 3 December 2026), and the TESK that JAN
+DIGITRUST operates (`tes.jandigitrust.org`, since 11 December 2026). That
+TESK joined after this tutorial was tested: the steps below pin tasks to
+the other five only. Conquest answers with its name, `Conquest`,
 and the workflow languages that it runs: Nextflow (`NFL`), Snakemake
 (`SMK`) and `WDL`, each with its versions. The version of proTES and the
 list change over time; the steps below read the list from the file.
