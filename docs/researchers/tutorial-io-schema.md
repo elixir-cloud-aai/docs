@@ -190,10 +190,9 @@ TES service it routed the job, and its attempts there. The owner of the
 job at proTES is Conquest, which sent the job for you, so proTES doesn't
 show you the record itself. When a job ends, Conquest fetches the record
 and saves a copy with the outputs of your run, where only you can read it.
-At proTES, the administrators of proTES 0.8.0, the version that the
-deployment runs, can read the records of all jobs too; the next release
-shows them only to a job's owner
-([proTES#568](https://github.com/elixir-cloud-aai/proTES/issues/568)).
+At proTES, only a job's owner can read its record, administrators
+included (since proTES 0.9.0,
+[proTES#568](https://github.com/elixir-cloud-aai/proTES/issues/568)).
 
 A job's logs and its provenance record appear a few seconds after the job
 has ended; until then, a log that isn't there yet shows as "Log not

@@ -25,7 +25,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 | [Funnel][funnel] | 0.12.3 | TES service for HPC and HTC clusters (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [TESP](services/tesp.md) | TESP-src at commit `44d1b5f`, which deploys TESP API at commit `c3a9f23` (TES 1.0.0) | TES service for a batch system behind Pulsar, or one virtual machine (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
-| [proTES][protes-docs] | 0.8.0 (API keys for Poiesis need 0.8.0), which the ELIXIR On-Cloud's gateway runs since 1 December 2026 (see [step 7](#7-get-added-behind-the-gateway) and [proTES](services/protes.md#in-the-elixir-on-cloud)) | Gateway in front of the TES services |
+| [proTES][protes-docs] | 0.10.0 (API keys for Poiesis need 0.8.0 or later), which the ELIXIR On-Cloud's gateway runs since 10 December 2026 (see [step 7](#7-get-added-behind-the-gateway) and [proTES](services/protes.md#in-the-elixir-on-cloud)) | Gateway in front of the TES services |
 | [Pubgrade-Sidecar][sidecar-docs] | 0.3.1 | Automatic upgrades (optional) |
 
 !!! note "Before you start"
@@ -906,11 +906,11 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [poiesis-restricted]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#restricted-namespaces>
 [poiesis-service-info]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/production.md#service-info>
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
-[protes-api-keys]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#api-keys-of-tes-instances>
-[protes-credentials]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#credentials-of-tes-instances>
-[protes-discovery]: <https://protes.readthedocs.io/en/v0.8.0/configuration/#discovery-in-a-service-registry>
-[protes-docs]: <https://protes.readthedocs.io/en/v0.8.0/>
-[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.8.0/configuration/#tes-instances>
+[protes-api-keys]: <https://protes.readthedocs.io/en/v0.10.0/access-control/#api-keys-of-tes-instances>
+[protes-credentials]: <https://protes.readthedocs.io/en/v0.10.0/access-control/#credentials-of-tes-instances>
+[protes-discovery]: <https://protes.readthedocs.io/en/v0.10.0/configuration/#discovery-in-a-service-registry>
+[protes-docs]: <https://protes.readthedocs.io/en/v0.10.0/>
+[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.10.0/configuration/#tes-instances>
 [pubgrade]: <https://github.com/elixir-cloud-aai/Pubgrade>
 [sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#checking-a-deployed-sidecar>
 [sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md>

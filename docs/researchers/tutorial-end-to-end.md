@@ -83,23 +83,27 @@ jq -r '.name, .version, (.backends[].url)' protes-service-info.json
 curl -sS "$WES/service-info" | jq '.name, .workflow_type_versions'
 ```
 
-**Check:** proTES names itself and lists the five TES services that it
+**Check:** proTES names itself and lists the six TES services that it
 forwards tasks to, under `backends`:
 
 ```text
 ELIXIR On-Cloud TES Gateway
-0.8.0
+0.10.0
 https://tesk.rahtiapp.fi
 https://tesk.dyn.cloud.e-infra.cz
 https://poiesis.rahtiapp.fi
 https://poiesis.dyn.cloud.e-infra.cz
 https://eoc-tesk.bihealth.org
+https://tes.jandigitrust.org
 ```
 
 These are the TESK and the Poiesis of the FI Node, at CSC
 (`*.rahtiapp.fi`), and of the CZ Node, at CERIT-SC
 (`*.dyn.cloud.e-infra.cz`), and the TESK of the DE Node, at BIH
-(`eoc-tesk.bihealth.org`, since 3 December 2026). Conquest answers with its name, `Conquest`,
+(`eoc-tesk.bihealth.org`, since 3 December 2026), and the TESK that JAN
+DIGITRUST operates (`tes.jandigitrust.org`, since 11 December 2026). That
+TESK joined after this tutorial was tested: the steps below pin tasks to
+the other five only. Conquest answers with its name, `Conquest`,
 and the workflow languages that it runs: Nextflow (`NFL`), Snakemake
 (`SMK`) and `WDL`, each with its versions. The version of proTES and the
 list change over time; the steps below read the list from the file.
@@ -192,7 +196,7 @@ Each task runs one command in a small public container image (Alpine
 Linux): it says hello and prints the date. proTES forwards it to one of
 its TES services. By default, proTES chooses; with the tag
 `gateway.backends`, you choose (see [Pinning tasks to a TES
-instance](https://protes.readthedocs.io/en/v0.8.0/plugins/#pinning-tasks-to-a-tes-instance)
+instance](https://protes.readthedocs.io/en/v0.10.0/plugins/#pinning-tasks-to-a-tes-instance)
 in the proTES docs).
 
 ### 5. Pin one task to each TES service
@@ -423,7 +427,7 @@ keep it for next time. Log out of Krini if you share your computer.
 - A Snakemake workflow whose tasks you send through proTES yourself: [Run
   Workflows Across Nodes](federated-workflows.md).
 - How proTES routes tasks, and which tags it sets: the [proTES
-  docs](https://protes.readthedocs.io/en/v0.8.0/).
+  docs](https://protes.readthedocs.io/en/v0.10.0/).
 
 ## How this tutorial was tested
 
