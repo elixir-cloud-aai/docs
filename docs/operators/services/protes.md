@@ -68,14 +68,14 @@ execution reports (see the roles below).
 
 The effective configuration of the ELIXIR On-Cloud's proTES, as of
 18 November 2026 for the token issuer, the audience and the groups, and of
-11 December 2026 (Helm revision 26) for everything else (see [Access
+13 December 2026 (Helm revision 27) for everything else (see [Access
 control in the proTES 0.10.0
 docs](https://protes.readthedocs.io/en/v0.10.0/access-control/#roles) for
 what the roles may do):
 
 | Setting | Value |
 |---|---|
-| Deployment | since 10 December 2026 (Helm revision 24): the chart and image of the [v0.10.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.10.0) on CSC's Rahti, image `elixircloud/protes:0.10.0@sha256:d11c19739a4827ae871c2f84e3f6227b23394a69acaa760c223434695f709e18` (signed by proTES' release workflow), with MongoDB 7.0 and RabbitMQ 4.3 from the chart; later revisions changed only the TES services (revisions 25 and 26, 10 and 11 December 2026). Before: the [v0.9.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.9.0) (Helm revision 23, from 8 December 2026), the [v0.8.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.8.0) (from Helm revision 18, 1 December 2026), and the chart in `deployment/` of the `dev` commit `8e31da3` with its image (Helm revisions 16 and 17, from 29 November 2026). The upgrades to 0.9.0 and 0.10.0 stopped all pods of the earlier version before the new ones started, without a rolling update (see the [upgrade notes](https://protes.readthedocs.io/en/v0.10.0/upgrading/)) |
+| Deployment | since 10 December 2026 (Helm revision 24): the chart and image of the [v0.10.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.10.0) on CSC's Rahti, image `elixircloud/protes:0.10.0@sha256:d11c19739a4827ae871c2f84e3f6227b23394a69acaa760c223434695f709e18` (signed by proTES' release workflow), with MongoDB 7.0 and RabbitMQ 4.3 from the chart; later revisions changed only the TES services (revisions 25 to 27, 10 to 13 December 2026). Before: the [v0.9.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.9.0) (Helm revision 23, from 8 December 2026), the [v0.8.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.8.0) (from Helm revision 18, 1 December 2026), and the chart in `deployment/` of the `dev` commit `8e31da3` with its image (Helm revisions 16 and 17, from 29 November 2026). The upgrades to 0.9.0 and 0.10.0 stopped all pods of the earlier version before the new ones started, without a rolling update (see the [upgrade notes](https://protes.readthedocs.io/en/v0.10.0/upgrading/)) |
 | Token issuer | LS Login only: `https://login.aai.lifescience-ri.eu/oidc/` |
 | Audience | the LS Login clients of Krini and of the Cloud Registry UI |
 | Groups | read from LS Login's userinfo endpoint, claim `eduperson_entitlement` |
