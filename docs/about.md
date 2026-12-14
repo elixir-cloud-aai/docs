@@ -21,6 +21,27 @@ The contact and contributing guides apply to all repositories of the [GitHub
 organization][elixir-on-cloud-github] and are kept in one place, so that they
 do not drift apart.
 
+## Funding
+
+![Funded by the European Union](images/eu_funded_en_pos.png){ .only-light width="300" }
+![Funded by the European Union](images/eu_funded_en_neg.png){ .only-dark width="300" }
+
+Funded by the European Union. Views and opinions expressed are however those
+of the author(s) only and do not necessarily reflect those of the European
+Union or the European Research Executive Agency (REA). Neither the European
+Union nor the granting authority can be held responsible for them.
+
+Part of the work of ELIXIR On-Cloud, the TES gateway described in [TES
+Gateway for ELIXIR-STEERS](demos/steers-tes-gateway.md), is part of
+[ELIXIR-STEERS](https://cordis.europa.eu/project/id/101131096), which has
+received funding from the European Union's Horizon Europe research and
+innovation programme under grant agreement No 101131096.
+
+## License
+
 The content on this documentation hub is licensed under [Creative Commons
 Zero, version
-1.0](https://github.com/elixir-cloud-aai/docs/blob/main/LICENSE).
+1.0](https://github.com/elixir-cloud-aai/docs/blob/main/LICENSE), except
+the EU emblem, whose use follows the [rules of the European
+Commission](https://commission.europa.eu/resources/european-commission-visual-identity_en)
+for recipients of EU funding.
