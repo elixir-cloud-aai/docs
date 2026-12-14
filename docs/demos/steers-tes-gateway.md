@@ -56,20 +56,25 @@ flowchart LR
     protes --> tesk_jd
 ```
 
-Clients send jobs to the gateway, or workflows to Conquest, which turns each
-step into a job for the gateway. The gateway checks the user's LS Login
-token and sends each job to one of its TES services, in random order by
+Clients send jobs to the gateway with the user's LS Login token, or
+workflows to Conquest, which checks the user's token and turns each step
+into a job for the gateway. Conquest sends these jobs with a token of its
+own LS Login client, which may name the user that it acts for. The gateway
+checks the token and sends each job to one of its TES services, in random order by
 default, or to the services that the client named. Who may do what is in
 [Access control for compute](../operators/policies.md#access-control-for-compute)
 and [proTES](../operators/services/protes.md#configuration).
 
-## Features that save compute
+## Live features
 
-Each feature below is live on the gateway as of December 2026. The
+Each feature below is live on the gateway as of December 2026. The first
+three keep jobs from waiting, holding resources or moving data for nothing;
+the last two make the compute that jobs use visible, to their owners and,
+without personal data, to the infrastructures that ran them. The
 settings and their values are on the [proTES](../operators/services/protes.md#configuration)
 page.
 
-| Feature | What it saves | Status |
+| Feature | What it does for compute use | Status |
 |---|---|---|
 | Failover on `503` | A TES service that is full can refuse a new job with `503 Service Unavailable`, and the gateway sends the job to the next TES service, instead of leaving it to wait or fail. Applies to the TES services that answer `503` before they create anything, so that no job runs twice | Live since 2026-12-10 (proTES 0.10.0) |
 | Cancelling stuck jobs | The gateway cancels a job that its TES service keeps `QUEUED` or `INITIALIZING` for too long, so that it no longer holds resources there, and tells the owner why | Live since 2026-12-10 (proTES 0.10.0) |

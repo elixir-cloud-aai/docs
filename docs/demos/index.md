@@ -7,7 +7,10 @@ last_verified: 2026-12-07
 This section lists the demos and testbeds of ELIXIR On-Cloud: what each one
 shows, whether it works with the current products, and how to run the ones
 that do. Each demo lives in its own repository, with its own instructions;
-the pages here say what to expect and where to start.
+the pages here say what to expect and where to start. One page is not a
+demo to run: [TES Gateway for ELIXIR-STEERS](steers-tes-gateway.md) is a
+page of facts about the live services, with no repository, quick start or
+CI of its own.
 
 ## Status
 
@@ -42,7 +45,9 @@ at `df1f023`, `nvflare-wes-testbed` at `0740dea` (release 0.2.1),
 `baae08b`, `protes-middleware-crypt4gh` at `2c33121`, `elixir-cloud-demos`
 at `73d6e6b` and `demo-workflows` at `ebf696e`. The services of the
 tutorial End to End Across Nodes and the hub of the NVFlare testbed
-answered their service info requests on the same day.
+answered their service info requests on the same day. The facts of [TES
+Gateway for ELIXIR-STEERS](steers-tes-gateway.md) were checked on
+2026-12-14, against the service info of the gateway and of Conquest.
 
 ## Testbeds and demos
 
