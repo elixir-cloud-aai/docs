@@ -13,8 +13,8 @@ the pages here say what to expect and where to start.
 
 Each demo has one of these states:
 
-- **Current:** works as its repository describes, with the products as they
-  are today.
+- **Current:** works as its repository (or, for a page of facts about the
+  live services, its page) describes, with the products as they are today.
 - **Outdated:** still useful, but built for older versions of the products.
   Its page here lists what differs today and how to work around it.
 - **Retired:** kept for the record only. It is not maintained, and depends on

@@ -22,14 +22,15 @@ research and innovation programme under grant agreement No 101131096. See
 
 ## Commitment and delivery
 
-As of 14 December 2026, with the commitments as the proposal of ELIXIR-STEERS words them:
+As of December 2026, with the commitments of Task 3.4 as its tracking issue
+([generic-issues#216][gi-216]) quotes them:
 
 | Commitment | Delivered | Evidence |
 |---|---|---|
 | "Set up a centralised ELIXIR GA4GH TES gateway" | [proTES](https://github.com/elixir-cloud-aai/proTES) 0.10.0 runs at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, in front of six TES services: the TESK and the Poiesis of the FI Node, the TESK and the Poiesis of the CZ Node, the TESK of the DE Node and the TESK that JAN DIGITRUST operates. Only members of the LS Login group `ECP_CLN:EOC-Compute` may run jobs, and only the owner of a job can see it | The gateway's public [service info][protes-service-info], which lists its version and its TES services; the [v0.10.0 release][protes-0.10.0]; [proTES](../operators/services/protes.md#in-the-elixir-on-cloud) |
-| | Jobs (TES tasks) ran through the gateway at every TES service of the FI and CZ Nodes, pinned and unpinned, with LS Login tokens; members were allowed, others refused | The end-to-end walk of 2 December 2026 ([generic-issues#44][gi-44]); [Tutorial: End to End Across Nodes](../researchers/tutorial-end-to-end.md) |
-| | A federated learning job ran from the Krini portal through the gateway at four sites, the TESK and the Poiesis of the FI and CZ Nodes, one job per site | The four-site run of 2 December 2026 ([generic-issues#193][gi-193]); [NVFlare Testbed](nvflare-wes-testbed.md) |
-| "Help improve TES support in Nextflow" | Nextflow (and WDL and Snakemake) workflows run on Conquest, a GA4GH WES at the CZ Node, which sends every task of a workflow through the gateway. Work on Nextflow's own TES support is planned (see [Planned](#planned)) | A Nextflow run through Conquest and the gateway in the walk of 2 December 2026 ([generic-issues#44][gi-44]); Conquest's public [service info][conquest-service-info] |
+| | Jobs (TES tasks) ran through the gateway at every TES service of the FI and CZ Nodes, pinned and unpinned, with LS Login tokens; members were allowed, others refused | The end-to-end walk of 2026-12-02 ([generic-issues#44][gi-44]); [Tutorial: End to End Across Nodes](../researchers/tutorial-end-to-end.md) |
+| | A federated learning job ran from the Krini portal through the gateway at four sites, the TESK and the Poiesis of the FI and CZ Nodes, one job per site | The four-site run of 2026-12-02 ([generic-issues#193][gi-193]); [NVFlare Testbed](nvflare-wes-testbed.md) |
+| "Help improve TES support in Nextflow" | Nextflow (and WDL and Snakemake) workflows run on Conquest, a GA4GH WES at the CZ Node, which sends every task of a workflow through the gateway. Work on Nextflow's own TES support is planned (see [Planned](#planned)) | A Nextflow run through Conquest and the gateway in the walk of 2026-12-02 ([generic-issues#44][gi-44]); Conquest's public [service info][conquest-service-info] |
 
 ## Architecture
 
@@ -37,7 +38,7 @@ As of 14 December 2026, with the commitments as the proposal of ELIXIR-STEERS wo
 flowchart LR
     users["Clients: Krini portal,<br/>GA4GH SDK command line, curl"]
     conquest["Conquest (GA4GH WES)<br/>CZ Node"]
-    protes["proTES (TES gateway)<br/>FI Node"]
+    protes["proTES (TES gateway)<br/>central service"]
     tesk_fi["TESK, FI Node"]
     poiesis_fi["Poiesis, FI Node"]
     tesk_cz["TESK, CZ Node"]
@@ -46,7 +47,7 @@ flowchart LR
     tesk_jd["TESK, JAN DIGITRUST"]
     users -- "workflows" --> conquest
     users -- "jobs" --> protes
-    conquest -- "tasks of workflows" --> protes
+    conquest -- "jobs of workflows" --> protes
     protes --> tesk_fi
     protes --> poiesis_fi
     protes --> tesk_cz
@@ -64,16 +65,16 @@ and [proTES](../operators/services/protes.md#configuration).
 
 ## Features that save compute
 
-Each feature below is live on the gateway as of 14 December 2026. The
+Each feature below is live on the gateway as of December 2026. The
 settings and their values are on the [proTES](../operators/services/protes.md#configuration)
 page.
 
 | Feature | What it saves | Status |
 |---|---|---|
-| Failover on `503` | A TES service that is full can refuse a new job with `503 Service Unavailable`, and the gateway sends the job to the next TES service, instead of leaving it to wait or fail. Applies to the TES services that answer `503` before they create anything, so that no job runs twice | Live since 10 December 2026 (proTES 0.10.0) |
-| Cancelling stuck jobs | The gateway cancels a job that its TES service keeps `QUEUED` or `INITIALIZING` for too long, so that it no longer holds resources there, and tells the owner why | Live since 10 December 2026 (proTES 0.10.0) |
+| Failover on `503` | A TES service that is full can refuse a new job with `503 Service Unavailable`, and the gateway sends the job to the next TES service, instead of leaving it to wait or fail. Applies to the TES services that answer `503` before they create anything, so that no job runs twice | Live since 2026-12-10 (proTES 0.10.0) |
+| Cancelling stuck jobs | The gateway cancels a job that its TES service keeps `QUEUED` or `INITIALIZING` for too long, so that it no longer holds resources there, and tells the owner why | Live since 2026-12-10 (proTES 0.10.0) |
 | Pinning | A client can send a job to named TES services only (tag `gateway.backends`), for example to the Node that holds its data, so that the data doesn't move | Live |
-| Usage records | Every user can get the totals of the resources that their own jobs asked for (`GET /usage`); admins get only anonymous totals over all jobs | Live since 8 December 2026 (proTES 0.9.0) |
+| Usage records | Every user can get the totals of the resources that their own jobs asked for (`GET /usage`); admins get only anonymous totals over all jobs | Live since 2026-12-08 (proTES 0.9.0) |
 | Execution reports | The gateway exports what ran where in the execution report format of ELIXIR Compute, without personal data, to credit the infrastructures that ran the tools (`GET /usage/reports`, for admins) | Live |
 
 The resources in the usage records are those that the jobs asked for, not
@@ -81,7 +82,7 @@ measured use.
 
 ## Planned
 
-As of 14 December 2026, the following is planned. It is work in progress,
+As of December 2026, the following is planned. It is work in progress,
 not a promise of features or dates; each item links to its issue, where its
 state is kept.
 
@@ -113,8 +114,8 @@ being researched ([generic-issues#247][gi-247]) before anything is built.
 
 Funded by the European Union. Views and opinions expressed are however those
 of the author(s) only and do not necessarily reflect those of the European
-Union or the European Research Executive Agency (REA). Neither the European
-Union nor the granting authority can be held responsible for them.
+Union or the granting authority. Neither the European Union nor the granting
+authority can be held responsible for them.
 
 The work on this page is part of [ELIXIR-STEERS][cordis-steers], which has
 received funding from the European Union's Horizon Europe research and
@@ -138,6 +139,7 @@ Platform](https://elixir-europe.org/platforms/compute) (see
 [fp-109]: <https://github.com/elixir-cloud-aai/foca-plugins/issues/109>
 [gi-44]: <https://github.com/elixir-cloud-aai/generic-issues/issues/44>
 [gi-193]: <https://github.com/elixir-cloud-aai/generic-issues/issues/193>
+[gi-216]: <https://github.com/elixir-cloud-aai/generic-issues/issues/216>
 [gi-218]: <https://github.com/elixir-cloud-aai/generic-issues/issues/218>
 [gi-219]: <https://github.com/elixir-cloud-aai/generic-issues/issues/219>
 [gi-223]: <https://github.com/elixir-cloud-aai/generic-issues/issues/223>
