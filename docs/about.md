@@ -11,6 +11,8 @@ Platform](https://elixir-europe.org/platforms/compute)'s work on federated
 cloud services, a [Driver Project][ga4gh-dps] of the [GA4GH][ga4gh].
 
 - [Website](https://elixir-on.cloud/): nodes, funders and news
+- [Promotion materials: flyer, poster, slide deck and brand
+  kit](https://github.com/elixir-cloud-aai/brand/releases)
 - [Discussions][elixir-on-cloud-forum]: questions, ideas and announcements
 - [Contributing](https://github.com/elixir-cloud-aai/.github/blob/main/CONTRIBUTING.md):
   how to contribute, code of conduct and security policy
