@@ -87,7 +87,13 @@ markdown_extensions:
       auto_append:
         - includes/abbreviations.md
         - includes/references.md
-  - pymdownx.superfences
+  # Diagrams in fenced code blocks of the language `mermaid`, rendered by
+  # Material for MkDocs in the browser
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.tasklist:
@@ -147,6 +153,7 @@ nav:
       - "Interactive Services on TES: Commands": "tutorials/tes-services/interactive_services_tes_commands.md"
   - Demos:
     - "demos/index.md"
+    - "TES Gateway for ELIXIR-STEERS": "demos/steers-tes-gateway.md"
     - "Token Exchange Testbed": "demos/token-exchange-testbed.md"
     - "NVFlare Testbed": "demos/nvflare-wes-testbed.md"
   - About:

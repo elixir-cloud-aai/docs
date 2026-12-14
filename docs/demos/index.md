@@ -7,14 +7,17 @@ last_verified: 2026-12-07
 This section lists the demos and testbeds of ELIXIR On-Cloud: what each one
 shows, whether it works with the current products, and how to run the ones
 that do. Each demo lives in its own repository, with its own instructions;
-the pages here say what to expect and where to start.
+the pages here say what to expect and where to start. One page is not a
+demo to run: [TES Gateway for ELIXIR-STEERS](steers-tes-gateway.md) is a
+page of facts about the live services, with no repository, quick start or
+CI of its own.
 
 ## Status
 
 Each demo has one of these states:
 
-- **Current:** works as its repository describes, with the products as they
-  are today.
+- **Current:** works as its repository (or, for a page of facts about the
+  live services, its page) describes, with the products as they are today.
 - **Outdated:** still useful, but built for older versions of the products.
   Its page here lists what differs today and how to work around it.
 - **Retired:** kept for the record only. It is not maintained, and depends on
@@ -25,6 +28,7 @@ Each demo has one of these states:
 | Demo | Status | What it shows | Instructions |
 |---|---|---|---|
 | [End to end across Nodes](../researchers/tutorial-end-to-end.md) | Current | The whole chain on the live services of the deployment: tasks through proTES to the TESK and Poiesis services of the FI and CZ Nodes, Nextflow and WDL workflows on Conquest, which sends their tasks through proTES, and a federated learning run from Krini, with an LS Login token from Krini. Needs compute access. Ran end to end on 2026-12-02 ([generic-issues#44][gi-44]). | [Tutorial: End to End Across Nodes](../researchers/tutorial-end-to-end.md) |
+| [TES gateway for ELIXIR-STEERS](steers-tes-gateway.md) | Current | The TES gateway proTES as delivered for ELIXIR-STEERS Task 3.4: what was committed, what runs on the live services, the evidence, the features that save compute and what is planned. A page of facts with links to runs and releases, not something to run. | [TES Gateway for ELIXIR-STEERS](steers-tes-gateway.md) |
 | [Token exchange testbed][repo-txf] | Current | Per-hop OAuth 2.0 token exchange with LS Login along a chain of services, from a front end through a WES and the proTES gateway to TES nodes. Runs on your computer against a local mock of LS Login. | [Token Exchange Testbed](token-exchange-testbed.md) |
 | [NVFlare on WES and TES testbed][repo-nvflare] | Current | A federated learning job with NVIDIA FLARE, started through GA4GH WES, with one GA4GH TES task per site, directly or through proTES. Runs on your computer with two local Funnel instances and synthetic data. On 2026-12-02, a run started from the Krini portal trained the model on four sites through proTES, TESK and Poiesis at the FI and CZ Nodes, with an LS Login token, and its federated model reached a holdout accuracy of 1.000 (see its [report][nvflare-report]). [Release 0.2.1][nvflare-release] (2026-12-07), with its [docs][nvflare-docs]. | [NVFlare Testbed](nvflare-wes-testbed.md) |
 | [Federated analytics][repo-fa] (`elixir-cloud-demos`) | Current | The same analysis at two Nodes as GA4GH TES tasks, directly or through proTES; only aggregates leave the Nodes. Runs on your computer with `--local`, or against your own TES services. | [Demo README][repo-fa] |
@@ -41,7 +45,9 @@ at `df1f023`, `nvflare-wes-testbed` at `0740dea` (release 0.2.1),
 `baae08b`, `protes-middleware-crypt4gh` at `2c33121`, `elixir-cloud-demos`
 at `73d6e6b` and `demo-workflows` at `ebf696e`. The services of the
 tutorial End to End Across Nodes and the hub of the NVFlare testbed
-answered their service info requests on the same day.
+answered their service info requests on the same day. The facts of [TES
+Gateway for ELIXIR-STEERS](steers-tes-gateway.md) were checked on
+2026-12-14, against the service info of the gateway and of Conquest.
 
 ## Testbeds and demos
 
