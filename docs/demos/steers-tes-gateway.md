@@ -110,7 +110,8 @@ state is kept.
   and lets data leave a Node only from the steps of a workflow that its
   author labels as releasable, with the job tag `data.release`; the label
   is the author's statement, not a permission
-  ([generic-issues#235][gi-235]).
+  ([generic-issues#235][gi-235]). It depends on how TES services get access
+  to storage, which is still being researched (see [Storage](#storage)).
 - **Job cache:** reuse the results of a job that the same owner already ran
   with the same inputs, instead of running it again
   ([foca-plugins#108][fp-108]).
