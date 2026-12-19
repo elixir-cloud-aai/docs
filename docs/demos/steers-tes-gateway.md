@@ -100,7 +100,18 @@ state is kept.
 - **Routing by data locality:** an opt-in choice that users make per job,
   from Krini, the GA4GH SDK command line or Nextflow, to run jobs near
   their data. proTES 0.10.0 has the routing plugin, but the gateway doesn't
-  offer it yet ([generic-issues#223][gi-223]).
+  offer it yet ([generic-issues#223][gi-223]). Clients will choose it with
+  the job tag `gateway.pipeline`, part of an experimental contract between
+  clients and the gateway, expressed as TES tags, without a change to the
+  TES specification (see [Tag contract for clients][protes-tag-contract]
+  in the proTES docs).
+- **Keeping outputs where they were computed:** the gateway keeps the
+  outputs of a job at the Node that ran it, sends later jobs to their data,
+  and lets data leave a Node only from the steps of a workflow that its
+  author labels as releasable, with the job tag `data.release`; the label
+  is the author's statement, not a permission
+  ([generic-issues#235][gi-235]). It depends on how TES services get access
+  to storage, which is still being researched (see [Storage](#storage)).
 - **Job cache:** reuse the results of a job that the same owner already ran
   with the same inputs, instead of running it again
   ([foca-plugins#108][fp-108]).
@@ -148,7 +159,9 @@ Platform](https://elixir-europe.org/platforms/compute) (see
 [gi-218]: <https://github.com/elixir-cloud-aai/generic-issues/issues/218>
 [gi-219]: <https://github.com/elixir-cloud-aai/generic-issues/issues/219>
 [gi-223]: <https://github.com/elixir-cloud-aai/generic-issues/issues/223>
+[gi-235]: <https://github.com/elixir-cloud-aai/generic-issues/issues/235>
 [gi-247]: <https://github.com/elixir-cloud-aai/generic-issues/issues/247>
 [protes-0.10.0]: <https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.10.0>
 [protes-590]: <https://github.com/elixir-cloud-aai/proTES/issues/590>
+[protes-tag-contract]: <https://protes.readthedocs.io/en/latest/plugins/#tag-contract-for-clients>
 [protes-service-info]: <https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1/service-info>
