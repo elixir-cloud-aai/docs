@@ -229,6 +229,8 @@ cmd_down() {
 case "$CMD" in
   up|submit|logs|cancel|selftest) tes_check || die "cannot use the TES at ${TES_URL:-(TES_URL not set)}" ;;
   status) tes_check || TES_REFUSED=1 ;;
+  # The keep-alive loop retries a refusing TES, but never runs without one.
+  watch)  [[ -n "$TES_URL" ]] || die "TES_URL is not set (see the tutorial)" ;;
 esac
 
 case "$CMD" in

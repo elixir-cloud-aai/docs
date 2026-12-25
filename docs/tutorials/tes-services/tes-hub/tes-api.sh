@@ -19,10 +19,11 @@ tes_curl() {
     echo "ERROR: TES_URL is not set. Set it to the base URL of a TES service (without /ga4gh/tes/v1), for example one that the Cloud Registry lists (https://registry.elixir-on.cloud/), and export it" >&2
     return 1
   }
+  # Requests go over HTTPS only (plain HTTP only to this VM, e.g. for tests): the token
+  # and the tasks, which carry the hub credentials, must not cross the network in clear.
+  [[ "$TES_URL" == https://* || "$TES_URL" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?(/|$) ]] \
+    || { echo "ERROR: TES_URL must start with https://" >&2; return 1; }
   if [[ -n "${TES_TOKEN:-}" ]]; then
-    # A token goes over HTTPS only (plain HTTP only to this VM, e.g. for tests).
-    [[ "$TES_URL" == https://* || "$TES_URL" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?(/|$) ]] \
-      || { echo "ERROR: TES_URL must start with https:// when TES_TOKEN is set" >&2; return 1; }
     # -q first: ignore ~/.curlrc, which could turn on verbose output with the header.
     out="$(curl -q -sS -w '\n%{http_code}' -H @<(printf 'Authorization: Bearer %s\n' "$TES_TOKEN") "$@")" || return 1
   else

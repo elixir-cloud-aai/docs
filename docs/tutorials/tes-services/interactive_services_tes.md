@@ -237,9 +237,17 @@ echo "$TES_URL"
 ```
 
 The scripts work only with TES services whose API is at
-`<base URL>/ga4gh/tes/v1`; a service whose registry URL ends differently
-doesn't fit them. Without `TES_URL`, the commands that use the TES service
-stop with an error.
+`<base URL>/ga4gh/tes/v1`, over HTTPS: a service whose registry URL ends
+differently doesn't fit them, and they refuse a `TES_URL` that doesn't
+start with `https://`, because the tasks carry the passwords of the hub.
+Without `TES_URL`, the commands that use the TES service stop with an
+error.
+
+The scripts keep the IDs of their tasks, not the TES service that runs
+them. To switch to another TES service, first run `down` for each
+service with the old `TES_URL` (and `TES_TOKEN`) still set, so that it
+cancels the old tasks, then set the new `TES_URL` and run `up`. Otherwise
+`up` looks for the old tasks at the new service and waits for them.
 
 ## Get an access token
 
@@ -263,8 +271,8 @@ describes.
     ```
 
 If `TES_TOKEN` is set, the scripts send it with every request to the TES
-service, in the header `Authorization: Bearer`, and only over HTTPS: set
-`TES_URL` only to a TES service that you trust with the token. They pass it to `curl`
+service, in the header `Authorization: Bearer` (all requests go over
+HTTPS): set `TES_URL` only to a TES service that you trust with the token. They pass it to `curl`
 through a pipe, so that it doesn't appear on a command line, and they don't
 write it to files or logs. They give it to their keep-alive loop only, not
 to other programs such as the hub. Without `TES_TOKEN`, they send no token,
@@ -373,7 +381,7 @@ has an example for JupyterLab. Start it with
 | `logs` | Shows the logs of the task. The TESK of ELIXIR-FI fills them only when the task ends. |
 | `print` | Shows the TES task that the script would send. |
 | `restart` | Replaces the service with a new one (`down`, then `up`). |
-| `down` | Stops the keep-alive loop, locks the old task out of the hub and cancels it. Without `TES_URL`, or if the TES service refuses, it only warns that the task wasn't canceled: set `TES_URL` and `TES_TOKEN`, then run `cancel`. |
+| `down` | Stops the keep-alive loop, locks the old task out of the hub and cancels it. Without `TES_URL`, or if the TES service refuses the request to list tasks, it warns that the task wasn't canceled; if it refuses the cancel itself, it prints its answer. Then set `TES_URL` and `TES_TOKEN` and run `cancel`. |
 
 For example: `./tes-hub/tes-service.sh rstudio-tesk status` or
 `./omop-tesk/omop-tesk-fi.sh logs webapi`. `./tes-hub/tes-hub.sh status`

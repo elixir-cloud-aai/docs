@@ -66,10 +66,49 @@ def test_tes_check_refuses_missing_tes_url(tes_url: str | None) -> None:
     assert "Cloud Registry" in result.stderr
 
 
-def test_tes_check_uses_tes_url() -> None:
-    """With `TES_URL`, `tes_check` sends the request."""
-    result = run_tes_check("https://tes.example.org")
+@pytest.mark.parametrize(
+    "tes_url", ["https://tes.example.org", "http://127.0.0.1:8000", "http://localhost"]
+)
+def test_tes_check_uses_tes_url(tes_url: str) -> None:
+    """With an HTTPS or a local `TES_URL`, `tes_check` sends the request."""
+    result = run_tes_check(tes_url)
     assert "curl called" in result.stderr
+
+
+@pytest.mark.parametrize("tes_url", ["http://tes.example.org", "ftp://tes.example.org"])
+def test_tes_check_refuses_plain_http(tes_url: str) -> None:
+    """Without a token too, requests go over HTTPS only: tasks carry secrets."""
+    result = run_tes_check(tes_url)
+    assert result.returncode == 1
+    assert "curl called" not in result.stderr
+    assert "https://" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("launcher", "args"),
+    [
+        (Path("tes-hub") / "tes-service.sh", ["rstudio-tesk", "watch"]),
+        (Path("omop-tesk") / "omop-tesk-fi.sh", ["watch"]),
+    ],
+    ids=["tes-service.sh", "omop-tesk-fi.sh"],
+)
+def test_watch_stops_without_tes_url(
+    tmp_path: Path, launcher: Path, args: list[str]
+) -> None:
+    """`watch` without `TES_URL` stops at once instead of looping."""
+    copy = tmp_path / "tes-services"
+    shutil.copytree(TUTORIAL, copy, ignore=shutil.ignore_patterns(".state", "*.md"))
+    env = {k: v for k, v in os.environ.items() if k not in ("TES_URL", "TES_TOKEN")}
+    result = subprocess.run(
+        ["bash", str(copy / launcher), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 1
+    assert "TES_URL is not set" in result.stderr
 
 
 @pytest.mark.parametrize("launcher", LAUNCHERS, ids=lambda p: p.name)
