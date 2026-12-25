@@ -89,17 +89,17 @@ passwords (readable only by you), the task IDs and the logs.
   [Certbot](https://certbot.eff.org/). The hub itself speaks plain HTTP.
 - A TES service whose tasks can make outbound HTTPS connections, and an
   access token for it if it needs one (see [Get an access
-  token](#get-an-access-token)). The scripts use the TESK of ELIXIR-FI
-  (`https://tesk.rahtiapp.fi`), which requires a token. To use another
-  service, set `TES_URL`.
+  token](#get-an-access-token)). The scripts don't choose one for you:
+  set `TES_URL` (see [Choose a TES service](#choose-a-tes-service)).
 
-!!! note "The TESK of ELIXIR-FI has moved"
-    Until 21 November 2026, the scripts used the TESK of ELIXIR-FI without
-    tokens, at `https://csc-tesk-noauth.rahtiapp.fi`. That address now
-    requires tokens too and will be removed: if you set `TES_URL` to it,
-    set it to `https://tesk.rahtiapp.fi`. Tasks created there before the
-    switch can no longer be listed, read or cancelled, by you or the
-    scripts.
+!!! note "The TESK of ELIXIR-FI without tokens is gone"
+    Until 21 November 2026, the scripts used a TESK of ELIXIR-FI without
+    tokens by default. That TESK now requires tokens too and will be
+    removed, and the scripts no longer have a default: if you set
+    `TES_URL` to it, choose a TES service from the Cloud Registry instead
+    (see [Choose a TES service](#choose-a-tes-service)). Tasks created
+    there before the switch can no longer be listed, read or canceled, by
+    you or the scripts.
 
     If you ran the scripts before the switch, they still hold the IDs of
     those tasks, and `up` would wait for them instead of starting new
@@ -185,6 +185,34 @@ The long timeouts keep tunnels open while no one uses them. Don't open port
 The output must contain `proxy route OK`. The hub answers requests without
 a tunnel with `Not found`, so `curl https://<HOST>/tes-tunnel/` must return
 exactly this text.
+
+## Choose a TES service
+
+The scripts send their tasks to the TES service in `TES_URL`, which has no
+default: set it to the base URL of a TES service, without
+`/ga4gh/tes/v1`, which the scripts add. The [Cloud
+Registry][elixir-cloud-registry] lists the TES services of the deployment,
+and so does its API (`GET /services`, see [Using the
+APIs](../../partners-and-developers/apis.md)). The scripts were tested
+with the TESK of ELIXIR-FI only ([its registry
+entry][registry-tesk-fi]).
+
+In the shell (bash) in which you run the scripts, list the TES services in
+the registry, then set `TES_URL` from the entry of the service that you
+chose, here the TESK of ELIXIR-FI (ID `PQNXO9`):
+
+```bash
+# ID, name, organization and URL of each TES service in the Cloud Registry
+curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services | python3 -c 'import json, sys; [print(s["id"], s["name"], s["organization"]["name"], s["url"], sep="\t") for s in json.load(sys.stdin) if s["type"]["artifact"] == "tes"]'
+# base URL of the chosen service, without /ga4gh/tes/v1
+export TES_URL="$(curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/PQNXO9 | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"].removesuffix("/ga4gh/tes/v1"))')"
+echo "$TES_URL"
+```
+
+The scripts work only with TES services whose API is at
+`<base URL>/ga4gh/tes/v1`; a service whose registry URL ends differently
+doesn't fit them. Without `TES_URL`, the commands that use the TES service
+stop with an error.
 
 ## Get an access token
 
@@ -352,8 +380,8 @@ To change a default, set the environment variable before you run a script:
 
 | Variable | Default | Used by |
 |---|---|---|
-| `TES_URL` | `https://tesk.rahtiapp.fi` (the TESK of ELIXIR-FI, which requires `TES_TOKEN`) | all scripts |
-| `TES_TOKEN` | none: no token is sent, and the default `TES_URL` answers `401` (see [Get an access token](#get-an-access-token)) | all scripts |
+| `TES_URL` | none: set it (see [Choose a TES service](#choose-a-tes-service)); the commands that use the TES service stop without it | all scripts |
+| `TES_TOKEN` | none: no token is sent, and TES services that require one answer `401` (see [Get an access token](#get-an-access-token)) | all scripts |
 | `HUB_LISTEN_PORT` | `8090` (`setup` saves it) | `tes-hub.sh` |
 | `CHISEL_VERSION` | `1.12.0` | `tes-hub.sh` |
 | `WATCH_INTERVAL` | `60` (seconds) | the keep-alive loops |
@@ -445,3 +473,5 @@ We did not test the tokens against a real TES service.
   Line](../../researchers/cli.md).
 - Questions: the [Discussions][elixir-on-cloud-forum] or the
   [About](../../about.md) page.
+
+[registry-tesk-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/PQNXO9>
