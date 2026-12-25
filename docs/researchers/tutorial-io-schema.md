@@ -42,7 +42,8 @@ You need:
 - **An LS Login account** and **compute access,** that is, membership in
   the LS Login group `ECP_CLN:EOC-Compute`. See [Before you
   start](krini.md#before-you-start) in the Krini user guide.
-- **Access to Conquest,** the WES service of the CZ Node. Conquest accepts
+- **Access to Conquest,** the WES service of the CZ Node ([registry
+  entry][registry-conquest]). Conquest accepts
   the members of `ECP_CLN:EOC-Compute`. If it answers `401` or `403`, write
   to [cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
@@ -72,12 +73,26 @@ workflow, declares:
 | Output | `filtered_bam_index` | **Index of the filtered reads (BAI)** | The index of the filtered reads. |
 | Output | `report` | **Alignment report (HTML)** | Statistics of the reads before and after filtering, with the hint to show it in an HTML viewer. |
 
-You can read the tool and its schema in the tool registry:
+You can read the tool and its schema in the tool registry. Its entry in
+the Cloud Registry ([ELIXIR On-Cloud Tool Registry][registry-trs-filer],
+ID `EJW598`) holds the address of its TRS API, `<TRS API>`; the tool
+version and its schema are at:
 
 ```text
-https://trs-filer.rahtiapp.fi/ga4gh/trs/v2/tools/ga4gh-io-schema-demo/versions/1.0.0
-https://trs-filer.rahtiapp.fi/ga4gh/trs/v2/tools/ga4gh-io-schema-demo/versions/1.0.0/WDL/descriptor/ga4gh-io.schema.json
+<TRS API>/tools/ga4gh-io-schema-demo/versions/1.0.0
+<TRS API>/tools/ga4gh-io-schema-demo/versions/1.0.0/WDL/descriptor/ga4gh-io.schema.json
 ```
+
+To read both from a terminal (Bash and `curl`, with Python 3 to read the
+address from the registry's API):
+
+```bash
+TRS="$(curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/EJW598 | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"])')"
+curl -fsS "$TRS/tools/ga4gh-io-schema-demo/versions/1.0.0"
+curl -fsS "$TRS/tools/ga4gh-io-schema-demo/versions/1.0.0/WDL/descriptor/ga4gh-io.schema.json"
+```
+
+The second answer holds the schema as text, in `content`.
 
 ## 3. Log in and choose Conquest
 
@@ -208,8 +223,9 @@ Open the tab **Outputs** of the run.
 **Result:** Krini shows the three outputs of the schema in its order, each
 with its title and description: **Filtered reads (BAM)**, **Index of the
 filtered reads (BAI)** and **Alignment report (HTML)**. Conquest reports
-each as an `https` address of its own, for example
-`https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/<key>`.
+each as an `https` address of its own, of the form
+`<WES API>/runs/<run ID>/files/<key>`, where `<WES API>` is the address
+in Conquest's [registry entry][registry-conquest].
 Before the run has ended, the tab says that the outputs are shown once it
 has; for a run that ended without completing, Krini marks the outputs that
 are there as partial, and names those that are missing.
@@ -257,7 +273,7 @@ from that link without your token. Use the address that Krini shows, and paste y
 for it:
 
 ```bash
-ADDRESS="https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/<key>"
+ADDRESS='the address that Krini shows'
 read -rs TOKEN  # paste the token, then press Enter
 # The token goes into a file that only you can read, not into the
 # arguments of curl, which other users of the computer could see
@@ -294,7 +310,8 @@ The run data at Conquest is deleted automatically after a while.
 ## How this tutorial was tested
 
 The tool and its schema were read from the tool registry of ELIXIR On-Cloud
-on 6 December 2026. On 7 December 2026, without logging in, the portal
+on 6 December 2026, and again with the commands of step 2, which read its
+address from the Cloud Registry, on 25 December 2026. On 7 December 2026, without logging in, the portal
 listed the tool registry and loaded the demo tool with its schema through
 Krini, and Conquest listed WDL 1.1 and refused its run-files addresses
 without a token. The steps that need a login (3 to 8) follow the Krini
@@ -315,6 +332,8 @@ If you follow this tutorial, please tell us what didn't work: in the
 repository](https://github.com/elixir-cloud-aai/docs/issues).
 
 [cloud-components-repo]: <https://github.com/elixir-cloud-aai/cloud-components>
+[registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
+[registry-trs-filer]: <https://registry.elixir-on.cloud/dashboard/services/view/EJW598>
 [io-schema-docs]: <https://ga4gh-io-schema.readthedocs.io/en/latest/>
 [io-schema-repo]: <https://github.com/elixir-cloud-aai/ga4gh-io-schema>
 [krini-repo]: <https://github.com/elixir-cloud-aai/krini>
