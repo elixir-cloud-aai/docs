@@ -92,13 +92,20 @@ def test_tes_check_refuses_plain_http(tes_url: str) -> None:
     ],
     ids=["tes-service.sh", "omop-tesk-fi.sh"],
 )
-def test_watch_stops_without_tes_url(
-    tmp_path: Path, launcher: Path, args: list[str]
+@pytest.mark.parametrize(
+    ("tes_url", "message"),
+    [(None, "TES_URL is not set"), ("http://tes.example.org", "must start with https://")],
+    ids=["unset", "plain-http"],
+)
+def test_watch_stops_without_usable_tes_url(
+    tmp_path: Path, launcher: Path, args: list[str], tes_url: str | None, message: str
 ) -> None:
-    """`watch` without `TES_URL` stops at once instead of looping."""
+    """`watch` stops at once instead of looping on a TES_URL it would refuse."""
     copy = tmp_path / "tes-services"
     shutil.copytree(TUTORIAL, copy, ignore=shutil.ignore_patterns(".state", "*.md"))
     env = {k: v for k, v in os.environ.items() if k not in ("TES_URL", "TES_TOKEN")}
+    if tes_url is not None:
+        env["TES_URL"] = tes_url
     result = subprocess.run(
         ["bash", str(copy / launcher), *args],
         env=env,
@@ -108,7 +115,7 @@ def test_watch_stops_without_tes_url(
         timeout=20,
     )
     assert result.returncode == 1
-    assert "TES_URL is not set" in result.stderr
+    assert message in result.stderr
 
 
 @pytest.mark.parametrize("launcher", LAUNCHERS, ids=lambda p: p.name)

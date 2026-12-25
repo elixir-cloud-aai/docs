@@ -103,18 +103,8 @@ passwords (readable only by you), the task IDs and the logs.
     **You used the default since 21 November 2026:** set `TES_URL` to the
     TESK of ELIXIR-FI, as the example in [Choose a TES
     service](#choose-a-tes-service) does, and `TES_TOKEN`, to keep your
-    running tasks. To move to another TES service, first stop your
-    services with both still set, so that `down` cancels their tasks at
-    the TESK of ELIXIR-FI, then set `TES_URL` to the new service and run
-    `up`:
-
-    ```bash
-    cd ~/eoc_services
-    # with TES_URL (TESK of ELIXIR-FI) and TES_TOKEN set: stop, lock out and cancel
-    ./tes-hub/tes-service.sh rstudio-tesk down
-    ./tes-hub/tes-service.sh jupyter-tesk down
-    ./omop-tesk/omop-tesk-fi.sh down
-    ```
+    running tasks. To move to another TES service, switch as [Choose a
+    TES service](#choose-a-tes-service) describes.
 
     **You used the TESK without tokens:** tasks created there before the
     switch can no longer be listed, read or canceled, by you or the
@@ -239,15 +229,27 @@ echo "$TES_URL"
 The scripts work only with TES services whose API is at
 `<base URL>/ga4gh/tes/v1`, over HTTPS: a service whose registry URL ends
 differently doesn't fit them, and they refuse a `TES_URL` that doesn't
-start with `https://`, because the tasks carry the passwords of the hub.
-Without `TES_URL`, the commands that use the TES service stop with an
-error.
+start with `https://` (except `http://127.0.0.1` and `http://localhost`,
+for tests on the virtual machine), because the tasks carry the passwords
+of the hub. Without `TES_URL`, the commands that use the TES service stop
+with an error.
 
 The scripts keep the IDs of their tasks, not the TES service that runs
-them. To switch to another TES service, first run `down` for each
-service with the old `TES_URL` (and `TES_TOKEN`) still set, so that it
-cancels the old tasks, then set the new `TES_URL` and run `up`. Otherwise
-`up` looks for the old tasks at the new service and waits for them.
+them, and `up` looks for those tasks at the service in `TES_URL`. To
+switch to another TES service, stop your services with the old
+`TES_URL` (and `TES_TOKEN`) still set, so that `down` cancels the old
+tasks, remove the saved IDs, then set the new `TES_URL` and run `up`.
+Skip the services that you never started:
+
+```bash
+cd ~/eoc_services
+# with the old TES_URL and TES_TOKEN set: stop, lock out and cancel
+./tes-hub/tes-service.sh rstudio-tesk down
+./tes-hub/tes-service.sh jupyter-tesk down
+./omop-tesk/omop-tesk-fi.sh down
+# remove the saved IDs, so that up starts new tasks at the new service
+rm -f rstudio-tesk/.state/task jupyter-tesk/.state/task omop-tesk/.state/task_*
+```
 
 ## Get an access token
 
@@ -272,7 +274,8 @@ describes.
 
 If `TES_TOKEN` is set, the scripts send it with every request to the TES
 service, in the header `Authorization: Bearer` (all requests go over
-HTTPS): set `TES_URL` only to a TES service that you trust with the token. They pass it to `curl`
+HTTPS, see [Choose a TES service](#choose-a-tes-service)): set
+`TES_URL` only to a TES service that you trust with the token. They pass it to `curl`
 through a pipe, so that it doesn't appear on a command line, and they don't
 write it to files or logs. They give it to their keep-alive loop only, not
 to other programs such as the hub. Without `TES_TOKEN`, they send no token,
