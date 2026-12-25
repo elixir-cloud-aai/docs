@@ -43,9 +43,9 @@ You need:
   the LS Login group `ECP_CLN:EOC-Compute`. See [Before you
   start](krini.md#before-you-start) in the Krini user guide.
 - **Access to Conquest,** the WES service of the CZ Node ([registry
-  entry][registry-conquest]). Conquest accepts
-  the members of `ECP_CLN:EOC-Compute`. If it answers `401` or `403`, write
-  to [cloud-service@elixir-europe.org][elixir-on-cloud-email].
+  entry][registry-conquest]). Conquest accepts the members of
+  `ECP_CLN:EOC-Compute`. If it answers `401` or `403`, write to
+  [cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
 ## 2. What the I/O Schema says
 
@@ -311,9 +311,9 @@ The run data at Conquest is deleted automatically after a while.
 
 The tool and its schema were read from the tool registry of ELIXIR On-Cloud
 on 6 December 2026, and again with the commands of step 2, which read its
-address from the Cloud Registry, on 25 December 2026. On 7 December 2026, without logging in, the portal
-listed the tool registry and loaded the demo tool with its schema through
-Krini, and Conquest listed WDL 1.1 and refused its run-files addresses
+address from the Cloud Registry, on 25 December 2026. On 7 December 2026,
+without logging in, the portal listed the tool registry and loaded the
+demo tool with its schema through Krini, and Conquest listed WDL 1.1 and refused its run-files addresses
 without a token. The steps that need a login (3 to 8) follow the Krini
 changes that bring the forms, the outputs and the run's logs, previews and
 provenance

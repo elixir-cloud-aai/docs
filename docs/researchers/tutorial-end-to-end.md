@@ -83,13 +83,13 @@ read without a token:
 REGISTRY=https://elixir-on.cloud/ga4gh/registry/v1
 TES=$(curl -fsS "$REGISTRY/services/ZNJ5SN" | jq -r .url)
 WES=$(curl -fsS "$REGISTRY/services/SUAP0W" | jq -r .url)
-echo "$TES" "$WES"
+printf '%s\n' "$TES" "$WES"
 curl -sS "$TES/service-info" > protes-service-info.json
 jq -r '.name, .version, (.backends[].url)' protes-service-info.json
 curl -sS "$WES/service-info" | jq '.name, .workflow_type_versions'
 ```
 
-`echo` prints the two API roots; if a line is empty, `curl` couldn't read
+`printf` prints the two API roots, one per line; if a line is empty, `curl` couldn't read
 the registry: run the commands again. The variables last until you close
 the terminal; in a new one, run the first three lines again.
 
@@ -118,7 +118,7 @@ since 11 December 2026). That TESK joined after this tutorial was tested:
 the steps below pin tasks to the other five only. To match the addresses
 to the services, list the TES services of the registry, with their ID,
 name, organization and the address of their API (the registry lists more
-TES services than proTES forwards tasks to):
+TES services than proTES forwards jobs to):
 
 ```bash
 curl -fsS "$REGISTRY/services" | jq -r '.[] | select(.type.artifact == "tes") | [.id, .name, .organization.name, .url] | @tsv'
@@ -184,7 +184,7 @@ with proTES as the TES service and Conquest as the WES service, at the API
 roots that you read from the registry in step 2 (`$TES` and `$WES`). The
 command doesn't change a file that already exists; in that case, set the
 `TES` and `WES` sections in a text editor instead, with the addresses that
-`echo "$TES" "$WES"` prints as `base_path`, or add them as a profile of
+`printf '%s\n' "$TES" "$WES"` prints as `base_path`, or add them as a profile of
 their own (see [Use several deployments with
 profiles](cli.md#use-several-deployments-with-profiles)).
 
