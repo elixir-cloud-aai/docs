@@ -179,10 +179,11 @@ you close the terminal; in a new one, run the first six lines again.
     `WES`. Before you go on, check that `printf` printed two `https://`
     addresses, the same that the registry's web interface shows for
     [proTES][registry-protes] and [Conquest][registry-conquest]. If
-    `printf` printed an address that doesn't start with `https://`, and a
-    command says `no HTTPS address, stop here`, or an address looks
-    unexpected, stop and tell us (see the end of this page): the commands
-    above then empty the variable, so that no token goes to that address.
+    `printf` printed an address that doesn't start with `https://` (a
+    command then says `no HTTPS address, stop here`), or if an address
+    looks unexpected, stop and tell us (see the end of this page): the
+    commands above empty the variable of an address that doesn't start
+    with `https://`, so that no token goes to it.
 
 !!! warning "Send your token only to services that you trust"
     The CLI sends your token to every service that you configure with it,
@@ -210,7 +211,7 @@ valid JSON, and then says so:
   .TES //= {base_path: $tes, oauth_access_token_env: "LS_LOGIN_TOKEN"} |
   .WES //= {base_path: $wes, oauth_access_token_env: "LS_LOGIN_TOKEN"} end
 ' ~/.ga4gh-cli/config.json > ~/.ga4gh-cli/config.json.new) &&
-  cat ~/.ga4gh-cli/config.json.new > ~/.ga4gh-cli/config.json
+  cat ~/.ga4gh-cli/config.json.new >| ~/.ga4gh-cli/config.json
 rm -f ~/.ga4gh-cli/config.json.new
 chmod 600 ~/.ga4gh-cli/config.json
 ```

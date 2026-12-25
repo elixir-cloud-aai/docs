@@ -75,17 +75,18 @@ curl -fsS --max-time 30 "${HUB_WES:?no address of the hub}/service-info" \
 
 `printf` prints the hub's API root. If the line is empty, `curl`
 couldn't read the registry, and the `case` line says `no HTTPS address`:
-run the commands again. The variable lasts until you
-close the terminal; in a new one, run the first four lines again.
+run the commands again. The variable lasts until you close the terminal;
+in a new one, run the first four lines again.
 
 !!! warning "Check the address before you send your token"
     From step 5 on, your token goes to the address in `HUB_WES`. Before you
     go on, check that `printf` printed an `https://` address, the same that
     the registry's web interface shows for the [hub][registry-nvflare-wes].
-    If `printf` printed an address that doesn't start with `https://`, and
-    a command says `no HTTPS address, stop here`, or the address looks
-    unexpected, stop and tell us (see the end of this page): the commands
-    above then empty the variable, so that no token goes to that address.
+    If `printf` printed an address that doesn't start with `https://` (a
+    command then says `no HTTPS address, stop here`), or if the address
+    looks unexpected, stop and tell us (see the end of this page): the
+    commands above empty the variable of an address that doesn't start
+    with `https://`, so that no token goes to it.
 
 **Check:** the hub answers with the workflow type `NVFLARE`, version
 `2.9`, and its sites:
@@ -211,9 +212,9 @@ If the script stops before the run ends, it prints `STOP:` and the reason:
 
 If the run doesn't end in time, follow it again without submitting a new
 one: `python3 scripts/sdk_run.py --wes "$HUB_WES" --run-id <RUN ID>`,
-with the hub's API root from step 2 in `HUB_WES`. `python3 scripts/sdk_run.py --help`
-lists all options; the testbed's [Running a job from the GA4GH SDK
-CLI][testbed-sdk-run] describes them.
+with the hub's API root from step 2 in `HUB_WES`.
+`python3 scripts/sdk_run.py --help` lists all options; the testbed's
+[Running a job from the GA4GH SDK CLI][testbed-sdk-run] describes them.
 
 ## Part 2: Run the job step by step
 

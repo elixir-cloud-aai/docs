@@ -92,11 +92,11 @@ service info lists them under `backends`:
 - since 3 December 2026, the TESK of the DE Node, at BIH;
 - since 11 December 2026, the TESK that JAN DIGITRUST operates ([registry
   entry][registry-tesk-jd]).
- proTES calls the TESKs with a
-token of its own LS Login client and the Poiesis instances with an API key
-of its own, not with your token. Get your
-token from [Krini](krini.md#copy-your-access-token): proTES accepts tokens
-that LS Login issued to Krini.
+
+proTES calls the TESKs with a token of its own LS Login client and the
+Poiesis instances with an API key of its own, not with your token. Get
+your token from [Krini](krini.md#copy-your-access-token): proTES accepts
+tokens that LS Login issued to Krini.
 
 Since 3 December 2026, proTES also tells the Nodes who submitted each task, for
 accounting and audit: your pseudonymous LS Login identifier (`sub`), its
