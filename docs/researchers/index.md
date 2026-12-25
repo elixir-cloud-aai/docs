@@ -65,13 +65,27 @@ If you don't hear back within a week, write to
 ## Which TES services you can use
 
 Send your tasks to the TES gateway of the deployment,
-[proTES](../operators/services/protes.md), at its TES API
-`https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, with an LS Login access
-token (the old address `protes.rahtiapp.fi` keeps working).
+[proTES](../operators/services/protes.md), with an LS Login access token.
+The address of its TES API, its version and its environment are in its
+entry in the Cloud Registry ([registry entry][registry-protes], ID
+`ZNJ5SN`). The registry's API returns the address as `url` of `GET
+/services/ZNJ5SN`:
+
+```bash
+curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/ZNJ5SN | jq -r .url
+```
+
+Send your token to the address only if it starts with `https://` and is
+the same that the registry's web interface shows for
+[proTES][registry-protes].
+
 proTES forwards each task to one of the TES services that it knows: the
-TESK and the Poiesis of the FI Node, at CSC, the TESK and the Poiesis of
-the CZ Node, at CERIT-SC, and, since 3 December 2026, the TESK of the DE
-Node, at BIH (see
+TESK ([registry entry][registry-tesk-fi]) and the Poiesis ([registry
+entry][registry-poiesis-fi]) of the FI Node, at CSC, the TESK ([registry
+entry][registry-tesk-cz]) and the Poiesis ([registry
+entry][registry-poiesis-cz]) of the CZ Node, at CERIT-SC, since 3 December
+2026, the TESK of the DE Node, at BIH, and, since 11 December 2026, the
+TESK that JAN DIGITRUST operates ([registry entry][registry-tesk-jd]) (see
 [proTES](../operators/services/protes.md#in-the-elixir-on-cloud)); its
 service info lists them under `backends`. proTES calls the TESKs with a
 token of its own LS Login client and the Poiesis instances with an API key
@@ -107,3 +121,10 @@ APIs](../partners-and-developers/apis.md#1-find-the-services)).
   workflows through TES](../partners-and-developers/ga4gh-standards.md#run-workflows-through-tes).
 - Questions: the [Discussions][elixir-on-cloud-forum] or the [About](../about.md)
   page.
+
+[registry-poiesis-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/5OW5HQ>
+[registry-poiesis-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/I818QU>
+[registry-protes]: <https://registry.elixir-on.cloud/dashboard/services/view/ZNJ5SN>
+[registry-tesk-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/21CCTS>
+[registry-tesk-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/PQNXO9>
+[registry-tesk-jd]: <https://registry.elixir-on.cloud/dashboard/services/view/N27TBG>

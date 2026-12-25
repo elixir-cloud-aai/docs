@@ -49,8 +49,8 @@ You need:
 
 - Git, and Conda or Mamba (the README lists all requirements);
 - the address of a proTES gateway (`TES_GATEWAY`, without the path of the
-  API), and an access token for it: for example, the
-  deployment's proTES at `https://gateway-tes.elixir-on.cloud`, with an
+  API), and an access token for it: for example, the deployment's proTES
+  ([registry entry][registry-protes]; see below for its address), with an
   LS Login access token from Krini (see [Which TES services you can
   use](index.md#which-tes-services-you-can-use));
 - the addresses of the TES services that the notebook runs the workflow on
@@ -62,6 +62,19 @@ You need:
   every TES service that runs a task and the code of the task can read
   them: run only workflow code that you trust, with credentials for this
   bucket only.
+
+To use the deployment's proTES, read its address from the registry's API
+(`GET /services/ZNJ5SN`). The command prints it without the path of the
+API, ready for `TES_GATEWAY`, or nothing if the address doesn't start with
+`https://`:
+
+```bash
+curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/ZNJ5SN | jq -r '.url | select(startswith("https://")) | sub("/ga4gh/tes/v1$"; "")'
+```
+
+Before your token goes into `.env`, check that the address is the one
+that the registry's web interface shows for [proTES][registry-protes],
+without `/ga4gh/tes/v1`.
 
 Then follow the README of the [repository][elixir-cloud-demo-smk]: install
 the Conda environment, create the files `.tes_instances` and `.env` as its
@@ -79,3 +92,5 @@ data](https://protes.readthedocs.io/en/latest/plugins/#routing-by-distance-to-th
 Snakemake, Nextflow and `cwl-tes` can send the tasks of any workflow to a TES
 service. See [Run workflows through
 TES](../partners-and-developers/ga4gh-standards.md#run-workflows-through-tes).
+
+[registry-protes]: <https://registry.elixir-on.cloud/dashboard/services/view/ZNJ5SN>
