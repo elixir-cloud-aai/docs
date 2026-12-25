@@ -43,8 +43,10 @@ source "$DIR/service.conf"
 CONF_KEYS="$(sed -n 's/^[[:space:]]*\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$DIR/service.conf")"
 
 # ---- configuration -----------------------------------------------------------------------
-# TESK @ ELIXIR-FI, which requires an LS Login access token (TES_TOKEN).
-TES_URL="${TES_URL:-https://tesk.rahtiapp.fi}"
+# TES service (required, no default): its base URL, without /ga4gh/tes/v1, for example
+# of a TES service that the Cloud Registry lists. Commands that use the TES refuse to run
+# without it (see tes-api.sh).
+TES_URL="${TES_URL:-}"
 TES_API="${TES_URL%/}/ga4gh/tes/v1"
 HUB="${HUB:-$HERE/tes-hub.sh}"                                      # shared tunnel hub
 : "${NAME:?NAME missing in service.conf}" "${IMAGE:?IMAGE missing in service.conf}" "${PORT:?PORT missing in service.conf}"

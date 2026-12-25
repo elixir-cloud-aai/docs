@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Requests to the GA4GH TES API, sourced by the launchers on this VM (tes-service.sh,
-# ../omop-tesk/omop-tesk-fi.sh). They set TES_URL and TES_API first.
+# ../omop-tesk/omop-tesk-fi.sh). They set TES_URL and TES_API first. TES_URL has no
+# default: the reader picks a TES service, for example from the Cloud Registry.
 #
 # If TES_TOKEN is set, every request carries "Authorization: Bearer $TES_TOKEN". The
 # header reaches curl through a pipe that the builtin printf writes (process
@@ -14,6 +15,10 @@ if [[ -n "${TES_TOKEN:-}" ]]; then export -n TES_TOKEN; fi
 # stderr and returns 1.
 tes_curl() {
   local out code
+  [[ -n "${TES_URL:-}" ]] || {
+    echo "ERROR: TES_URL is not set. Set it to the base URL of a TES service (without /ga4gh/tes/v1), for example one that the Cloud Registry lists (https://registry.elixir-on.cloud/), and export it" >&2
+    return 1
+  }
   if [[ -n "${TES_TOKEN:-}" ]]; then
     # A token goes over HTTPS only (plain HTTP only to this VM, e.g. for tests).
     [[ "$TES_URL" == https://* || "$TES_URL" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?(/|$) ]] \

@@ -44,8 +44,10 @@ mkdir -p "$STATE_DIR"; chmod 700 "$STATE_DIR"
 [[ -f "$STATE_DIR/config" ]] && source "$STATE_DIR/config"
 
 # ---- configuration -----------------------------------------------------------------------
-# TESK @ ELIXIR-FI, which requires an LS Login access token (TES_TOKEN).
-TES_URL="${TES_URL:-https://tesk.rahtiapp.fi}"
+# TES service (required, no default): its base URL, without /ga4gh/tes/v1, for example
+# of a TES service that the Cloud Registry lists. Commands that use the TES refuse to run
+# without it (see tes-api.sh).
+TES_URL="${TES_URL:-}"
 TES_API="${TES_URL%/}/ga4gh/tes/v1"
 HUB="${HUB:-$HERE/../tes-hub/tes-hub.sh}"                           # shared tunnel hub
 HUB_ATLAS_PORT="${HUB_ATLAS_PORT:-8080}"                            # -> http://localhost:8080
