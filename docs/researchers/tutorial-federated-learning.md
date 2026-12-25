@@ -58,14 +58,32 @@ active, yours is refused with `409` (see [Limits](#limits)).
 
 The hub's WES is in the Cloud Registry as `nvflare-wes`, of CSC - IT Center
 for Science, with the ID `QR0WZ7`, and is verified there (see [Verified
-services](../operators/using-cloud-registry.md#verified-services)). Its API
-root is `https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1`. Its service info
-needs no token:
+services](../operators/using-cloud-registry.md#verified-services)). Its
+address, version and environment are in its [registry
+entry][registry-nvflare-wes]. Read its API root from the registry's API
+(`GET /services/QR0WZ7`) into a variable, and ask the hub for its service
+info, which needs no token:
 
 ```bash
-curl -fsS --max-time 30 https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1/service-info \
+REGISTRY=https://elixir-on.cloud/ga4gh/registry/v1
+WES=$(curl -fsS "$REGISTRY/services/QR0WZ7" | jq -r .url)
+printf '%s\n' "$WES"
+case "$WES" in https://*) ;; *) echo 'WES: no HTTPS address, stop here'; WES= ;; esac
+curl -fsS --max-time 30 "${WES:?no address of the hub}/service-info" \
   | jq '{name, workflow_type_versions, sites: .tags.sites}'
 ```
+
+`printf` prints the hub's API root; if the line is empty, `curl` couldn't
+read the registry: run the commands again. The variable lasts until you
+close the terminal; in a new one, run the first four lines again.
+
+!!! warning "Check the address before you send your token"
+    From step 5 on, your token goes to the address in `WES`. Before you go
+    on, check that `printf` printed an `https://` address, the same that
+    the registry's web interface shows for the [hub][registry-nvflare-wes].
+    If a command says `no HTTPS address, stop here`, or the address looks
+    unexpected, stop and tell us (see the end of this page): the commands
+    above then empty the variable, so that no token goes to that address.
 
 **Check:** the hub answers with the workflow type `NVFLARE`, version
 `2.9`, and its sites:
@@ -143,7 +161,7 @@ also in the testbed's [release 0.2.1][testbed-release].
 
 ```bash
 python3 scripts/sdk_run.py \
-  --wes https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1 \
+  --wes "${WES:?run step 2 first}" \
   --sites tesk-fi,tesk-cz,poiesis-fi,poiesis-cz \
   --nodes "FI and CZ, TESK and Poiesis" \
   --expect 1.000
@@ -153,6 +171,7 @@ The script asks for your token without showing it: paste it, then press
 Enter. It then checks the hub's service info, submits the job
 `logreg-fedavg-4` for the four sites, and asks for the state of the run
 every 10 seconds, for at most 20 minutes (`--timeout` changes that).
+`--wes` is the hub's API root that you read from the registry in step 2.
 `--expect 1.000` is the holdout accuracy that the four-site job reaches
 on the test data; the script's default, 0.975, is that of two sites.
 
@@ -189,8 +208,8 @@ If the script stops before the run ends, it prints `STOP:` and the reason:
 | `409` | Another run is active at the hub. | Wait a few minutes and try again. |
 
 If the run doesn't end in time, follow it again without submitting a new
-one: `python3 scripts/sdk_run.py --wes <WES API ROOT> --run-id <RUN ID>`,
-with the hub's API root from step 2. `python3 scripts/sdk_run.py --help`
+one: `python3 scripts/sdk_run.py --wes "$WES" --run-id <RUN ID>`,
+with the hub's API root from step 2 in `WES`. `python3 scripts/sdk_run.py --help`
 lists all options; the testbed's [Running a job from the GA4GH SDK
 CLI][testbed-sdk-run] describes them.
 
@@ -207,20 +226,26 @@ deployments with
 profiles](cli.md#use-several-deployments-with-profiles)). If your file
 has sections at the top level, as in [Configure](cli.md#configure), move
 them into a profile `default` next to `flare`, so that your other commands
-keep using them. With only the hub in it, the file looks like this:
+keep using them. `base_path` is the hub's API root that you read from
+the registry in step 2: the address that `printf '%s\n' "$WES"` prints.
+With only the hub in it, the file looks like this:
 
 ```json
 {
   "profiles": {
     "flare": {
       "WES": {
-        "base_path": "https://flare-wes.2.rahtiapp.fi/ga4gh/wes/v1",
+        "base_path": "<address of the hub's WES API>",
         "oauth_access_token_env": "LS_LOGIN_TOKEN"
       }
     }
   }
 }
 ```
+
+The file keeps the address of the day you write it: if the hub moves, its
+registry entry shows the new address, and you change `base_path` in the
+file.
 
 Put your token from step 3 into the variable (see [Log in with LS
 Login](cli.md#log-in-with-ls-login)). The commands below choose the
@@ -375,7 +400,9 @@ hacks][testbed-shortcuts]). As of 29 November 2026:
 - **Step 2** ran as written against the deployed hub on 2 December 2026,
   after the switch to the four sites (see **Four sites** below); the
   output is from that run. The registry entry and the `401` for requests
-  without a token were checked on 29 November 2026.
+  without a token were checked on 29 November 2026, and the commands of
+  step 2, which read the hub's address from the registry, on 25 December
+  2026, with the same output.
 - **Part 1:** the script, with the real `ga4gh-cli` 0.1.0, ran in the
   testbed's CI against a local copy of the hub, with a test identity
   provider: a member's run ended `COMPLETE`, and a caller without the
@@ -419,6 +446,7 @@ repository](https://github.com/elixir-cloud-aai/docs/issues).
 - Questions: the [Discussions][elixir-on-cloud-forum] or
   [cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
+[registry-nvflare-wes]: <https://registry.elixir-on.cloud/dashboard/services/view/QR0WZ7>
 [testbed]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed>
 [testbed-release]: <https://github.com/elixir-cloud-aai/nvflare-wes-testbed/releases/tag/v0.2.1>
 [testbed-report]: <https://nvflare-wes-testbed.readthedocs.io/en/latest/outcomes/report/>
