@@ -61,7 +61,7 @@ register_source() {
   # source_connection is used by WebAPI, which reaches this DB on its own 127.0.0.1:5432.
   psql -q -v ON_ERROR_STOP=1 <<SQL || return 1
 insert into webapi.source (source_id, source_name, source_key, source_connection, source_dialect)
-  values (nextval('webapi.source_sequence'), 'Eunomia GiBleed (TESK @ ELIXIR-FI)', 'EUNOMIA',
+  values (nextval('webapi.source_sequence'), 'Eunomia GiBleed', 'EUNOMIA',
           'jdbc:postgresql://127.0.0.1:5432/postgres?user=postgres&password=${DB_PASSWORD}', 'postgresql');
 insert into webapi.source_daimon (source_daimon_id, source_id, daimon_type, table_qualifier, priority)
   select nextval('webapi.source_daimon_sequence'), s.source_id, d.t, d.q, d.p

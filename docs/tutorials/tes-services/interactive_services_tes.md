@@ -100,19 +100,28 @@ passwords (readable only by you), the task IDs and the logs.
     they have no default, and you set `TES_URL` (see [Choose a TES
     service](#choose-a-tes-service)).
 
-    - **You used the default since 21 November 2026:** set `TES_URL` to
-      the TESK of ELIXIR-FI, as the example in [Choose a TES
-      service](#choose-a-tes-service) does, to keep your running tasks. To
-      move to another TES service, first stop the services and remove the
-      saved IDs as below.
-    - **You used the TESK without tokens:** tasks created there before the
-      switch can no longer be listed, read or canceled, by you or the
-      scripts. The scripts still hold their IDs, and `up` would wait for
-      them instead of starting new ones.
+    **You used the default since 21 November 2026:** set `TES_URL` to the
+    TESK of ELIXIR-FI, as the example in [Choose a TES
+    service](#choose-a-tes-service) does, and `TES_TOKEN`, to keep your
+    running tasks. To move to another TES service, first stop your
+    services with both still set, so that `down` cancels their tasks at
+    the TESK of ELIXIR-FI, then set `TES_URL` to the new service and run
+    `up`:
 
-    To stop the old services and remove the saved IDs, once, run the
-    following, then set `TES_URL` and `TES_TOKEN` and run `up` again. Skip
-    the services that you never started:
+    ```bash
+    cd ~/eoc_services
+    # with TES_URL (TESK of ELIXIR-FI) and TES_TOKEN set: stop, lock out and cancel
+    ./tes-hub/tes-service.sh rstudio-tesk down
+    ./tes-hub/tes-service.sh jupyter-tesk down
+    ./omop-tesk/omop-tesk-fi.sh down
+    ```
+
+    **You used the TESK without tokens:** tasks created there before the
+    switch can no longer be listed, read or canceled, by you or the
+    scripts. The scripts still hold their IDs, and `up` would wait for
+    them instead of starting new ones. Once, stop the old services and
+    remove the saved IDs, then set `TES_URL` and `TES_TOKEN` and run `up`
+    again. Skip the services that you never started:
 
     ```bash
     cd ~/eoc_services
@@ -364,7 +373,7 @@ has an example for JupyterLab. Start it with
 | `logs` | Shows the logs of the task. The TESK of ELIXIR-FI fills them only when the task ends. |
 | `print` | Shows the TES task that the script would send. |
 | `restart` | Replaces the service with a new one (`down`, then `up`). |
-| `down` | Stops the keep-alive loop, locks the old task out of the hub and cancels it. |
+| `down` | Stops the keep-alive loop, locks the old task out of the hub and cancels it. Without `TES_URL`, or if the TES service refuses, it only warns that the task wasn't canceled: set `TES_URL` and `TES_TOKEN`, then run `cancel`. |
 
 For example: `./tes-hub/tes-service.sh rstudio-tesk status` or
 `./omop-tesk/omop-tesk-fi.sh logs webapi`. `./tes-hub/tes-hub.sh status`

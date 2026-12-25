@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tunnel hub for services that run as GA4GH TES tasks (default: TESK @ ELIXIR-FI).
+# Tunnel hub for services that run as GA4GH TES tasks (on the TES service in TES_URL).
 #
 # TES cannot publish ports and TESK pods only get outbound HTTPS, so each task dials this
 # chisel server through your HTTPS reverse proxy (websocket) and publishes its port
