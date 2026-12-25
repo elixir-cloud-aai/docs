@@ -65,19 +65,38 @@ If you don't hear back within a week, write to
 ## Which TES services you can use
 
 Send your tasks to the TES gateway of the deployment,
-[proTES](../operators/services/protes.md), at its TES API
-`https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, with an LS Login access
-token (the old address `protes.rahtiapp.fi` keeps working).
-proTES forwards each task to one of the TES services that it knows: the
-TESK and the Poiesis of the FI Node, at CSC, the TESK and the Poiesis of
-the CZ Node, at CERIT-SC, and, since 3 December 2026, the TESK of the DE
-Node, at BIH (see
+[proTES](../operators/services/protes.md), with an LS Login access token.
+The address of its TES API, its version and its environment are in its
+entry in the Cloud Registry ([registry entry][registry-protes], ID
+`ZNJ5SN`). The registry's API returns the address as `url` of `GET
+/services/ZNJ5SN`; this command prints it, or nothing if it doesn't start
+with `https://` or the registry couldn't be read:
+
+```bash
+curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/ZNJ5SN | jq -r '.url // "" | select(startswith("https://"))'
+```
+
+Send your token to the address only if it is the same that the registry's
+web interface shows for [proTES][registry-protes]. If the command prints
+nothing, try again; if it still prints nothing, tell us (see the end of
+this page).
+
+proTES forwards each task to one of the TES services that it knows (see
 [proTES](../operators/services/protes.md#in-the-elixir-on-cloud)); its
-service info lists them under `backends`. proTES calls the TESKs with a
-token of its own LS Login client and the Poiesis instances with an API key
-of its own, not with your token. Get your
-token from [Krini](krini.md#copy-your-access-token): proTES accepts tokens
-that LS Login issued to Krini.
+service info lists them under `backends`:
+
+- the TESK ([registry entry][registry-tesk-fi]) and the Poiesis
+  ([registry entry][registry-poiesis-fi]) of the FI Node, at CSC;
+- the TESK ([registry entry][registry-tesk-cz]) and the Poiesis
+  ([registry entry][registry-poiesis-cz]) of the CZ Node, at CERIT-SC;
+- since 3 December 2026, the TESK of the DE Node, at BIH;
+- since 11 December 2026, the TESK that JAN DIGITRUST operates ([registry
+  entry][registry-tesk-jd]).
+
+proTES calls the TESKs with a token of its own LS Login client and the
+Poiesis instances with an API key of its own, not with your token. Get
+your token from [Krini](krini.md#copy-your-access-token): proTES accepts
+tokens that LS Login issued to Krini.
 
 Since 3 December 2026, proTES also tells the Nodes who submitted each task, for
 accounting and audit: your pseudonymous LS Login identifier (`sub`), its
@@ -107,3 +126,10 @@ APIs](../partners-and-developers/apis.md#1-find-the-services)).
   workflows through TES](../partners-and-developers/ga4gh-standards.md#run-workflows-through-tes).
 - Questions: the [Discussions][elixir-on-cloud-forum] or the [About](../about.md)
   page.
+
+[registry-poiesis-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/5OW5HQ>
+[registry-poiesis-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/I818QU>
+[registry-protes]: <https://registry.elixir-on.cloud/dashboard/services/view/ZNJ5SN>
+[registry-tesk-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/21CCTS>
+[registry-tesk-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/PQNXO9>
+[registry-tesk-jd]: <https://registry.elixir-on.cloud/dashboard/services/view/N27TBG>

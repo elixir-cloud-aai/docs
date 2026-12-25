@@ -262,9 +262,9 @@ yours (see [Before you start](#before-you-start)):
 
 | Service (name in the list) | Workflow types | From Krini |
 |---|---|---|
-| **Conquest**, at CERIT-SC (CZ) | Nextflow (`NFL` `DSL2`), Snakemake (`SMK` `7.32.4`, `9.17.3`), WDL (`1.0`, `1.1`) | Allows requests from the portal. Sends the jobs of its runs through the TES gateway, proTES. |
-| **nvflare-wes**, the NVFlare hub at CSC (FI) | Federated learning (`NVFLARE` `2.9`; also `FEDAVG` `1.0`) | Allows requests from the portal. Runs only the federated learning jobs that come with the hub (see [Run federated learning](#run-federated-learning)). |
-| **WESkit**, at the Berlin Institute of Health (BIH) | Nextflow (`NFL` `23.04.1`), Snakemake (`SMK` `7.30.2`) | Doesn't allow requests from the portal (CORS) yet, so its lists and forms fail in Krini. |
+| **Conquest**, at CERIT-SC (CZ); [registry entry][registry-conquest] | Nextflow (`NFL` `DSL2`), Snakemake (`SMK` `7.32.4`, `9.17.3`), WDL (`1.0`, `1.1`) | Allows requests from the portal. Sends the jobs of its runs through the TES gateway, proTES. |
+| **nvflare-wes**, the NVFlare hub at CSC (FI); [registry entry][registry-nvflare-wes] | Federated learning (`NVFLARE` `2.9`; also `FEDAVG` `1.0`) | Allows requests from the portal. Runs only the federated learning jobs that come with the hub (see [Run federated learning](#run-federated-learning)). |
+| **WESkit**, at the Berlin Institute of Health (BIH); [registry entry][registry-weskit] | Nextflow (`NFL` `23.04.1`), Snakemake (`SMK` `7.30.2`) | Doesn't allow requests from the portal (CORS) yet, so its lists and forms fail in Krini. |
 
 None runs CWL yet. To run workflows on TES services now, you can also
 let a workflow engine send their tasks to a TES service (see [Run Workflows
@@ -484,4 +484,7 @@ repository](https://github.com/elixir-cloud-aai/docs/issues).
 [krini-repo]: <https://github.com/elixir-cloud-aai/krini>
 [ls-login]: <https://www.lifescience-ri.eu/life-science-login/>
 [ls-login-guide]: <https://www.lifescience-ri.eu/ls-login-and-registration-guide/>
+[registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
+[registry-nvflare-wes]: <https://registry.elixir-on.cloud/dashboard/services/view/QR0WZ7>
+[registry-weskit]: <https://registry.elixir-on.cloud/dashboard/services/view/C81T0W>
 [security-policy]: <https://github.com/elixir-cloud-aai/.github/blob/main/SECURITY.md>

@@ -139,40 +139,75 @@ ga4gh-cli registry list --type tes
 ga4gh-cli registry list --type wes
 ```
 
-**Check:** the TES list has the TES gateway of the deployment, proTES:
+**Check:** the TES list has the TES gateway of the deployment, proTES
+([registry entry][registry-protes]), with the address of its TES API:
 
 ```text
-ZNJ5SN  org.ga4gh:tes:1.1.0    https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1
+ZNJ5SN  org.ga4gh:tes:1.1.0    <address of the TES API of proTES>
 ```
 
-The WES list has the WES service Conquest, at the CZ Node:
+The WES list has the WES service Conquest, at the CZ Node ([registry
+entry][registry-conquest]), with the address of its WES API:
 
 ```text
-SUAP0W  org.ga4gh:wes:1.1.0  https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1
+SUAP0W  org.ga4gh:wes:1.1.0  <address of the WES API of Conquest>
 ```
 
 The lists also have the other TES and WES services, with their `URL`s. If a
 service that you got access to isn't listed, use the address that its
 operators gave you.
 
+Read the API roots of proTES and Conquest from the registry's API (`GET
+/services/<ID>`) into variables:
+
+```bash
+REGISTRY=https://elixir-on.cloud/ga4gh/registry/v1
+TES=$(curl -fsS "$REGISTRY/services/ZNJ5SN" | jq -r .url)
+WES=$(curl -fsS "$REGISTRY/services/SUAP0W" | jq -r .url)
+printf '%s\n' "$TES" "$WES"
+case "$TES" in https://*) ;; *) echo 'TES: no HTTPS address, stop here'; TES= ;; esac
+case "$WES" in https://*) ;; *) echo 'WES: no HTTPS address, stop here'; WES= ;; esac
+```
+
+`printf` prints the two API roots, one per line. If a line is empty,
+`curl` couldn't read the registry, and the `case` line of that variable
+says `no HTTPS address`: run the commands again. The variables last until
+you close the terminal; in a new one, run the first six lines again.
+
+!!! warning "Check the addresses before you send your token"
+    From step 5 on, the CLI sends your token to the addresses in `TES` and
+    `WES`. Before you go on, check that `printf` printed two `https://`
+    addresses, the same that the registry's web interface shows for
+    [proTES][registry-protes] and [Conquest][registry-conquest]. If
+    `printf` printed an address that doesn't start with `https://` (a
+    command then says `no HTTPS address, stop here`), or if an address
+    looks unexpected, stop and tell us (see the end of this page): the
+    commands above empty the variable of an address that doesn't start
+    with `https://`, so that no token goes to it.
+
 !!! warning "Send your token only to services that you trust"
     The CLI sends your token to every service that you configure with it,
     and anyone who runs that service can act as you until the token
-    expires. The CLI doesn't show whether a service is verified. Use only
-    the services that you got access to, check that their addresses match
-    the ones that their operators gave you, and check them in the [front
-    end of the Cloud Registry][elixir-cloud-registry]: on the safe side, use
-    only services that are both verified and synced (see [Using the Cloud
+    expires. The CLI doesn't show whether a service is verified. For other
+    services than proTES and Conquest, use only those that you got access
+    to, check that their addresses match the ones that their operators gave
+    you, and check them in the [front end of the Cloud
+    Registry][elixir-cloud-registry]: on the safe side, use only services
+    that are both verified and synced (see [Using the Cloud
     Registry](../operators/using-cloud-registry.md#looking-up-services)). A
     label in the registry doesn't replace your own check.
 
-Then add a `TES` and a `WES` section to `~/.ga4gh-cli/config.json` in a text
-editor. `base_path` is the root of the API of the service (see
-[Configure](cli.md#configure)): copy the `URL` from the list as it is, and
-add the path of the API only if the `URL` ends before it, for example,
-`/ga4gh/tes/v1` for a TES service. The `URL`s of proTES and Conquest are
-their API roots already. Your file then looks like this, with proTES as the
-TES service and Conquest as the WES service:
+Then add a `TES` and a `WES` section to `~/.ga4gh-cli/config.json` in a
+text editor, with proTES as the TES service and Conquest as the WES
+service (see [Configure](cli.md#configure)). `base_path` is the root of the
+API of the service: for proTES and Conquest, the addresses that
+`printf '%s\n' "$TES" "$WES"` prints. If your file uses profiles (see [Use
+several deployments with
+profiles](cli.md#use-several-deployments-with-profiles)), add the sections
+to your profile instead. For another service, copy the `URL` from the list
+as it is, and add the path of the API only if the `URL` ends before it,
+for example, `/ga4gh/tes/v1` for a TES service. Your file then looks like
+this:
 
 ```json
 {
@@ -180,15 +215,19 @@ TES service and Conquest as the WES service:
     "base_path": "https://elixir-on.cloud/ga4gh/registry/v1"
   },
   "TES": {
-    "base_path": "https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1",
+    "base_path": "<address of the TES API of proTES>",
     "oauth_access_token_env": "LS_LOGIN_TOKEN"
   },
   "WES": {
-    "base_path": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1",
+    "base_path": "<address of the WES API of Conquest>",
     "oauth_access_token_env": "LS_LOGIN_TOKEN"
   }
 }
 ```
+
+The file keeps the addresses of the day you create it: if a service moves,
+its registry entry shows the new address, and you change `base_path` in
+the file.
 
 `oauth_access_token_env` tells the CLI to send the token in the variable
 `LS_LOGIN_TOKEN`. Leave it out for a service that doesn't need a token.
@@ -366,12 +405,15 @@ of Conquest:
 
 ```json
 {
-  "Bonjour/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Bonjour/world.txt",
-  "Ciao/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Ciao/world.txt",
-  "Hello/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Hello/world.txt",
-  "Hola/world.txt": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/runs/<run ID>/files/outputs/Hola/world.txt"
+  "Bonjour/world.txt": "<WES API>/runs/<run ID>/files/outputs/Bonjour/world.txt",
+  "Ciao/world.txt": "<WES API>/runs/<run ID>/files/outputs/Ciao/world.txt",
+  "Hello/world.txt": "<WES API>/runs/<run ID>/files/outputs/Hello/world.txt",
+  "Hola/world.txt": "<WES API>/runs/<run ID>/files/outputs/Hola/world.txt"
 }
 ```
+
+`<WES API>` stands for the API root of Conquest, which you read from the
+registry in step 4.
 
 Conquest serves these files to you only, with your token. To read a small
 file, ask for it with `inline=1`, and send your token in a header that a
@@ -439,7 +481,11 @@ workflow ran `COMPLETE` on Conquest through proTES on 4 December 2026, and
 its result follows the workflow and Conquest's documentation; the
 rewritten part 2 hasn't been walked as written yet. The commands and
 options of the CLI follow [Use the Command Line](cli.md), which was tested
-with release 0.1.0 of the SDK. If you follow this tutorial, please tell us
-what didn't work: in the [Discussions][elixir-on-cloud-forum] or in an
-issue in the [docs
+with release 0.1.0 of the SDK. The commands of step 4 that read the
+addresses of proTES and Conquest from the registry ran on 25 December
+2026. If you follow this tutorial, please tell us what didn't work: in
+the [Discussions][elixir-on-cloud-forum] or in an issue in the [docs
 repository](https://github.com/elixir-cloud-aai/docs/issues).
+
+[registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
+[registry-protes]: <https://registry.elixir-on.cloud/dashboard/services/view/ZNJ5SN>
