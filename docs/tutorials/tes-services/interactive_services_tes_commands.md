@@ -89,6 +89,20 @@ location /tes-tunnel/ {
 sudo systemctl reload nginx
 ```
 
+## Set the TES service
+
+The scripts have no default TES service, and they send your access token
+to the one you set: see [Choose a TES
+service](interactive_services_tes.md#choose-a-tes-service). Set it again
+in every new shell.
+
+```bash
+# list the TES services in the Cloud Registry: ID, name, organization and URL
+curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services | python3 -c 'import json, sys; [print(s["id"], s["name"], s["organization"]["name"], s["url"], sep="\t") for s in json.load(sys.stdin) if s["type"]["artifact"] == "tes"]'
+# TES service: the TESK of ELIXIR-FI (registry ID PQNXO9); base URL without /ga4gh/tes/v1
+export TES_URL="$(curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/PQNXO9 | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"].removesuffix("/ga4gh/tes/v1"))')"
+```
+
 ## Set the access token
 
 An LS Login access token from Krini, of an account in the compute group,
@@ -99,7 +113,7 @@ token](interactive_services_tes.md#get-an-access-token).
 # paste an LS Login access token (account in ECP_CLN:EOC-Compute); not shown, not in the history
 read -rsp 'TES token: ' TES_TOKEN && echo && export TES_TOKEN
 # check it: lists one task, or curl fails (error 22) with 401 (invalid or expired token) or 403 (not in the compute group)
-printf 'Authorization: Bearer %s\n' "$TES_TOKEN" | curl -q -fsS -H @- "${TES_URL:-https://tesk.rahtiapp.fi}/ga4gh/tes/v1/tasks?view=MINIMAL&page_size=1"
+printf 'Authorization: Bearer %s\n' "$TES_TOKEN" | curl -q -fsS -H @- "$TES_URL/ga4gh/tes/v1/tasks?view=MINIMAL&page_size=1"
 ```
 
 ## Start Atlas with OMOP demo data
@@ -214,7 +228,7 @@ cd ~/eoc_services
 ./tes-hub/tes-service.sh jupyter-tesk down
 
 # list all tasks on the TES service (the token goes through stdin, not the command line)
-printf 'Authorization: Bearer %s\n' "$TES_TOKEN" | curl -q -fsS -H @- "${TES_URL:-https://tesk.rahtiapp.fi}/ga4gh/tes/v1/tasks?view=MINIMAL"
+printf 'Authorization: Bearer %s\n' "$TES_TOKEN" | curl -q -fsS -H @- "$TES_URL/ga4gh/tes/v1/tasks?view=MINIMAL"
 ```
 
 ## After a reboot
@@ -222,7 +236,8 @@ printf 'Authorization: Bearer %s\n' "$TES_TOKEN" | curl -q -fsS -H @- "${TES_URL
 ```bash
 # start the hub again; running tasks reconnect within ~30 seconds
 ./tes-hub/tes-hub.sh start
-# restart the keep-alive loops of the single-container services (set the access token first)
+# restart the keep-alive loops of the single-container services (set the TES service and the
+# access token first, see "Set the TES service" and "Set the access token")
 ./tes-hub/tes-service.sh rstudio-tesk up
 ./tes-hub/tes-service.sh jupyter-tesk up
 ```
@@ -230,8 +245,7 @@ printf 'Authorization: Bearer %s\n' "$TES_TOKEN" | curl -q -fsS -H @- "${TES_URL
 ## Settings
 
 ```bash
-# TES instance: TESK @ ELIXIR-FI (default; needs the access token)
-export TES_URL=https://tesk.rahtiapp.fi
+# TES instance (required, no default): see "Set the TES service"
 # access token: see "Set the access token" (never as TES_TOKEN=... on the command line)
 # hub port and chisel version (defaults)
 export HUB_LISTEN_PORT=8090 CHISEL_VERSION=1.12.0

@@ -43,8 +43,10 @@ source "$DIR/service.conf"
 CONF_KEYS="$(sed -n 's/^[[:space:]]*\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$DIR/service.conf")"
 
 # ---- configuration -----------------------------------------------------------------------
-# TESK @ ELIXIR-FI, which requires an LS Login access token (TES_TOKEN).
-TES_URL="${TES_URL:-https://tesk.rahtiapp.fi}"
+# TES service (required, no default): its base URL, without /ga4gh/tes/v1, for example
+# of a TES service that the Cloud Registry lists. Commands that use the TES refuse to run
+# without it (see tes-api.sh).
+TES_URL="${TES_URL:-}"
 TES_API="${TES_URL%/}/ga4gh/tes/v1"
 HUB="${HUB:-$HERE/tes-hub.sh}"                                      # shared tunnel hub
 : "${NAME:?NAME missing in service.conf}" "${IMAGE:?IMAGE missing in service.conf}" "${PORT:?PORT missing in service.conf}"
@@ -225,14 +227,16 @@ cmd_down() {
 # Commands that use the TES fail early if it rejects the token (or its absence). down
 # locks the pods out first, and needs the TES only to cancel.
 case "$CMD" in
-  up|submit|logs|cancel|selftest) tes_check || die "cannot use the TES at $TES_URL" ;;
+  up|submit|logs|cancel|selftest) tes_check || die "cannot use the TES at ${TES_URL:-(TES_URL not set)}" ;;
   status) tes_check || TES_REFUSED=1 ;;
+  # The keep-alive loop retries a refusing TES, but never runs without one.
+  watch)  tes_url_check || exit 1 ;;
 esac
 
 case "$CMD" in
   up)       cmd_up ;;
   down)     cmd_down ;;
-  restart)  tes_check || die "cannot use the TES at $TES_URL"; cmd_down; cmd_up ;;
+  restart)  tes_check || die "cannot use the TES at ${TES_URL:-(TES_URL not set)}"; cmd_down; cmd_up ;;
   setup)    cmd_setup ;;
   submit)   cmd_submit ;;
   status)   cmd_status; [[ -z "${TES_REFUSED:-}" ]] ;;

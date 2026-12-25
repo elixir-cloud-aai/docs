@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Requests to the GA4GH TES API, sourced by the launchers on this VM (tes-service.sh,
-# ../omop-tesk/omop-tesk-fi.sh). They set TES_URL and TES_API first.
+# ../omop-tesk/omop-tesk-fi.sh). They set TES_URL and TES_API first. TES_URL has no
+# default: the reader picks a TES service, for example from the Cloud Registry.
 #
 # If TES_TOKEN is set, every request carries "Authorization: Bearer $TES_TOKEN". The
 # header reaches curl through a pipe that the builtin printf writes (process
@@ -12,12 +13,22 @@ if [[ -n "${TES_TOKEN:-}" ]]; then export -n TES_TOKEN; fi
 
 # tes_curl <curl arguments>: prints the body of a 2xx answer. Otherwise prints why to
 # stderr and returns 1.
+# tes_url_check: fails, with the reason, unless TES_URL is set and uses HTTPS (plain HTTP
+# only to this VM, e.g. for tests): the token and the tasks, which carry the hub
+# credentials, must not cross the network in clear.
+tes_url_check() {
+  [[ -n "${TES_URL:-}" ]] || {
+    echo "ERROR: TES_URL is not set. Set it to the base URL of a TES service (without /ga4gh/tes/v1), for example one that the Cloud Registry lists (https://registry.elixir-on.cloud/), and export it" >&2
+    return 1
+  }
+  [[ "$TES_URL" == https://* || "$TES_URL" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?(/|$) ]] \
+    || { echo "ERROR: TES_URL must start with https://" >&2; return 1; }
+}
+
 tes_curl() {
   local out code
+  tes_url_check || return 1
   if [[ -n "${TES_TOKEN:-}" ]]; then
-    # A token goes over HTTPS only (plain HTTP only to this VM, e.g. for tests).
-    [[ "$TES_URL" == https://* || "$TES_URL" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?(/|$) ]] \
-      || { echo "ERROR: TES_URL must start with https:// when TES_TOKEN is set" >&2; return 1; }
     # -q first: ignore ~/.curlrc, which could turn on verbose output with the header.
     out="$(curl -q -sS -w '\n%{http_code}' -H @<(printf 'Authorization: Bearer %s\n' "$TES_TOKEN") "$@")" || return 1
   else

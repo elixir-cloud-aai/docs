@@ -89,23 +89,29 @@ passwords (readable only by you), the task IDs and the logs.
   [Certbot](https://certbot.eff.org/). The hub itself speaks plain HTTP.
 - A TES service whose tasks can make outbound HTTPS connections, and an
   access token for it if it needs one (see [Get an access
-  token](#get-an-access-token)). The scripts use the TESK of ELIXIR-FI
-  (`https://tesk.rahtiapp.fi`), which requires a token. To use another
-  service, set `TES_URL`.
+  token](#get-an-access-token)). The scripts don't choose one for you:
+  set `TES_URL` (see [Choose a TES service](#choose-a-tes-service)).
 
-!!! note "The TESK of ELIXIR-FI has moved"
+!!! note "The scripts no longer choose a TES service"
     Until 21 November 2026, the scripts used the TESK of ELIXIR-FI without
-    tokens, at `https://csc-tesk-noauth.rahtiapp.fi`. That address now
-    requires tokens too and will be removed: if you set `TES_URL` to it,
-    set it to `https://tesk.rahtiapp.fi`. Tasks created there before the
-    switch can no longer be listed, read or cancelled, by you or the
-    scripts.
+    tokens, at `https://csc-tesk-noauth.rahtiapp.fi`. That
+    address now requires tokens too and will be removed. After that,
+    the scripts used the TESK of ELIXIR-FI with tokens by default; now
+    they have no default, and you set `TES_URL` (see [Choose a TES
+    service](#choose-a-tes-service)).
 
-    If you ran the scripts before the switch, they still hold the IDs of
-    those tasks, and `up` would wait for them instead of starting new
-    ones. Once, stop the old services and remove the saved IDs, then set
-    `TES_TOKEN` and run `up` again. Skip the services that you never
-    started:
+    **You used the default since 21 November 2026:** set `TES_URL` to the
+    TESK of ELIXIR-FI, as the example in [Choose a TES
+    service](#choose-a-tes-service) does, and `TES_TOKEN`, to keep your
+    running tasks. To move to another TES service, switch as [Choose a
+    TES service](#choose-a-tes-service) describes.
+
+    **You used the TESK without tokens:** tasks created there before the
+    switch can no longer be listed, read or canceled, by you or the
+    scripts. The scripts still hold their IDs, and `up` would wait for
+    them instead of starting new ones. Once, stop the old services and
+    remove the saved IDs, then set `TES_URL` and `TES_TOKEN` and run `up`
+    again. Skip the services that you never started:
 
     ```bash
     cd ~/eoc_services
@@ -186,6 +192,65 @@ The output must contain `proxy route OK`. The hub answers requests without
 a tunnel with `Not found`, so `curl https://<HOST>/tes-tunnel/` must return
 exactly this text.
 
+## Choose a TES service
+
+The scripts send their tasks to the TES service in `TES_URL`, which has no
+default: set it to the base URL of a TES service, without
+`/ga4gh/tes/v1`, which the scripts add. The [Cloud
+Registry][elixir-cloud-registry] lists the TES services of the deployment
+(its API too: `GET /services`, see [Using the
+APIs](../../partners-and-developers/apis.md)):
+
+<!-- registry:services type=tes environment=all -->
+
+!!! warning "Choose a TES service that you trust with your token"
+    The scripts send your access token (see [Get an access
+    token](#get-an-access-token)) with every request to the TES service in
+    `TES_URL`, and the same token works at the other TES services of
+    ELIXIR On-Cloud. Not every service in the registry is run for
+    ELIXIR On-Cloud, and a listing alone doesn't make a service
+    trustworthy (see [Verified
+    services](../../operators/using-cloud-registry.md#verified-services)).
+    On the safe side, choose one of the TES services behind the
+    [gateway](../../operators/services/protes.md), whose page lists them.
+
+The scripts were tested with the TESK of ELIXIR-FI only ([its registry
+entry][registry-tesk-fi]). In the shell (bash) in which you run the
+scripts, set `TES_URL` from the registry entry of the service that you
+chose, here the TESK of ELIXIR-FI (ID `PQNXO9`), and set it again in every
+new shell, for example after a reboot:
+
+```bash
+# base URL of the chosen service, without /ga4gh/tes/v1
+export TES_URL="$(curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/PQNXO9 | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"].removesuffix("/ga4gh/tes/v1"))')"
+echo "$TES_URL"
+```
+
+The scripts work only with TES services whose API is at
+`<base URL>/ga4gh/tes/v1`, over HTTPS: a service whose registry URL ends
+differently doesn't fit them, and they refuse a `TES_URL` that doesn't
+start with `https://` (except `http://127.0.0.1` and `http://localhost`,
+for tests on the virtual machine), because the tasks carry the passwords
+of the hub. Without `TES_URL`, the commands that use the TES service stop
+with an error.
+
+The scripts keep the IDs of their tasks, not the TES service that runs
+them, and `up` looks for those tasks at the service in `TES_URL`. To
+switch to another TES service, stop your services with the old
+`TES_URL` (and `TES_TOKEN`) still set, so that `down` cancels the old
+tasks, remove the saved IDs, then set the new `TES_URL` and run `up`.
+Skip the services that you never started:
+
+```bash
+cd ~/eoc_services
+# with the old TES_URL and TES_TOKEN set: stop, lock out and cancel
+./tes-hub/tes-service.sh rstudio-tesk down
+./tes-hub/tes-service.sh jupyter-tesk down
+./omop-tesk/omop-tesk-fi.sh down
+# remove the saved IDs, so that up starts new tasks at the new service
+rm -f rstudio-tesk/.state/task jupyter-tesk/.state/task omop-tesk/.state/task_*
+```
+
 ## Get an access token
 
 The TES services of ELIXIR On-Cloud accept only requests with an access
@@ -208,7 +273,8 @@ describes.
     ```
 
 If `TES_TOKEN` is set, the scripts send it with every request to the TES
-service, in the header `Authorization: Bearer`, and only over HTTPS: set
+service, in the header `Authorization: Bearer` (all requests go over
+HTTPS, see [Choose a TES service](#choose-a-tes-service)): set
 `TES_URL` only to a TES service that you trust with the token. They pass it to `curl`
 through a pipe, so that it doesn't appear on a command line, and they don't
 write it to files or logs. They give it to their keep-alive loop only, not
@@ -318,13 +384,14 @@ has an example for JupyterLab. Start it with
 | `logs` | Shows the logs of the task. The TESK of ELIXIR-FI fills them only when the task ends. |
 | `print` | Shows the TES task that the script would send. |
 | `restart` | Replaces the service with a new one (`down`, then `up`). |
-| `down` | Stops the keep-alive loop, locks the old task out of the hub and cancels it. |
+| `down` | Stops the keep-alive loop, locks the old task out of the hub and cancels it. Without `TES_URL`, or if the TES service refuses the request to list tasks, it warns that the task wasn't canceled; if it refuses the cancel itself, it prints its answer. Then set `TES_URL` and `TES_TOKEN` and run `cancel`. |
 
 For example: `./tes-hub/tes-service.sh rstudio-tesk status` or
 `./omop-tesk/omop-tesk-fi.sh logs webapi`. `./tes-hub/tes-hub.sh status`
 shows the hub, the path in nginx and all tunnels.
 
-After a reboot of the virtual machine, start the hub, set `TES_TOKEN`, then
+After a reboot of the virtual machine, start the hub, set `TES_URL` (see
+[Choose a TES service](#choose-a-tes-service)) and `TES_TOKEN`, then
 run `up` for each service. Running tasks reconnect by themselves, and `up`
 starts the keep-alive loop again.
 
@@ -352,8 +419,8 @@ To change a default, set the environment variable before you run a script:
 
 | Variable | Default | Used by |
 |---|---|---|
-| `TES_URL` | `https://tesk.rahtiapp.fi` (the TESK of ELIXIR-FI, which requires `TES_TOKEN`) | all scripts |
-| `TES_TOKEN` | none: no token is sent, and the default `TES_URL` answers `401` (see [Get an access token](#get-an-access-token)) | all scripts |
+| `TES_URL` | none: set it (see [Choose a TES service](#choose-a-tes-service)); the commands that use the TES service stop without it | all scripts |
+| `TES_TOKEN` | none: no token is sent, and TES services that require one answer `401` (see [Get an access token](#get-an-access-token)) | all scripts |
 | `HUB_LISTEN_PORT` | `8090` (`setup` saves it) | `tes-hub.sh` |
 | `CHISEL_VERSION` | `1.12.0` | `tes-hub.sh` |
 | `WATCH_INTERVAL` | `60` (seconds) | the keep-alive loops |
@@ -445,3 +512,5 @@ We did not test the tokens against a real TES service.
   Line](../../researchers/cli.md).
 - Questions: the [Discussions][elixir-on-cloud-forum] or the
   [About](../../about.md) page.
+
+[registry-tesk-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/PQNXO9>
