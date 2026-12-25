@@ -14,9 +14,9 @@ at BIH), and check where they ran and what they returned:
 
 - **Part 1: tasks.** Small [GA4GH TES][ga4gh-tes] tasks, sent to the TES
   gateway of the deployment, [proTES](../operators/services/protes.md):
-  one pinned to each of the five TES services behind it (TESK and Poiesis
-  at the FI and CZ Nodes, TESK at the DE Node), and one that proTES places
-  itself.
+  one pinned to each of the TES services behind it (TESK and Poiesis
+  at the FI and CZ Nodes, TESK at the DE Node, and the TESK that JAN
+  DIGITRUST operates), and one that proTES places itself.
 - **Part 2: workflows.** A Nextflow and a WDL workflow, sent to the
   [GA4GH WES][ga4gh-wes] service Conquest, at the CZ Node. Conquest sends
   the tasks of each workflow through proTES to the Nodes.
@@ -84,14 +84,26 @@ REGISTRY=https://elixir-on.cloud/ga4gh/registry/v1
 TES=$(curl -fsS "$REGISTRY/services/ZNJ5SN" | jq -r .url)
 WES=$(curl -fsS "$REGISTRY/services/SUAP0W" | jq -r .url)
 printf '%s\n' "$TES" "$WES"
+case "$TES" in https://*) ;; *) echo 'TES: no HTTPS address, stop here'; TES= ;; esac
+case "$WES" in https://*) ;; *) echo 'WES: no HTTPS address, stop here'; WES= ;; esac
 curl -sS "$TES/service-info" > protes-service-info.json
 jq -r '.name, .version, (.backends[].url)' protes-service-info.json
 curl -sS "$WES/service-info" | jq '.name, .workflow_type_versions'
 ```
 
-`printf` prints the two API roots, one per line; if a line is empty, `curl` couldn't read
-the registry: run the commands again. The variables last until you close
-the terminal; in a new one, run the first three lines again.
+`printf` prints the two API roots, one per line; if a line is empty,
+`curl` couldn't read the registry: run the commands again. The variables
+last until you close the terminal; in a new one, run the first five lines
+again.
+
+!!! warning "Check the addresses before you send your token"
+    From step 3 on, the commands send your token to the addresses in `TES`
+    and `WES`. Before you go on, check that `printf` printed two `https://`
+    addresses, the same that the registry's web interface shows for
+    [proTES][registry-protes] and [Conquest][registry-conquest]. If a
+    command says `no HTTPS address, stop here`, or an address looks
+    unexpected, stop and tell us (see the end of this page): the commands
+    above then empty the variable, so that no token goes to that address.
 
 **Check:** proTES names itself and its version, and lists the six TES
 services that it forwards tasks to, under `backends`, each by its address
@@ -115,13 +127,15 @@ entry][registry-poiesis-cz]) of the CZ Node, at CERIT-SC, and the TESK of
 the DE Node, at BIH (`eoc-tesk.bihealth.org`, since 3 December 2026), and
 the TESK that JAN DIGITRUST operates ([registry entry][registry-tesk-jd],
 since 11 December 2026). That TESK joined after this tutorial was tested:
-the steps below pin tasks to the other five only. To match the addresses
-to the services, list the TES services of the registry, with their ID,
-name, organization and the address of their API (the registry lists more
-TES services than proTES forwards jobs to):
+step 5 pins a task to it too, but the result of step 7 shows only the
+five that were tested. To match the addresses to the services, list the
+TES services of the registry, with their ID, name, organization and the
+address of their API (the registry lists more TES services than proTES
+forwards jobs to; `tr` removes control characters, so that no entry can
+change what your terminal shows):
 
 ```bash
-curl -fsS "$REGISTRY/services" | jq -r '.[] | select(.type.artifact == "tes") | [.id, .name, .organization.name, .url] | @tsv'
+curl -fsS "$REGISTRY/services" | jq -r '.[] | select(.type.artifact == "tes") | [.id, .name, .organization.name, .url] | @tsv' | LC_ALL=C tr -d '\000-\010\013-\037\177'
 ```
 
 Conquest answers with its name, `Conquest`,
@@ -281,7 +295,9 @@ resources; repeat the command until all are `COMPLETE`, usually within a
 minute or two.
 
 **Result:** every task is `COMPLETE`, and every pinned task ran where you
-pinned it, at each Node; the unpinned one ran at one of the five:
+pinned it, at each Node; the unpinned one ran at one of them. The task
+pinned to the TESK of JAN DIGITRUST adds a line of its own, which this
+example doesn't show:
 
 ```text
 COMPLETE  pinned to: <TESK FI>                             ran at: <TESK FI>
