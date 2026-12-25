@@ -14,9 +14,9 @@ at BIH), and check where they ran and what they returned:
 
 - **Part 1: tasks.** Small [GA4GH TES][ga4gh-tes] tasks, sent to the TES
   gateway of the deployment, [proTES](../operators/services/protes.md):
-  one pinned to each of the five TES services behind it (TESK and Poiesis
-  at the FI and CZ Nodes, TESK at the DE Node), and one that proTES places
-  itself.
+  one pinned to each of the TES services behind it (TESK and Poiesis
+  at the FI and CZ Nodes, TESK at the DE Node, and the TESK that JAN
+  DIGITRUST operates), and one that proTES places itself.
 - **Part 2: workflows.** A Nextflow and a WDL workflow, sent to the
   [GA4GH WES][ga4gh-wes] service Conquest, at the CZ Node. Conquest sends
   the tasks of each workflow through proTES to the Nodes.
@@ -72,38 +72,73 @@ choose another name.
 ## 2. Check the services
 
 The two entry points of the chain are proTES, for tasks, and Conquest, for
-workflows. Put their API roots into variables, and ask both for their
-service info, which anyone can read without a token:
+workflows. Their addresses, versions and environments are in their entries
+in the [Cloud Registry][elixir-cloud-registry]: [proTES][registry-protes]
+(ID `ZNJ5SN`) and [Conquest][registry-conquest] (ID `SUAP0W`). Read the
+API roots of both from the registry's API (`GET /services/<ID>`) into
+variables, and ask both services for their service info, which anyone can
+read without a token:
 
 ```bash
-TES=https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1
-WES=https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1
+REGISTRY=https://elixir-on.cloud/ga4gh/registry/v1
+TES=$(curl -fsS "$REGISTRY/services/ZNJ5SN" | jq -r .url)
+WES=$(curl -fsS "$REGISTRY/services/SUAP0W" | jq -r .url)
+printf '%s\n' "$TES" "$WES"
+case "$TES" in https://*) ;; *) echo 'TES: no HTTPS address, stop here'; TES= ;; esac
+case "$WES" in https://*) ;; *) echo 'WES: no HTTPS address, stop here'; WES= ;; esac
 curl -sS "$TES/service-info" > protes-service-info.json
 jq -r '.name, .version, (.backends[].url)' protes-service-info.json
 curl -sS "$WES/service-info" | jq '.name, .workflow_type_versions'
 ```
 
-**Check:** proTES names itself and lists the six TES services that it
-forwards tasks to, under `backends`:
+`printf` prints the two API roots, one per line; if a line is empty,
+`curl` couldn't read the registry: run the commands again. The variables
+last until you close the terminal; in a new one, run the first five lines
+again.
+
+!!! warning "Check the addresses before you send your token"
+    From step 3 on, the commands send your token to the addresses in `TES`
+    and `WES`. Before you go on, check that `printf` printed two `https://`
+    addresses, the same that the registry's web interface shows for
+    [proTES][registry-protes] and [Conquest][registry-conquest]. If a
+    command says `no HTTPS address, stop here`, or an address looks
+    unexpected, stop and tell us (see the end of this page): the commands
+    above then empty the variable, so that no token goes to that address.
+
+**Check:** proTES names itself and its version, and lists the six TES
+services that it forwards tasks to, under `backends`, each by its address
+without `/ga4gh/tes/v1`, in an order of its own:
 
 ```text
 ELIXIR On-Cloud TES Gateway
-0.10.0
-https://tesk.rahtiapp.fi
-https://tesk.dyn.cloud.e-infra.cz
-https://poiesis.rahtiapp.fi
-https://poiesis.dyn.cloud.e-infra.cz
+<version of proTES>
+<address of the TESK of the FI Node>
+<address of the TESK of the CZ Node>
+<address of the Poiesis of the FI Node>
+<address of the Poiesis of the CZ Node>
 https://eoc-tesk.bihealth.org
-https://tes.jandigitrust.org
+<address of the TESK of JAN DIGITRUST>
 ```
 
-These are the TESK and the Poiesis of the FI Node, at CSC
-(`*.rahtiapp.fi`), and of the CZ Node, at CERIT-SC
-(`*.dyn.cloud.e-infra.cz`), and the TESK of the DE Node, at BIH
-(`eoc-tesk.bihealth.org`, since 3 December 2026), and the TESK that JAN
-DIGITRUST operates (`tes.jandigitrust.org`, since 11 December 2026). That
-TESK joined after this tutorial was tested: the steps below pin tasks to
-the other five only. Conquest answers with its name, `Conquest`,
+These are the TESK ([registry entry][registry-tesk-fi]) and the Poiesis
+([registry entry][registry-poiesis-fi]) of the FI Node, at CSC, and the
+TESK ([registry entry][registry-tesk-cz]) and the Poiesis ([registry
+entry][registry-poiesis-cz]) of the CZ Node, at CERIT-SC, and the TESK of
+the DE Node, at BIH (`eoc-tesk.bihealth.org`, since 3 December 2026), and
+the TESK that JAN DIGITRUST operates ([registry entry][registry-tesk-jd],
+since 11 December 2026). That TESK joined after this tutorial was tested:
+step 5 pins a task to it too, but the result of step 7 shows only the
+five that were tested. To match the addresses to the services, list the
+TES services of the registry, with their ID, name, organization and the
+address of their API (the registry lists more TES services than proTES
+forwards jobs to; `tr` removes control characters, so that no entry can
+change what your terminal shows):
+
+```bash
+curl -fsS "$REGISTRY/services" | jq -r '.[] | select(.type.artifact == "tes") | [.id, .name, .organization.name, .url] | @tsv' | LC_ALL=C tr -d '\000-\010\013-\037\177'
+```
+
+Conquest answers with its name, `Conquest`,
 and the workflow languages that it runs: Nextflow (`NFL`), Snakemake
 (`SMK`) and `WDL`, each with its versions. The version of proTES and the
 list change over time; the steps below read the list from the file.
@@ -159,29 +194,27 @@ on, copy a new token from Krini and repeat step 3.
 
 `ga4gh-cli` reads the addresses of the services from
 `~/.ga4gh-cli/config.json` (see [Configure](cli.md#configure)). Create it
-with proTES as the TES service and Conquest as the WES service. The command
-doesn't change a file that already exists; in that case, set the `TES` and
-`WES` sections in a text editor instead, or add them as a profile of their
-own (see [Use several deployments with
+with proTES as the TES service and Conquest as the WES service, at the API
+roots that you read from the registry in step 2 (`$TES` and `$WES`). The
+command doesn't change a file that already exists; in that case, set the
+`TES` and `WES` sections in a text editor instead, with the addresses that
+`printf '%s\n' "$TES" "$WES"` prints as `base_path`, or add them as a profile of
+their own (see [Use several deployments with
 profiles](cli.md#use-several-deployments-with-profiles)).
 
 ```bash
 mkdir -p ~/.ga4gh-cli
-[ -e ~/.ga4gh-cli/config.json ] || printf '%s\n' '{
-  "TES": {
-    "base_path": "https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1",
-    "oauth_access_token_env": "LS_LOGIN_TOKEN"
-  },
-  "WES": {
-    "base_path": "https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1",
-    "oauth_access_token_env": "LS_LOGIN_TOKEN"
-  }
+[ -e ~/.ga4gh-cli/config.json ] || jq -n --arg tes "${TES:?run step 2 first}" --arg wes "${WES:?run step 2 first}" '{
+  TES: {base_path: $tes, oauth_access_token_env: "LS_LOGIN_TOKEN"},
+  WES: {base_path: $wes, oauth_access_token_env: "LS_LOGIN_TOKEN"}
 }' > ~/.ga4gh-cli/config.json
 chmod 600 ~/.ga4gh-cli/config.json
 ```
 
 `oauth_access_token_env` tells the CLI to send the token in the variable
-`LS_LOGIN_TOKEN`; the file holds no token.
+`LS_LOGIN_TOKEN`; the file holds no token. The file keeps the addresses
+of the day you create it: if a service moves, its registry entry shows the
+new address, and you change `base_path` in the file.
 
 **Check:** both lists answer, with your jobs or none:
 
@@ -262,18 +295,22 @@ resources; repeat the command until all are `COMPLETE`, usually within a
 minute or two.
 
 **Result:** every task is `COMPLETE`, and every pinned task ran where you
-pinned it, at each Node; the unpinned one ran at one of the five:
+pinned it, at each Node; the unpinned one ran at one of them. The task
+pinned to the TESK of JAN DIGITRUST adds a line of its own, which this
+example doesn't show:
 
 ```text
-COMPLETE  pinned to: https://tesk.rahtiapp.fi              ran at: https://tesk.rahtiapp.fi
-COMPLETE  pinned to: https://tesk.dyn.cloud.e-infra.cz     ran at: https://tesk.dyn.cloud.e-infra.cz
-COMPLETE  pinned to: https://poiesis.rahtiapp.fi           ran at: https://poiesis.rahtiapp.fi
-COMPLETE  pinned to: https://poiesis.dyn.cloud.e-infra.cz  ran at: https://poiesis.dyn.cloud.e-infra.cz
+COMPLETE  pinned to: <TESK FI>                             ran at: <TESK FI>
+COMPLETE  pinned to: <TESK CZ>                             ran at: <TESK CZ>
+COMPLETE  pinned to: <Poiesis FI>                          ran at: <Poiesis FI>
+COMPLETE  pinned to: <Poiesis CZ>                          ran at: <Poiesis CZ>
 COMPLETE  pinned to: https://eoc-tesk.bihealth.org         ran at: https://eoc-tesk.bihealth.org
-COMPLETE  pinned to: any                                   ran at: https://poiesis.dyn.cloud.e-infra.cz
+COMPLETE  pinned to: any                                   ran at: <Poiesis CZ>
 ```
 
-The columns are separated by tabs, so they may not line up as here.
+`<TESK FI>` and the like stand for the addresses that proTES listed in
+step 2. The columns are separated by tabs, so they may not line up as
+here.
 
 To read what a task printed, get it with its logs (see [Get a
 task](cli.md#get-a-task)), with the ID of one of your tasks in `ID`:
@@ -377,7 +414,8 @@ terminal and explains what happens under the hood.
 
 1. In Krini, at <https://portal.elixir-on.cloud>, open **Workflows** and
    select **Create Workflow**.
-2. In **Select WES Instance**, choose the NVFlare hub (`nvflare-wes`).
+2. In **Select WES Instance**, choose the NVFlare hub (`nvflare-wes`, see
+   its [registry entry][registry-nvflare-wes]).
 3. Next to **Use an example**, select **Federated learning**. Krini fills
    in the form: the workflow type `NVFLARE`, version `2.9`, the name of a
    job of the hub as the workflow URL, and the sites of the hub as the
@@ -446,8 +484,19 @@ the example of that day. The TESK of the DE Node joined proTES on
 proTES' integration check on that day
 ([generic-issues#126](https://github.com/elixir-cloud-aai/generic-issues/issues/126)).
 The service info and the `401` answers of step 2
-were checked again when this page was written. The commands on this page,
+were checked again when this page was written, and the commands of step 2
+that read the addresses from the registry, with the registry's listing of
+the TES services, on 25 December 2026. The commands on this page,
 as written here, have not yet been run by someone who didn't write them. If
 you follow this tutorial, please tell us what didn't work: in the
 [Discussions][elixir-on-cloud-forum] or in an issue in the [docs
 repository](https://github.com/elixir-cloud-aai/docs/issues).
+
+[registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
+[registry-nvflare-wes]: <https://registry.elixir-on.cloud/dashboard/services/view/QR0WZ7>
+[registry-poiesis-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/5OW5HQ>
+[registry-poiesis-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/I818QU>
+[registry-protes]: <https://registry.elixir-on.cloud/dashboard/services/view/ZNJ5SN>
+[registry-tesk-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/21CCTS>
+[registry-tesk-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/PQNXO9>
+[registry-tesk-jd]: <https://registry.elixir-on.cloud/dashboard/services/view/N27TBG>
