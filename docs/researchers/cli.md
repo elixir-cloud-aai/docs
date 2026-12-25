@@ -310,15 +310,20 @@ List all services:
 ga4gh-cli registry list
 ```
 
-The output has one line per service, for example (as of 26 November 2026,
-the registry lists eleven services):
+The output has one line per service: its ID, the type of its API and the
+address of its API. For example, the first lines may look like this:
 
 ```text
 ID      TYPE                              URL
 J0LBQG  org.ga4gh:service-registry:1.0.0  https://elixir-on.cloud/ga4gh/registry/v1
-EJW598  org.ga4gh:trs:2.0.2               https://trs-filer.rahtiapp.fi/ga4gh/trs/v2
-ZNJ5SN  org.ga4gh:tes:1.1.0               https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1
+EJW598  org.ga4gh:trs:2.0.2               <address of the TRS API>
+ZNJ5SN  org.ga4gh:tes:1.1.0               <address of the TES API>
 ```
+
+`EJW598` is the tool registry of ELIXIR On-Cloud, TRS-Filer ([registry
+entry][registry-trs-filer]), and `ZNJ5SN` the TES gateway, proTES
+([registry entry][registry-protes]); the registry's web interface shows
+the same entries, with their addresses, versions and environments.
 
 List only the services of one API, by the artifact of their type (`tes`,
 `wes`, `drs`, `trs`, …; case is ignored):
@@ -691,8 +696,8 @@ its `--help` output and the SDK's docs, and ran it on one computer:
   messages that this page quotes. Without the variable, the CLI stopped before any request; with
   a wrong token, it ended with `401 Unauthorized`.
 - **Cloud Registry of ELIXIR On-Cloud, without a token:** `registry list`,
-  `registry list --type tes`, `registry get` and `registry types` gave the
-  output shown above with release 0.1.0 on 26 November 2026.
+  `registry list --type tes`, `registry get` and `registry types` gave
+  output of the form shown above with release 0.1.0 on 26 November 2026.
 
 We did not run the container image, and did not run the CLI with an LS
 Login token against a deployed TES or WES service of ELIXIR On-Cloud yet.
@@ -710,6 +715,8 @@ Login token against a deployed TES or WES service of ELIXIR On-Cloud yet.
 - Questions: the [Discussions][elixir-on-cloud-forum] or the
   [About](../about.md) page.
 
+[registry-protes]: <https://registry.elixir-on.cloud/dashboard/services/view/ZNJ5SN>
+[registry-trs-filer]: <https://registry.elixir-on.cloud/dashboard/services/view/EJW598>
 [sdk-release]: <https://github.com/ga4gh/ga4gh-sdk/releases/tag/v0.1.0>
 [sdk-install]: <https://github.com/ga4gh/ga4gh-sdk/blob/v0.1.0/README.md#download-the-cli>
 [sdk-image]: <https://github.com/ga4gh/ga4gh-sdk/blob/v0.1.0/docs/container-image.md>
