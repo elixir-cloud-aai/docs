@@ -76,4 +76,44 @@ def test_tes_check_uses_tes_url() -> None:
 def test_launchers_have_no_default_tes_service(launcher: Path) -> None:
     """The launchers take `TES_URL` from the reader, without a default URL."""
     text = launcher.read_text(encoding="utf-8")
-    assert re.search(r"TES_URL:-[^}]", text) is None
+    assert re.search(r"\$\{TES_URL:?[-=+][\"']?[a-z]+://", text) is None
+    assert re.search(r"TES_URL=[\"']?[a-z]+://", text) is None
+
+
+@pytest.mark.parametrize(
+    ("launcher", "args"),
+    [
+        (Path("tes-hub") / "tes-service.sh", ["rstudio-tesk", "up"]),
+        (Path("omop-tesk") / "omop-tesk-fi.sh", ["up"]),
+    ],
+    ids=["tes-service.sh", "omop-tesk-fi.sh"],
+)
+def test_launchers_stop_without_tes_url(
+    tmp_path: Path, launcher: Path, args: list[str]
+) -> None:
+    """Without `TES_URL`, `up` stops with the reason and sends no request.
+
+    The scripts run from a copy, with a `curl` that records its calls first
+    in `PATH`.
+    """
+    copy = tmp_path / "tes-services"
+    shutil.copytree(TUTORIAL, copy, ignore=shutil.ignore_patterns(".state", "*.md"))
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    calls = tmp_path / "curl-calls"
+    curl = stubs / "curl"
+    curl.write_text(f'#!/bin/sh\necho "$@" >> "{calls}"\nexit 99\n', encoding="utf-8")
+    curl.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in ("TES_URL", "TES_TOKEN")}
+    env["PATH"] = f"{stubs}{os.pathsep}{env.get('PATH', '')}"
+    result = subprocess.run(
+        ["bash", str(copy / launcher), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "TES_URL is not set" in result.stderr
+    assert "(TES_URL not set)" in result.stderr
+    assert not calls.exists()

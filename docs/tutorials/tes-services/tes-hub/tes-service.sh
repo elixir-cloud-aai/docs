@@ -227,14 +227,14 @@ cmd_down() {
 # Commands that use the TES fail early if it rejects the token (or its absence). down
 # locks the pods out first, and needs the TES only to cancel.
 case "$CMD" in
-  up|submit|logs|cancel|selftest) tes_check || die "cannot use the TES at $TES_URL" ;;
+  up|submit|logs|cancel|selftest) tes_check || die "cannot use the TES at ${TES_URL:-(TES_URL not set)}" ;;
   status) tes_check || TES_REFUSED=1 ;;
 esac
 
 case "$CMD" in
   up)       cmd_up ;;
   down)     cmd_down ;;
-  restart)  tes_check || die "cannot use the TES at $TES_URL"; cmd_down; cmd_up ;;
+  restart)  tes_check || die "cannot use the TES at ${TES_URL:-(TES_URL not set)}"; cmd_down; cmd_up ;;
   setup)    cmd_setup ;;
   submit)   cmd_submit ;;
   status)   cmd_status; [[ -z "${TES_REFUSED:-}" ]] ;;

@@ -91,8 +91,10 @@ sudo systemctl reload nginx
 
 ## Set the TES service
 
-The scripts have no default TES service: see [Choose a TES
-service](interactive_services_tes.md#choose-a-tes-service).
+The scripts have no default TES service, and they send your access token
+to the one you set: see [Choose a TES
+service](interactive_services_tes.md#choose-a-tes-service). Set it again
+in every new shell.
 
 ```bash
 # list the TES services in the Cloud Registry: ID, name, organization and URL
@@ -234,7 +236,8 @@ printf 'Authorization: Bearer %s\n' "$TES_TOKEN" | curl -q -fsS -H @- "$TES_URL/
 ```bash
 # start the hub again; running tasks reconnect within ~30 seconds
 ./tes-hub/tes-hub.sh start
-# restart the keep-alive loops of the single-container services (set the access token first)
+# restart the keep-alive loops of the single-container services (set the TES service and the
+# access token first, see "Set the TES service" and "Set the access token")
 ./tes-hub/tes-service.sh rstudio-tesk up
 ./tes-hub/tes-service.sh jupyter-tesk up
 ```

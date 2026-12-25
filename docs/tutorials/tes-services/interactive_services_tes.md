@@ -92,20 +92,27 @@ passwords (readable only by you), the task IDs and the logs.
   token](#get-an-access-token)). The scripts don't choose one for you:
   set `TES_URL` (see [Choose a TES service](#choose-a-tes-service)).
 
-!!! note "The TESK of ELIXIR-FI without tokens is gone"
-    Until 21 November 2026, the scripts used a TESK of ELIXIR-FI without
-    tokens by default. That TESK now requires tokens too and will be
-    removed, and the scripts no longer have a default: if you set
-    `TES_URL` to it, choose a TES service from the Cloud Registry instead
-    (see [Choose a TES service](#choose-a-tes-service)). Tasks created
-    there before the switch can no longer be listed, read or canceled, by
-    you or the scripts.
+!!! note "The scripts no longer choose a TES service"
+    Until 21 November 2026, the scripts used the TESK of ELIXIR-FI without
+    tokens, at `https://csc-tesk-noauth.rahtiapp.fi`. That
+    address now requires tokens too and will be removed. After that,
+    the scripts used the TESK of ELIXIR-FI with tokens by default; now
+    they have no default, and you set `TES_URL` (see [Choose a TES
+    service](#choose-a-tes-service)).
 
-    If you ran the scripts before the switch, they still hold the IDs of
-    those tasks, and `up` would wait for them instead of starting new
-    ones. Once, stop the old services and remove the saved IDs, then set
-    `TES_TOKEN` and run `up` again. Skip the services that you never
-    started:
+    - **You used the default since 21 November 2026:** set `TES_URL` to
+      the TESK of ELIXIR-FI, as the example in [Choose a TES
+      service](#choose-a-tes-service) does, to keep your running tasks. To
+      move to another TES service, first stop the services and remove the
+      saved IDs as below.
+    - **You used the TESK without tokens:** tasks created there before the
+      switch can no longer be listed, read or canceled, by you or the
+      scripts. The scripts still hold their IDs, and `up` would wait for
+      them instead of starting new ones.
+
+    To stop the old services and remove the saved IDs, once, run the
+    following, then set `TES_URL` and `TES_TOKEN` and run `up` again. Skip
+    the services that you never started:
 
     ```bash
     cd ~/eoc_services
@@ -191,19 +198,30 @@ exactly this text.
 The scripts send their tasks to the TES service in `TES_URL`, which has no
 default: set it to the base URL of a TES service, without
 `/ga4gh/tes/v1`, which the scripts add. The [Cloud
-Registry][elixir-cloud-registry] lists the TES services of the deployment,
-and so does its API (`GET /services`, see [Using the
-APIs](../../partners-and-developers/apis.md)). The scripts were tested
-with the TESK of ELIXIR-FI only ([its registry
-entry][registry-tesk-fi]).
+Registry][elixir-cloud-registry] lists the TES services of the deployment
+(its API too: `GET /services`, see [Using the
+APIs](../../partners-and-developers/apis.md)):
 
-In the shell (bash) in which you run the scripts, list the TES services in
-the registry, then set `TES_URL` from the entry of the service that you
-chose, here the TESK of ELIXIR-FI (ID `PQNXO9`):
+<!-- registry:services type=tes environment=all -->
+
+!!! warning "Choose a TES service that you trust with your token"
+    The scripts send your access token (see [Get an access
+    token](#get-an-access-token)) with every request to the TES service in
+    `TES_URL`, and the same token works at the other TES services of
+    ELIXIR On-Cloud. Not every service in the registry is run for
+    ELIXIR On-Cloud, and a listing alone doesn't make a service
+    trustworthy (see [Verified
+    services](../../operators/using-cloud-registry.md#verified-services)).
+    On the safe side, choose one of the TES services behind the
+    [gateway](../../operators/services/protes.md), whose page lists them.
+
+The scripts were tested with the TESK of ELIXIR-FI only ([its registry
+entry][registry-tesk-fi]). In the shell (bash) in which you run the
+scripts, set `TES_URL` from the registry entry of the service that you
+chose, here the TESK of ELIXIR-FI (ID `PQNXO9`), and set it again in every
+new shell, for example after a reboot:
 
 ```bash
-# ID, name, organization and URL of each TES service in the Cloud Registry
-curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services | python3 -c 'import json, sys; [print(s["id"], s["name"], s["organization"]["name"], s["url"], sep="\t") for s in json.load(sys.stdin) if s["type"]["artifact"] == "tes"]'
 # base URL of the chosen service, without /ga4gh/tes/v1
 export TES_URL="$(curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/PQNXO9 | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"].removesuffix("/ga4gh/tes/v1"))')"
 echo "$TES_URL"
@@ -352,7 +370,8 @@ For example: `./tes-hub/tes-service.sh rstudio-tesk status` or
 `./omop-tesk/omop-tesk-fi.sh logs webapi`. `./tes-hub/tes-hub.sh status`
 shows the hub, the path in nginx and all tunnels.
 
-After a reboot of the virtual machine, start the hub, set `TES_TOKEN`, then
+After a reboot of the virtual machine, start the hub, set `TES_URL` (see
+[Choose a TES service](#choose-a-tes-service)) and `TES_TOKEN`, then
 run `up` for each service. Running tasks reconnect by themselves, and `up`
 starts the keep-alive loop again.
 

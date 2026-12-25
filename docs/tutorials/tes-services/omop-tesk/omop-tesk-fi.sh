@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Run OHDSI Atlas + WebAPI + an OMOP CDM database as three GA4GH TES tasks on
-# TESK @ ELIXIR-FI and make Atlas reachable at http://localhost:8080 on this VM.
+# Run OHDSI Atlas + WebAPI + an OMOP CDM database as three GA4GH TES tasks on the TES
+# service in TES_URL (required; tested with the TESK of ELIXIR-FI) and make Atlas reachable
+# at http://localhost:8080 on this VM.
 #
 # TES cannot publish ports and TESK pods only get outbound HTTPS, so every task dials the
 # tunnel hub in ../tes-hub (chisel on this VM, behind your HTTPS reverse proxy):
@@ -326,14 +327,14 @@ cmd_watch() {
 # Commands that use the TES fail early if it rejects the token (or its absence). down
 # locks the pods out first, and needs the TES only to cancel.
 case "${1:-}" in
-  up|submit|logs|cancel|selftest) tes_check || die "cannot use the TES at $TES_URL" ;;
+  up|submit|logs|cancel|selftest) tes_check || die "cannot use the TES at ${TES_URL:-(TES_URL not set)}" ;;
   status) tes_check || TES_REFUSED=1 ;;
 esac
 
 case "${1:-}" in
   up)       cmd_up ;;
   down)     cmd_down ;;
-  restart)  tes_check || die "cannot use the TES at $TES_URL"; cmd_down; cmd_up ;;
+  restart)  tes_check || die "cannot use the TES at ${TES_URL:-(TES_URL not set)}"; cmd_down; cmd_up ;;
   setup)    cmd_setup ;;
   submit)   lock; for r in $(roles_arg "${2:-}"); do submit_role "$r"; done; unlock ;;
   status)   cmd_status; [[ -z "${TES_REFUSED:-}" ]] ;;
