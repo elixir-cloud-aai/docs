@@ -197,32 +197,17 @@ you close the terminal; in a new one, run the first six lines again.
     Registry](../operators/using-cloud-registry.md#looking-up-services)). A
     label in the registry doesn't replace your own check.
 
-Then add a `TES` and a `WES` section to `~/.ga4gh-cli/config.json`, with
-proTES as the TES service and Conquest as the WES service, at the API roots
-in `$TES` and `$WES` (see [Configure](cli.md#configure)). The command adds
-only sections that the file doesn't have yet, and keeps those that it has.
-It changes nothing if the file uses profiles (see [Use several deployments
-with profiles](cli.md#use-several-deployments-with-profiles)) or isn't
-valid JSON, and then says so:
-
-```bash
-(umask 077 && jq --arg tes "${TES:?read the addresses first}" --arg wes "${WES:?read the addresses first}" '
-  if has("profiles") then error("the file uses profiles: add the sections in a text editor") else
-  .TES //= {base_path: $tes, oauth_access_token_env: "LS_LOGIN_TOKEN"} |
-  .WES //= {base_path: $wes, oauth_access_token_env: "LS_LOGIN_TOKEN"} end
-' ~/.ga4gh-cli/config.json > ~/.ga4gh-cli/config.json.new) &&
-  cat ~/.ga4gh-cli/config.json.new >| ~/.ga4gh-cli/config.json
-rm -f ~/.ga4gh-cli/config.json.new
-chmod 600 ~/.ga4gh-cli/config.json
-```
-
-If the file had a `TES` or a `WES` section already, or uses profiles, set
-the `base_path` of the TES and the WES service in a text editor to the
-addresses that `printf '%s\n' "$TES" "$WES"` prints. For
-another service, `base_path` is the root of its API: copy the `URL` from
-the list as it is, and add the path of the API only if the `URL` ends
-before it, for example, `/ga4gh/tes/v1` for a TES service. Your file then
-looks like this:
+Then add a `TES` and a `WES` section to `~/.ga4gh-cli/config.json` in a
+text editor, with proTES as the TES service and Conquest as the WES
+service (see [Configure](cli.md#configure)). `base_path` is the root of the
+API of the service: for proTES and Conquest, the addresses that
+`printf '%s\n' "$TES" "$WES"` prints. If your file uses profiles (see [Use
+several deployments with
+profiles](cli.md#use-several-deployments-with-profiles)), add the sections
+to your profile instead. For another service, copy the `URL` from the list
+as it is, and add the path of the API only if the `URL` ends before it,
+for example, `/ga4gh/tes/v1` for a TES service. Your file then looks like
+this:
 
 ```json
 {
@@ -497,10 +482,9 @@ its result follows the workflow and Conquest's documentation; the
 rewritten part 2 hasn't been walked as written yet. The commands and
 options of the CLI follow [Use the Command Line](cli.md), which was tested
 with release 0.1.0 of the SDK. The commands of step 4 that read the
-addresses of proTES and Conquest from the registry and add them to the
-configuration file ran on 25 December 2026. If you follow this tutorial,
-please tell us what didn't work: in the
-[Discussions][elixir-on-cloud-forum] or in an issue in the [docs
+addresses of proTES and Conquest from the registry ran on 25 December
+2026. If you follow this tutorial, please tell us what didn't work: in
+the [Discussions][elixir-on-cloud-forum] or in an issue in the [docs
 repository](https://github.com/elixir-cloud-aai/docs/issues).
 
 [registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
