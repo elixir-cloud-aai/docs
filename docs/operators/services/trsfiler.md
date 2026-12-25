@@ -26,19 +26,29 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 
 ## In the ELIXIR On-Cloud
 
+The ELIXIR On-Cloud runs one TRS-Filer, the "ELIXIR On-Cloud Tool
+Registry". Its address, version and environment are in [its entry in the
+Cloud Registry][registry-trs-filer]; the registry's API returns the same
+entry (`GET /services/EJW598`):
+
+```bash
+curl -fsS "https://elixir-on.cloud/ga4gh/registry/v1/services/EJW598"
+```
+
 As of December 2026:
 
 | What | Value |
 |---|---|
-| Address | <https://trs-filer.rahtiapp.fi/ga4gh/trs/v2> |
-| Version | 0.6.0 (TRS 2.0.2) |
-| Environment | `test` |
 | Reads | public, without a token |
 | Writes | with LS Login access tokens, under the same access rules as the [Cloud Registry](../using-cloud-registry.md) |
 
-List its tools and workflows, and read its service info:
+List its tools and workflows, and read its service info, at the address of
+its registry entry:
 
 ```bash
-curl -fsS "https://trs-filer.rahtiapp.fi/ga4gh/trs/v2/tools"
-curl -fsS "https://trs-filer.rahtiapp.fi/ga4gh/trs/v2/service-info"
+TRS_URL="$(curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/EJW598 | python3 -c 'import json, sys; print(json.load(sys.stdin)["url"])')"
+curl -fsS "$TRS_URL/tools"
+curl -fsS "$TRS_URL/service-info"
 ```
+
+[registry-trs-filer]: <https://registry.elixir-on.cloud/dashboard/services/view/EJW598>
