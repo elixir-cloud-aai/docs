@@ -69,25 +69,30 @@ Send your tasks to the TES gateway of the deployment,
 The address of its TES API, its version and its environment are in its
 entry in the Cloud Registry ([registry entry][registry-protes], ID
 `ZNJ5SN`). The registry's API returns the address as `url` of `GET
-/services/ZNJ5SN`:
+/services/ZNJ5SN`; this command prints it, or nothing if it doesn't start
+with `https://` or the registry couldn't be read:
 
 ```bash
-curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/ZNJ5SN | jq -r .url
+curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/ZNJ5SN | jq -r '.url // "" | select(startswith("https://"))'
 ```
 
-Send your token to the address only if it starts with `https://` and is
-the same that the registry's web interface shows for
-[proTES][registry-protes].
+Send your token to the address only if it is the same that the registry's
+web interface shows for [proTES][registry-protes]. If the command prints
+nothing, try again; if it still prints nothing, tell us (see the end of
+this page).
 
-proTES forwards each task to one of the TES services that it knows: the
-TESK ([registry entry][registry-tesk-fi]) and the Poiesis ([registry
-entry][registry-poiesis-fi]) of the FI Node, at CSC, the TESK ([registry
-entry][registry-tesk-cz]) and the Poiesis ([registry
-entry][registry-poiesis-cz]) of the CZ Node, at CERIT-SC, since 3 December
-2026, the TESK of the DE Node, at BIH, and, since 11 December 2026, the
-TESK that JAN DIGITRUST operates ([registry entry][registry-tesk-jd]) (see
+proTES forwards each task to one of the TES services that it knows (see
 [proTES](../operators/services/protes.md#in-the-elixir-on-cloud)); its
-service info lists them under `backends`. proTES calls the TESKs with a
+service info lists them under `backends`:
+
+- the TESK ([registry entry][registry-tesk-fi]) and the Poiesis
+  ([registry entry][registry-poiesis-fi]) of the FI Node, at CSC;
+- the TESK ([registry entry][registry-tesk-cz]) and the Poiesis
+  ([registry entry][registry-poiesis-cz]) of the CZ Node, at CERIT-SC;
+- since 3 December 2026, the TESK of the DE Node, at BIH;
+- since 11 December 2026, the TESK that JAN DIGITRUST operates ([registry
+  entry][registry-tesk-jd]).
+ proTES calls the TESKs with a
 token of its own LS Login client and the Poiesis instances with an API key
 of its own, not with your token. Get your
 token from [Krini](krini.md#copy-your-access-token): proTES accepts tokens

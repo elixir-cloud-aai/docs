@@ -47,7 +47,9 @@ only.
 
 You need:
 
-- Git, and Conda or Mamba (the README lists all requirements);
+- Git, and Conda or Mamba (the README lists all requirements), and `curl`
+  and [`jq`](https://jqlang.org/), to read the gateway's address from the
+  registry;
 - the address of a proTES gateway (`TES_GATEWAY`, without the path of the
   API), and an access token for it: for example, the deployment's proTES
   ([registry entry][registry-protes]; see below for its address), with an
@@ -66,15 +68,17 @@ You need:
 To use the deployment's proTES, read its address from the registry's API
 (`GET /services/ZNJ5SN`). The command prints it without the path of the
 API, ready for `TES_GATEWAY`, or nothing if the address doesn't start with
-`https://`:
+`https://` or the registry couldn't be read:
 
 ```bash
-curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/ZNJ5SN | jq -r '.url | select(startswith("https://")) | sub("/ga4gh/tes/v1$"; "")'
+curl -fsS https://elixir-on.cloud/ga4gh/registry/v1/services/ZNJ5SN | jq -r '.url // "" | select(startswith("https://")) | sub("/ga4gh/tes/v1/?$"; "")'
 ```
 
 Before your token goes into `.env`, check that the address is the one
 that the registry's web interface shows for [proTES][registry-protes],
-without `/ga4gh/tes/v1`.
+without `/ga4gh/tes/v1`. If the command prints nothing, try again; if it
+still prints nothing, don't use the address, and write to
+[cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
 Then follow the README of the [repository][elixir-cloud-demo-smk]: install
 the Conda environment, create the files `.tes_instances` and `.env` as its

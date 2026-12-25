@@ -66,22 +66,24 @@ info, which needs no token:
 
 ```bash
 REGISTRY=https://elixir-on.cloud/ga4gh/registry/v1
-WES=$(curl -fsS "$REGISTRY/services/QR0WZ7" | jq -r .url)
-printf '%s\n' "$WES"
-case "$WES" in https://*) ;; *) echo 'WES: no HTTPS address, stop here'; WES= ;; esac
-curl -fsS --max-time 30 "${WES:?no address of the hub}/service-info" \
+HUB_WES=$(curl -fsS "$REGISTRY/services/QR0WZ7" | jq -r .url)
+printf '%s\n' "$HUB_WES"
+case "$HUB_WES" in https://*) ;; *) echo 'HUB_WES: no HTTPS address, stop here'; HUB_WES= ;; esac
+curl -fsS --max-time 30 "${HUB_WES:?no address of the hub}/service-info" \
   | jq '{name, workflow_type_versions, sites: .tags.sites}'
 ```
 
-`printf` prints the hub's API root; if the line is empty, `curl` couldn't
-read the registry: run the commands again. The variable lasts until you
+`printf` prints the hub's API root. If the line is empty, `curl`
+couldn't read the registry, and the `case` line says `no HTTPS address`:
+run the commands again. The variable lasts until you
 close the terminal; in a new one, run the first four lines again.
 
 !!! warning "Check the address before you send your token"
-    From step 5 on, your token goes to the address in `WES`. Before you go
-    on, check that `printf` printed an `https://` address, the same that
+    From step 5 on, your token goes to the address in `HUB_WES`. Before you
+    go on, check that `printf` printed an `https://` address, the same that
     the registry's web interface shows for the [hub][registry-nvflare-wes].
-    If a command says `no HTTPS address, stop here`, or the address looks
+    If `printf` printed an address that doesn't start with `https://`, and
+    a command says `no HTTPS address, stop here`, or the address looks
     unexpected, stop and tell us (see the end of this page): the commands
     above then empty the variable, so that no token goes to that address.
 
@@ -161,7 +163,7 @@ also in the testbed's [release 0.2.1][testbed-release].
 
 ```bash
 python3 scripts/sdk_run.py \
-  --wes "${WES:?run step 2 first}" \
+  --wes "${HUB_WES:?run step 2 first}" \
   --sites tesk-fi,tesk-cz,poiesis-fi,poiesis-cz \
   --nodes "FI and CZ, TESK and Poiesis" \
   --expect 1.000
@@ -208,8 +210,8 @@ If the script stops before the run ends, it prints `STOP:` and the reason:
 | `409` | Another run is active at the hub. | Wait a few minutes and try again. |
 
 If the run doesn't end in time, follow it again without submitting a new
-one: `python3 scripts/sdk_run.py --wes "$WES" --run-id <RUN ID>`,
-with the hub's API root from step 2 in `WES`. `python3 scripts/sdk_run.py --help`
+one: `python3 scripts/sdk_run.py --wes "$HUB_WES" --run-id <RUN ID>`,
+with the hub's API root from step 2 in `HUB_WES`. `python3 scripts/sdk_run.py --help`
 lists all options; the testbed's [Running a job from the GA4GH SDK
 CLI][testbed-sdk-run] describes them.
 
@@ -227,7 +229,7 @@ profiles](cli.md#use-several-deployments-with-profiles)). If your file
 has sections at the top level, as in [Configure](cli.md#configure), move
 them into a profile `default` next to `flare`, so that your other commands
 keep using them. `base_path` is the hub's API root that you read from
-the registry in step 2: the address that `printf '%s\n' "$WES"` prints.
+the registry in step 2: the address that `printf '%s\n' "$HUB_WES"` prints.
 With only the hub in it, the file looks like this:
 
 ```json

@@ -169,22 +169,28 @@ case "$TES" in https://*) ;; *) echo 'TES: no HTTPS address, stop here'; TES= ;;
 case "$WES" in https://*) ;; *) echo 'WES: no HTTPS address, stop here'; WES= ;; esac
 ```
 
-`printf` prints the two API roots, one per line; if a line is empty,
-`curl` couldn't read the registry: run the commands again. The variables
-last until you close the terminal.
+`printf` prints the two API roots, one per line. If a line is empty,
+`curl` couldn't read the registry, and the `case` line of that variable
+says `no HTTPS address`: run the commands again. The variables last until
+you close the terminal; in a new one, run the first six lines again.
+
+!!! warning "Check the addresses before you send your token"
+    From step 5 on, the CLI sends your token to the addresses in `TES` and
+    `WES`. Before you go on, check that `printf` printed two `https://`
+    addresses, the same that the registry's web interface shows for
+    [proTES][registry-protes] and [Conquest][registry-conquest]. If
+    `printf` printed an address that doesn't start with `https://`, and a
+    command says `no HTTPS address, stop here`, or an address looks
+    unexpected, stop and tell us (see the end of this page): the commands
+    above then empty the variable, so that no token goes to that address.
 
 !!! warning "Send your token only to services that you trust"
     The CLI sends your token to every service that you configure with it,
     and anyone who runs that service can act as you until the token
-    expires. The CLI doesn't show whether a service is verified. Before you
-    go on, check that `printf` printed two `https://` addresses, the same
-    that the registry's web interface shows for [proTES][registry-protes]
-    and [Conquest][registry-conquest]. If a command says `no HTTPS address,
-    stop here`, or an address looks unexpected, stop and tell us (see the
-    end of this page): the commands above then empty the variable, so that
-    no token goes to that address. For other services, use only those that
-    you got access to, check that their addresses match the ones that their
-    operators gave you, and check them in the [front end of the Cloud
+    expires. The CLI doesn't show whether a service is verified. For other
+    services than proTES and Conquest, use only those that you got access
+    to, check that their addresses match the ones that their operators gave
+    you, and check them in the [front end of the Cloud
     Registry][elixir-cloud-registry]: on the safe side, use only services
     that are both verified and synced (see [Using the Cloud
     Registry](../operators/using-cloud-registry.md#looking-up-services)). A
@@ -193,19 +199,25 @@ last until you close the terminal.
 Then add a `TES` and a `WES` section to `~/.ga4gh-cli/config.json`, with
 proTES as the TES service and Conquest as the WES service, at the API roots
 in `$TES` and `$WES` (see [Configure](cli.md#configure)). The command adds
-only sections that the file doesn't have yet, and keeps those that it has:
+only sections that the file doesn't have yet, and keeps those that it has.
+It changes nothing if the file uses profiles (see [Use several deployments
+with profiles](cli.md#use-several-deployments-with-profiles)) or isn't
+valid JSON, and then says so:
 
 ```bash
-jq --arg tes "${TES:?read the addresses first}" --arg wes "${WES:?read the addresses first}" '
+(umask 077 && jq --arg tes "${TES:?read the addresses first}" --arg wes "${WES:?read the addresses first}" '
+  if has("profiles") then error("the file uses profiles: add the sections in a text editor") else
   .TES //= {base_path: $tes, oauth_access_token_env: "LS_LOGIN_TOKEN"} |
-  .WES //= {base_path: $wes, oauth_access_token_env: "LS_LOGIN_TOKEN"}
-' ~/.ga4gh-cli/config.json > ~/.ga4gh-cli/config.json.new &&
-  mv ~/.ga4gh-cli/config.json.new ~/.ga4gh-cli/config.json
+  .WES //= {base_path: $wes, oauth_access_token_env: "LS_LOGIN_TOKEN"} end
+' ~/.ga4gh-cli/config.json > ~/.ga4gh-cli/config.json.new) &&
+  cat ~/.ga4gh-cli/config.json.new > ~/.ga4gh-cli/config.json
+rm -f ~/.ga4gh-cli/config.json.new
 chmod 600 ~/.ga4gh-cli/config.json
 ```
 
-If the file had a `TES` or a `WES` section already, set its `base_path` in
-a text editor to the address that `printf '%s\n' "$TES" "$WES"` prints. For
+If the file had a `TES` or a `WES` section already, or uses profiles, set
+the `base_path` of the TES and the WES service in a text editor to the
+addresses that `printf '%s\n' "$TES" "$WES"` prints. For
 another service, `base_path` is the root of its API: copy the `URL` from
 the list as it is, and add the path of the API only if the `URL` ends
 before it, for example, `/ga4gh/tes/v1` for a TES service. Your file then
@@ -486,8 +498,8 @@ options of the CLI follow [Use the Command Line](cli.md), which was tested
 with release 0.1.0 of the SDK. The commands of step 4 that read the
 addresses of proTES and Conquest from the registry and add them to the
 configuration file ran on 25 December 2026. If you follow this tutorial,
-please tell us what didn't work: in the [Discussions][elixir-on-cloud-forum] or in an
-issue in the [docs
+please tell us what didn't work: in the
+[Discussions][elixir-on-cloud-forum] or in an issue in the [docs
 repository](https://github.com/elixir-cloud-aai/docs/issues).
 
 [registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
