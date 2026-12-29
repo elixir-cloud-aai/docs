@@ -16,8 +16,9 @@ the moment: its old deployment, of an earlier version, was switched off on
 29 December 2026. A new one is planned, without a date yet.
 
 !!! warning "Every holder of an accepted token can start runs"
-    proWES checks that a token is valid, but not who its holder is: it has
-    no checks of groups or roles yet ([proWES#48][prowes-48]). It sends the
+    By default, proWES checks that a token is valid, but not who its holder
+    is: rules for groups or roles are neither set up nor documented yet
+    ([proWES#48][prowes-48]). It sends the
     runs to the WES services with credentials of its own, without naming
     the user, so a WES service's own restrictions to certain users or
     groups don't apply to runs that come through proWES. Until proWES has
