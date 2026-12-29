@@ -29,7 +29,8 @@ use it.
 ## Services built with these packages
 
 You can also use the services themselves, or read their code as examples of
-FOCA apps. Cloud Registry, proTES and TRS-Filer come with a Docker image and a Helm chart.
+FOCA apps. Cloud Registry, proTES, proWES and TRS-Filer come with a Docker
+image and a Helm chart.
 
 - [Cloud Registry](https://cloud-registry.readthedocs.io/en/latest/): a
   GA4GH Service Registry. It has a [web front
@@ -38,11 +39,11 @@ FOCA apps. Cloud Registry, proTES and TRS-Filer come with a Docker image and a H
   federates TES services.
 - [TRS-Filer](https://trs-filer.readthedocs.io/en/latest/): a TRS service for
   tools and workflows.
-- [proWES](https://github.com/elixir-cloud-aai/proWES): a WES gateway, and
-  [DRS-Filer](https://github.com/elixir-cloud-aai/drs-filer): a DRS service.
-  Both are being revived since 2026-11-16, after they had been archived;
-  they get docs sites with the revival, and until then their READMEs are
-  the docs.
+- [proWES](https://prowes.readthedocs.io/en/latest/): a WES gateway that
+  federates WES services.
+- [DRS-Filer](https://drs-filer.readthedocs.io/en/latest/): a DRS service.
+  It is being revived since 2026-11-16, after it had been archived, and has
+  no release yet.
 
 More services are listed in the [GitHub organization][elixir-on-cloud-github].
 If you run a service yourself, you can add your deployment to the "Known

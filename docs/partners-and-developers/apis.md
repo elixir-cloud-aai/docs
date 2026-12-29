@@ -120,15 +120,15 @@ tickets or chats.
 
 - The API docs of the products: [Cloud
   Registry](https://cloud-registry.readthedocs.io/en/latest/api/),
-  [proTES](https://protes.readthedocs.io/en/latest/api/) (TES) and
-  [TRS-Filer](https://trs-filer.readthedocs.io/en/latest/api/) (TRS).
-  [proWES](https://github.com/elixir-cloud-aai/proWES) (WES) and
-  [DRS-Filer](https://github.com/elixir-cloud-aai/drs-filer) (DRS) are
-  being revived and get docs sites with the revival; until then, see
-  their READMEs.
+  [proTES](https://protes.readthedocs.io/en/latest/api/) (TES),
+  [proWES](https://prowes.readthedocs.io/en/latest/api/) (WES),
+  [TRS-Filer](https://trs-filer.readthedocs.io/en/latest/api/) (TRS) and
+  [DRS-Filer](https://drs-filer.readthedocs.io/en/latest/api/) (DRS, no
+  release yet).
 - The access rules of the products: [Cloud
   Registry](https://cloud-registry.readthedocs.io/en/latest/access-control/),
-  [proTES](https://protes.readthedocs.io/en/latest/access-control/) and
+  [proTES](https://protes.readthedocs.io/en/latest/access-control/),
+  [proWES](https://prowes.readthedocs.io/en/latest/access-control/) and
   [TRS-Filer](https://trs-filer.readthedocs.io/en/latest/access-control/).
 - How users and service providers work with LS Login: [User
   Stories](user-stories.md).

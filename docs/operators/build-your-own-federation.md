@@ -49,7 +49,7 @@ who may create jobs apart.
 | Decision service | Decides who may create tasks at a TES service, by a policy of the operator, through a standard request (OpenID AuthZEN) | [tes-authz][tes-authz], which TESK runs as a sidecar and Poiesis can call | [tes-authz docs][tes-authz-docs] |
 | Storage | Holds the inputs and outputs of tasks | Any S3 service, for example, MinIO, or FTP over TLS | [Deploy storage](onboarding.md#2-deploy-storage) |
 | TES gateway | One TES endpoint for clients in front of the TES services of all Nodes; places each task on one of them | [proTES](services/protes.md) | [proTES docs][protes-docs] |
-| WES service across Nodes | Runs workflows and sends their tasks to a TES service, which can be the TES gateway | [Conquest][conquest], with remote TES endpoints; [proWES](services/prowes.md), a WES gateway, is being revived | [Federation: Remote TES Endpoints][conquest-federation] in the Conquest README |
+| WES service across Nodes | Runs workflows and sends their tasks to a TES service, which can be the TES gateway | [Conquest][conquest], with remote TES endpoints; [proWES](services/prowes.md), a WES gateway in front of several WES services, without access control by group yet | [Federation: Remote TES Endpoints][conquest-federation] in the Conquest README |
 | Service registry | Lists the federation's services, so that people and gateways can find them; its admins verify the services that belong to the federation | [Cloud Registry](cloud-registry.md) with the Cloud Registry UI | [Using the Cloud Registry](using-cloud-registry.md), [Prepare Your Service Info](service-info.md) |
 | Portal | Lets users log in, choose services from the registry, and run and follow their jobs in the browser | [Krini][krini], built with [Cloud Components](../partners-and-developers/packages.md) | [Krini's operator guide][krini-operator-guide] |
 | Command line | Lets users and scripts reach the same services from a terminal | `ga4gh-cli` of the GA4GH SDK | [Use the Command Line](../researchers/cli.md) |
@@ -269,8 +269,9 @@ As of December 2026:
   their own today. Gateways without them, which answer every request from
   the request, their configuration and the backends, are planned, proWES
   first ([proWES#130][prowes-130]).
-- **A WES gateway.** [proWES](services/prowes.md) is being revived and has
-  no release yet; Conquest covers workflows across Nodes through the TES
+- **A WES gateway for certain users only.** [proWES](services/prowes.md)
+  can't restrict yet who may start runs, and doesn't choose WES services by
+  workflow type; Conquest covers workflows across Nodes through the TES
   gateway in the meantime.
 - **Automatic upgrades with your own Pubgrade.** The release workflows of
   the products notify the ELIXIR On-Cloud's Pubgrade, not yours. A Pubgrade

@@ -26,8 +26,8 @@ deploy it with the docs of its product and connect it to LS Login, then
 register it as in [step 3](#3-register-your-tes-service), with the base URL
 of its WES API (for example, `https://wes.example.org/ga4gh/wes/v1`) and the WES
 type instead of the TES ones;
-the ELIXIR On-Cloud has no WES gateway yet ([proWES](services/prowes.md)
-is being revived). Write to
+the ELIXIR On-Cloud runs no WES gateway at the moment (see
+[proWES](services/prowes.md)). Write to
 [cloud-service@elixir-europe.org][elixir-on-cloud-email] before you start:
 the admins answer your questions and verify your entry.
 
