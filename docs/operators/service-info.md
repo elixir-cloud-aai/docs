@@ -285,4 +285,4 @@ services][cr-ui-syncing]).
 [tesk-service-info]: <https://tesk.readthedocs.io/en/latest/configuration/#service-info-serviceinfo>
 [tesp-api]: <https://github.com/CESNET/tesp-api>
 [tesp-api-62]: <https://github.com/CESNET/tesp-api/issues/62>
-[trsfiler-service-info]: <https://trs-filer.readthedocs.io/en/v0.6.0/deployment/#configuration>
+[trsfiler-service-info]: <https://trs-filer.readthedocs.io/en/v0.7.0/deployment/#configuration>

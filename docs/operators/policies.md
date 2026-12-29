@@ -69,13 +69,12 @@ protect themselves depends on their version:
   anyone who reaches them (see the [access
   control][trsfiler-access-control-050] page of 0.5.0). Their writes MUST
   be restricted in front of them (see [Security](#security)).
-- **TRS-Filer from 0.6.0**, the current release, requires access tokens of the
-  issuers that the deployment trusts for all writes, keeps reads public
+- **TRS-Filer from 0.6.0** (current release: 0.7.0) requires access tokens of
+  the issuers that the deployment trusts for all writes, keeps reads public
   unless the deployment requires login for them, and has owners and
   maintainers of tools and admins (see its [access
-  control][trsfiler-access-control-060] page). The
-  [TRS-Filer of the deployment](services/trsfiler.md#in-the-elixir-on-cloud)
-  runs 0.6.0.
+  control][trsfiler-access-control] page). The [TRS-Filer of the
+  deployment](services/trsfiler.md#in-the-elixir-on-cloud) runs 0.7.0.
 - **DRS-Filer** has no release yet. On its default branch, writes require
   an access token and the admin role, and access URLs require login by
   default; owners and maintainers of objects are still missing
@@ -247,8 +246,8 @@ for products whose service info can't be set yet.
 - A TRS-Filer 0.5.0 or earlier, which has no authentication, MUST be
   set up so that only trusted clients can write (`POST`, `PUT`, `DELETE`),
   for example, by your Ingress controller or a proxy (see [Ingress and
-  Route][trsfiler-ingress-050] of 0.5.0), or be upgraded to 0.6.0 (see
-  [Tutorial: Onboard a Data
+  Route][trsfiler-ingress-050] of 0.5.0), or be upgraded to 0.6.0 or
+  later (see [Tutorial: Onboard a Data
   Centre](data-centre-onboarding-tutorial.md#3-deploy-trs-filer)). From 0.6.0,
   TRS-Filer requires access tokens for writes itself (see
   [Authentication](#authentication)).
@@ -429,6 +428,6 @@ rules of their own.
 [tesk-upgrading]: <https://tesk.readthedocs.io/en/latest/upgrading/>
 <!-- historical -->
 [trsfiler-access-control-050]: <https://trs-filer.readthedocs.io/en/v0.5.0/access-control/>
-[trsfiler-access-control-060]: <https://trs-filer.readthedocs.io/en/v0.6.0/access-control/>
+[trsfiler-access-control]: <https://trs-filer.readthedocs.io/en/v0.7.0/access-control/>
 <!-- historical -->
 [trsfiler-ingress-050]: <https://trs-filer.readthedocs.io/en/v0.5.0/deployment/#ingress-and-route>
