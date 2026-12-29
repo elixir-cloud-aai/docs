@@ -248,7 +248,10 @@ for products whose service info can't be set yet.
   for example, by your Ingress controller or a proxy (see [Ingress and
   Route][trsfiler-ingress-050] of 0.5.0), or be upgraded to 0.6.0 or
   later (see [Tutorial: Onboard a Data
-  Centre](data-centre-onboarding-tutorial.md#3-deploy-trs-filer)). From 0.6.0,
+  Centre](data-centre-onboarding-tutorial.md#3-deploy-trs-filer), which
+  deploys 0.6.0, and the [release notes of
+  0.7.0](https://github.com/elixir-cloud-aai/trs-filer/releases/tag/v0.7.0)
+  for the changes since). From 0.6.0,
   TRS-Filer requires access tokens for writes itself (see
   [Authentication](#authentication)).
 - You SHOULD report security problems of ELIXIR On-Cloud software
