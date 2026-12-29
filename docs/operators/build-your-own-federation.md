@@ -85,7 +85,10 @@ client that the service expects, for example, the portal's client ID (see
 - There is **no admin view** of other users' jobs, and no sharing in the
   services: sharing belongs in clients, which then answer for whom they
   show a job to. Operators handle stuck or abusive jobs through their
-  platform, for example, with `kubectl`.
+  platform, for example, with `kubectl`. The admins of a proTES gateway get
+  only anonymous totals of the resources that jobs used, and execution
+  reports without user identifiers (see [Roles][protes-roles] in the proTES
+  docs).
 
 These rules keep the inputs, outputs and logs of jobs, and even the fact
 that a user ran one, from leaking to other users or to someone who gains
@@ -201,13 +204,23 @@ step ends with a check, so that you find a problem where it starts.
    Cloud Registry](using-cloud-registry.md)). **Check:** the entry is
    verified and synced.
 6. **Deploy the TES gateway.** Install proTES with your issuer and
-   audiences, map your group to its role for users, and give it its TES
+   audiences, map your group to its role `user` and a group of admins to
+   its role `admin` (the Helm chart asks for one, unless you set
+   `require_admin: false`; see [Roles][protes-roles]), and give it its TES
    services: listed in its configuration, or discovered from the verified
    entries of your registry, each with its credentials (see the [proTES
    docs][protes-docs] and [Get added behind the
    gateway](node-onboarding-tutorial.md#7-get-added-behind-the-gateway)).
-   Each Node lists the gateway's client as a service client. Register the
-   gateway in your registry. **Check:** a member's task sent to the
+   Each Node lists the gateway's client as a service client. Ask each
+   Node's operators what a `503 Service Unavailable` of their TES service
+   means: by default, the gateway then sends the task to the next TES
+   service. If the first one may have created the task all the same, as
+   Poiesis may, set `refusalStatuses: []` for it, so that no task runs
+   twice (see [TES instances][protes-tes-instances]). If tasks may wait for
+   more than an hour at a Node, for example, in a batch queue, raise
+   `max_queued_time`: the gateway cancels tasks that wait longer (see [Task
+   tracking][protes-task-tracking]). Register the gateway in your registry.
+   **Check:** a member's task sent to the
    gateway completes at a Node, and the gateway's service info lists the
    TES services that it uses.
 7. **Add the next Nodes.** Repeat steps 4 and 5 at each site. Write your
@@ -292,12 +305,15 @@ As of December 2026:
 [krini-operator-guide]: <https://krini.readthedocs.io/en/v0.1.0/operator-guide/>
 [poiesis-federations]: <https://github.com/JaeAeich/poiesis/blob/c506d9d04510accfc218056d8185fdd18b046963/docs/app/docs/guides/oidc-federations.md>
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
-[protes-credentials]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#credentials-of-tes-instances>
-[protes-discovery]: <https://protes.readthedocs.io/en/v0.8.0/configuration/#discovery-in-a-service-registry>
-[protes-docs]: <https://protes.readthedocs.io/en/v0.8.0/>
-[protes-identity-tags]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#user-identity-at-tes-instances>
-[protes-pinning]: <https://protes.readthedocs.io/en/v0.8.0/plugins/#pinning-tasks-to-a-tes-instance>
-[protes-service-clients]: <https://protes.readthedocs.io/en/v0.8.0/access-control/#service-clients>
+[protes-credentials]: <https://protes.readthedocs.io/en/v0.11.0/access-control/#credentials-of-tes-instances>
+[protes-discovery]: <https://protes.readthedocs.io/en/v0.11.0/configuration/#discovery-in-a-service-registry>
+[protes-docs]: <https://protes.readthedocs.io/en/v0.11.0/>
+[protes-identity-tags]: <https://protes.readthedocs.io/en/v0.11.0/access-control/#user-identity-at-tes-instances>
+[protes-pinning]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#pinning-tasks-to-a-tes-instance>
+[protes-service-clients]: <https://protes.readthedocs.io/en/v0.11.0/access-control/#service-clients>
+[protes-roles]: <https://protes.readthedocs.io/en/v0.11.0/access-control/#roles>
+[protes-task-tracking]: <https://protes.readthedocs.io/en/v0.11.0/operations/#task-tracking>
+[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.11.0/configuration/#tes-instances>
 [prowes-130]: <https://github.com/elixir-cloud-aai/proWES/issues/130>
 [tes-authz]: <https://github.com/elixir-cloud-aai/tes-authz>
 [tes-authz-docs]: <https://tes-authz.readthedocs.io/en/latest/>

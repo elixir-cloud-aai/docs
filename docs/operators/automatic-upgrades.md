@@ -384,9 +384,9 @@ themselves through the central Pubgrade:
 
 [gi-181]: <https://github.com/elixir-cloud-aai/generic-issues/issues/181>
 [pubgrade]: <https://github.com/elixir-cloud-aai/Pubgrade>
-[pubgrade-closed]: <https://github.com/elixir-cloud-aai/Pubgrade/blob/v0.3.1/docs/usage.md#register-while-registration-is-closed>
+[pubgrade-closed]: <https://github.com/elixir-cloud-aai/Pubgrade/blob/v0.3.2/docs/usage.md#register-while-registration-is-closed>
 [pubgrade-notify]: <https://pubgrade.readthedocs.io/en/latest/usage/#notify-pubgrade-from-ci>
-[pubgrade-usage]: <https://github.com/elixir-cloud-aai/Pubgrade/blob/v0.3.1/docs/usage.md>
+[pubgrade-usage]: <https://github.com/elixir-cloud-aai/Pubgrade/blob/v0.3.2/docs/usage.md>
 [sidecar-canary]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/canary.md>
 [sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#checking-a-deployed-sidecar>
 [sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md>
