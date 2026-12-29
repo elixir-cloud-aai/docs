@@ -5,8 +5,8 @@ last_verified: 2026-12-07
 # Demos: Start Here
 
 This section lists the demos and testbeds of ELIXIR On-Cloud: what each one
-shows, whether it works with the current products, and how to run the ones
-that do. Each demo lives in its own repository, with its own instructions;
+shows, whether it still works as described, and how to run the ones that
+do. Each demo lives in its own repository, with its own instructions;
 the pages here say what to expect and where to start. One page is not a
 demo to run: [TES Gateway for ELIXIR-STEERS](steers-tes-gateway.md) is a
 page of facts about the live services, with no repository, quick start or
@@ -17,9 +17,11 @@ CI of its own.
 Each demo has one of these states:
 
 - **Current:** works as its repository (or, for a page of facts about the
-  live services, its page) describes, with the products as they are today.
-- **Outdated:** still useful, but built for older versions of the products.
-  Its page here lists what differs today and how to work around it.
+  live services, its page) describes, with the versions of the products that
+  it names. These can be older than the current releases.
+- **Outdated:** still useful, but no longer works as its repository
+  describes. Its page here lists what differs today and how to work around
+  it.
 - **Retired:** kept for the record only. It is not maintained, and depends on
   services or versions that no longer exist. Don't build on it.
 
@@ -33,7 +35,7 @@ Each demo has one of these states:
 | [NVFlare on WES and TES testbed][repo-nvflare] | Current | A federated learning job with NVIDIA FLARE, started through GA4GH WES, with one GA4GH TES task per site, directly or through proTES. Runs on your computer with two local Funnel instances and synthetic data. On 2026-12-02, a run started from the Krini portal trained the model on four sites through proTES, TESK and Poiesis at the FI and CZ Nodes, with an LS Login token, and its federated model reached a holdout accuracy of 1.000 (see its [report][nvflare-report]). [Release 0.2.1][nvflare-release] (2026-12-07), with its [docs][nvflare-docs]. | [NVFlare Testbed](nvflare-wes-testbed.md) |
 | [Federated analytics][repo-fa] (`elixir-cloud-demos`) | Current | The same analysis at two Nodes as GA4GH TES tasks, directly or through proTES; only aggregates leave the Nodes. Runs on your computer with `--local`, or against your own TES services. | [Demo README][repo-fa] |
 | [GA4GH SDK upgrade][repo-sdk] | Current | Plan and guide of a BioHackathon Europe 2026 project. Its goal: the command line tool of the GA4GH SDK sends tasks to proTES with an LS Login token. The tool sends tokens and runs TES tasks and WES workflows. [Release 0.1.0][sdk-release] of the SDK (2026-11-24) also has a `login` command for the OpenID Connect device flow, which LS Login offers ([ga4gh-sdk#248][sdk-248]); [Use the Command Line](../researchers/cli.md) describes this release, with a token that you get yourself. | [Use the Command Line](../researchers/cli.md) and the [project docs][docs-sdk] |
-| [Hybrid cloud via TES][repo-hybrid] (`demo-tes-hybrid-cloud`) | Current | A Snakemake workflow on the TES services of several Nodes, one after the other, and then on all of them through proTES. Runs on your computer with two local Funnel instances, proTES 0.6.0 and an S3 service, or on your own services. Its latest CI run (2026-11-17) passed. | [Run Workflows Across Nodes](../researchers/federated-workflows.md) |
+| [Hybrid cloud via TES][repo-hybrid] (`demo-tes-hybrid-cloud`) | Current | A Snakemake workflow on the TES services of several Nodes, one after the other, and then on all of them through proTES. Runs on your computer with two local Funnel instances, proTES 0.6.0 (not the current release) and an S3 service, or on your own services. Its latest CI run (2026-11-17) passed. | [Run Workflows Across Nodes](../researchers/federated-workflows.md) |
 | [Crypt4GH with proTES][repo-crypt4gh] (`protes-middleware-crypt4gh`) | Outdated | A task on Crypt4GH-encrypted files that are decrypted only inside the task's container, through a proTES middleware and Funnel. No release of proTES runs it: proTES 0.4.0 and later run plugins instead of middlewares, and 0.3.0 and earlier refuse the released middleware at startup. The repository is archived. | [Crypt4GH with proTES](../researchers/crypt4gh-with-protes.md) |
 | [Demo 2023-ecp-f2f][repo-f2f] (`elixir-cloud-demos`) | Retired | Tasks with `curl` and `py-tes` on TESK and Funnel, distribution through proTES, and a CWL workflow with `cwl-tes`, as shown at the ELIXIR Compute Platform meeting in February 2023. | [Retired demos](#retired-demos) |
 | [Demo workflows][repo-workflows] (`demo-workflows`) | Retired | CWL and Snakemake workflows (GWAS, hash splitter, sequence comparison, rare diseases) for tests of the stack from 2019 to 2022. | [Retired demos](#retired-demos) |

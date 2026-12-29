@@ -11,8 +11,8 @@ as tasks. The demonstrator runs it on each TES service in turn, and then on
 all of them together through the [proTES](https://protes.readthedocs.io/en/latest/)
 gateway, which forwards each task to one of the TES services.
 
-The demonstrator runs with the current products: its CI runs it end to end
-against proTES 0.6.0 and two Funnel instances. Try it on your computer
+The demonstrator's CI runs it end to end against proTES 0.6.0, not the
+current release, and two Funnel instances. Try it on your computer
 first, then run it through the deployment's proTES or on your own services.
 The services of the deployment have no guaranteed uptime; if one doesn't
 answer, write to [cloud-service@elixir-europe.org][elixir-on-cloud-email].
@@ -23,7 +23,7 @@ See [Demos](../demos/index.md) for the state of all demos.
     [1.0.0](https://github.com/elixir-cloud-aai/demo-tes-hybrid-cloud/releases/tag/1.0.0)
     ([10.5281/zenodo.17038656](https://doi.org/10.5281/zenodo.17038656)),
     which was built for the services of 2023. The steps below follow the
-    default branch, which runs with the current products; check out the tag
+    default branch, which was updated in November 2026; check out the tag
     `1.0.0` only to reproduce the cited version.
 
 ## Try it out locally
