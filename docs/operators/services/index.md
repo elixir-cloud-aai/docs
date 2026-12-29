@@ -35,7 +35,7 @@ or next to a TES service.
 | Service | Standard | Role |
 |---|---|---|
 | [proTES](protes.md) | [GA4GH TES][ga4gh-tes] | Gateway in front of several TES services. |
-| [proWES](prowes.md) | [GA4GH WES][ga4gh-wes] | Gateway in front of several WES services. Being revived, not deployed yet. |
+| [proWES](prowes.md) | [GA4GH WES][ga4gh-wes] | Gateway in front of several WES services. Not deployed at the moment. |
 | [DRS-Filer](drsfiler.md) | [GA4GH DRS][ga4gh-drs] | Serves data objects. Being revived, not deployed yet. |
 | [TRS-Filer](trsfiler.md) | [GA4GH TRS][ga4gh-trs] | Serves tools and workflows. |
 

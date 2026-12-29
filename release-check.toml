@@ -60,6 +60,10 @@ images = ["elixircloud/nvflare-wes-testbed"]
 readthedocs = ["protes"]
 images = ["elixircloud/protes"]
 
+[tracked."elixir-cloud-aai/proWES"]
+readthedocs = ["prowes"]
+images = ["elixircloud/prowes"]
+
 # Its docs cover Pubgrade-Sidecar, too
 [tracked."elixir-cloud-aai/Pubgrade"]
 readthedocs = ["pubgrade"]

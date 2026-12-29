@@ -20,8 +20,8 @@ type (see [Onboarding](../onboarding.md)). End every upgrade or change of
 it by checking that sync updated its entry (see [After a deployment or an
 upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 
-The ELIXIR On-Cloud has no WES gateway yet ([proWES](prowes.md) is being
-revived), so users send their runs to each WES service directly.
+The ELIXIR On-Cloud runs no WES gateway at the moment (see
+[proWES](prowes.md)), so users send their runs to each WES service directly.
 
 ## Docs
 
