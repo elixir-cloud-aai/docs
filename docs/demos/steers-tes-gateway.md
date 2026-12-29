@@ -27,7 +27,7 @@ As of December 2026, with the commitments of Task 3.4 as its tracking issue
 
 | Commitment | Delivered | Evidence |
 |---|---|---|
-| "Set up a centralised ELIXIR GA4GH TES gateway" | [proTES](https://github.com/elixir-cloud-aai/proTES) 0.10.0 runs at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, in front of six TES services: the TESK and the Poiesis of the FI Node, the TESK and the Poiesis of the CZ Node, the TESK of the DE Node and the TESK that JAN DIGITRUST operates. Only members of the LS Login group `ECP_CLN:EOC-Compute` may run jobs, and only the owner of a job can see it | The gateway's public [service info][protes-service-info], which lists its version and its TES services; the [v0.10.0 release][protes-0.10.0]; [proTES](../operators/services/protes.md#in-the-elixir-on-cloud) |
+| "Set up a centralised ELIXIR GA4GH TES gateway" | [proTES](https://github.com/elixir-cloud-aai/proTES) 0.11.0 runs at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, in front of six TES services: the TESK and the Poiesis of the FI Node, the TESK and the Poiesis of the CZ Node, the TESK of the DE Node and the TESK that JAN DIGITRUST operates. Only members of the LS Login group `ECP_CLN:EOC-Compute` may run jobs, and only the owner of a job can see it | The gateway's public [service info][protes-service-info], which lists its version and its TES services; the [v0.11.0 release][protes-0.11.0]; [proTES](../operators/services/protes.md#in-the-elixir-on-cloud) |
 | | Jobs (TES tasks) ran through the gateway at every TES service of the FI and CZ Nodes, pinned and unpinned, with LS Login tokens; members were allowed, others refused | The end-to-end walk of 2026-12-02 ([generic-issues#44][gi-44]); [Tutorial: End to End Across Nodes](../researchers/tutorial-end-to-end.md) |
 | | A federated learning job ran from the Krini portal through the gateway at four sites, the TESK and the Poiesis of the FI and CZ Nodes, one job per site | The four-site run of 2026-12-02 ([generic-issues#193][gi-193]); [NVFlare Testbed](nvflare-wes-testbed.md) |
 | "Help improve TES support in Nextflow" | Nextflow (and WDL and Snakemake) workflows run on Conquest, a GA4GH WES at the CZ Node, which sends every task of a workflow through the gateway. Work on Nextflow's own TES support is planned (see [Planned](#planned)) | A Nextflow run through Conquest and the gateway in the walk of 2026-12-02 ([generic-issues#44][gi-44]); Conquest's public [service info][conquest-service-info] |
@@ -69,7 +69,7 @@ and [proTES](../operators/services/protes.md#configuration).
 
 Each feature below is live on the gateway as of December 2026. The first
 three keep jobs from waiting, holding resources or moving data for nothing;
-the last two make the compute that jobs use visible, to their owners and,
+the last three make the compute that jobs use visible, to their owners and,
 without personal data, to the infrastructures that ran them. The
 settings and their values are on the [proTES](../operators/services/protes.md#configuration)
 page.
@@ -79,7 +79,8 @@ page.
 | Failover on `503` | A TES service that is full can refuse a new job with `503 Service Unavailable`, and the gateway sends the job to the next TES service, instead of leaving it to wait or fail. Applies to the TES services that answer `503` before they create anything, so that no job runs twice | Live since 2026-12-10 (proTES 0.10.0) |
 | Cancelling stuck jobs | The gateway cancels a job that its TES service keeps `QUEUED` or `INITIALIZING` for too long, so that it no longer holds resources there, and tells the owner why | Live since 2026-12-10 (proTES 0.10.0) |
 | Pinning | A client can send a job to named TES services only (tag `gateway.backends`), for example to the Node that holds its data, so that the data doesn't move | Live |
-| Usage records | Every user can get the totals of the resources that their own jobs asked for (`GET /usage`); admins get only anonymous totals over all jobs | Live since 2026-12-08 (proTES 0.9.0) |
+| Usage records | Every user can get the totals of the resources that their own jobs asked for (`GET /usage`), and the record of each of them (`GET /tasks/{id}/usage`); admins get only anonymous totals over all jobs | Live since 2026-12-08 (proTES 0.9.0); records of single jobs since 2026-12-29 (proTES 0.11.0) |
+| Footprint estimates | The usage record of each job holds an estimate of its energy and carbon footprint (CO2e), labelled as an estimate, from the resources that the job asked for; only the owner of the job can read it. It uses one default for the energy overhead of all data centres (PUE 1.52, not the sites' own values) and the yearly average carbon intensity of each country's electricity in 2025 (source: [Ember][ember], [CC BY 4.0][cc-by]) | Live since 2026-12-29 (proTES 0.11.0), for jobs that finish from then on |
 | Execution reports | The gateway exports what ran where in the execution report format of ELIXIR Compute, without personal data, to credit the infrastructures that ran the tools (`GET /usage/reports`, for admins) | Live |
 
 The resources in the usage records are those that the jobs asked for, not
@@ -91,15 +92,22 @@ As of December 2026, the following is planned. It is work in progress,
 not a promise of features or dates; each item links to its issue, where its
 state is kept.
 
-- **Footprint estimates:** energy and carbon footprint estimates for each
-  job, from the resources it asked for, labelled as estimates
-  ([proTES#590][protes-590]).
-- **Carbon-aware routing:** an opt-in choice that prefers TES services in
-  countries whose electricity has a lower carbon intensity, from static
-  values per country ([foca-plugins#109][fp-109]).
+- **Live carbon intensity:** footprint estimates with the current carbon
+  intensity of the electricity, from [Wattnet][wattnet], and the yearly
+  values as the fallback (see [Live carbon intensity][protes-live-carbon] in
+  the proTES docs; [docs#287][docs-287]).
+- **Energy labels:** a grade for each job, compared with similar earlier
+  jobs ([proTES#592][protes-592]).
+- **Measured usage:** what a job really used, next to what it asked for
+  ([generic-issues#224][gi-224]).
+- **Carbon-aware routing:** an opt-in choice that prefers TES services
+  where the electricity has a lower carbon intensity, with values from the
+  same sources as the footprint estimates. proTES 0.11.0 has the routing plugin, but the gateway
+  doesn't offer it yet ([foca-plugins#109][fp-109],
+  [generic-issues#229][gi-229]).
 - **Routing by data locality:** an opt-in choice that users make per job,
   from Krini, the GA4GH SDK command line or Nextflow, to run jobs near
-  their data. proTES 0.10.0 has the routing plugin, but the gateway doesn't
+  their data. proTES 0.11.0 has the routing plugin, but the gateway doesn't
   offer it yet ([generic-issues#223][gi-223]). Clients will choose it with
   the job tag `gateway.pipeline`, part of an experimental contract between
   clients and the gateway, expressed as TES tags, without a change to the
@@ -149,8 +157,11 @@ Platform](https://elixir-europe.org/platforms/compute) (see
 - Questions: the [Discussions][elixir-on-cloud-forum] or
   [cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
+[cc-by]: <https://creativecommons.org/licenses/by/4.0/>
 [cordis-steers]: <https://cordis.europa.eu/project/id/101131096>
 [conquest-service-info]: <https://conquest.dyn.cloud.e-infra.cz/ga4gh/wes/v1/service-info>
+[docs-287]: <https://github.com/elixir-cloud-aai/docs/issues/287>
+[ember]: <https://ember-energy.org/data/yearly-electricity-data/>
 [fp-108]: <https://github.com/elixir-cloud-aai/foca-plugins/issues/108>
 [fp-109]: <https://github.com/elixir-cloud-aai/foca-plugins/issues/109>
 [gi-44]: <https://github.com/elixir-cloud-aai/generic-issues/issues/44>
@@ -159,9 +170,13 @@ Platform](https://elixir-europe.org/platforms/compute) (see
 [gi-218]: <https://github.com/elixir-cloud-aai/generic-issues/issues/218>
 [gi-219]: <https://github.com/elixir-cloud-aai/generic-issues/issues/219>
 [gi-223]: <https://github.com/elixir-cloud-aai/generic-issues/issues/223>
+[gi-224]: <https://github.com/elixir-cloud-aai/generic-issues/issues/224>
+[gi-229]: <https://github.com/elixir-cloud-aai/generic-issues/issues/229>
 [gi-235]: <https://github.com/elixir-cloud-aai/generic-issues/issues/235>
 [gi-247]: <https://github.com/elixir-cloud-aai/generic-issues/issues/247>
-[protes-0.10.0]: <https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.10.0>
-[protes-590]: <https://github.com/elixir-cloud-aai/proTES/issues/590>
+[protes-0.11.0]: <https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.11.0>
+[protes-592]: <https://github.com/elixir-cloud-aai/proTES/issues/592>
+[protes-live-carbon]: <https://protes.readthedocs.io/en/v0.11.0/configuration/#live-carbon-intensity>
 [protes-tag-contract]: <https://protes.readthedocs.io/en/latest/plugins/#tag-contract-for-clients>
 [protes-service-info]: <https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1/service-info>
+[wattnet]: <https://wattnet.eu>
