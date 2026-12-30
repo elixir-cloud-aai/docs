@@ -178,11 +178,12 @@ experimental, so tag names and values may change.
 
 ### Credits for the data
 
-- Live carbon intensity: data from [Wattnet](https://wattnet.eu), a service
-  of the Spanish National Research Council (CSIC), built in the GreenDIGIT
-  project (Horizon Europe, grant 101131207). Wattnet doesn't guarantee that
+- Live carbon intensity: Data from Wattnet
+  ([wattnet.eu](https://wattnet.eu)), a service of the Spanish National
+  Research Council (CSIC), developed within the GreenDIGIT project (Horizon
+  Europe, grant agreement No. 101131207). Wattnet doesn't guarantee that
   its data are complete or free of errors. If you show or share estimates
-  that use them, name Wattnet as the source (see its
+  that use them, add this credit (see its
   [terms](https://wattnet.eu/terms)).
 - Yearly carbon intensity:
   [Ember](https://ember-energy.org/data/yearly-electricity-data/), [CC BY

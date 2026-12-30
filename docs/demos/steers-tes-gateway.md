@@ -101,9 +101,10 @@ the gateway, expressed as TES tags, without a change to the TES
 specification (see [Tag contract for clients][protes-tag-contract] in the
 proTES docs).
 
-The live carbon intensity is data from [Wattnet][wattnet], a service of the
-Spanish National Research Council (CSIC), built in the GreenDIGIT project
-(Horizon Europe, grant 101131207). Servers of input data are located with
+Live carbon intensity: Data from Wattnet ([wattnet.eu][wattnet]), a service
+of the Spanish National Research Council (CSIC), developed within the
+GreenDIGIT project (Horizon Europe, grant agreement No. 101131207). Servers
+of input data are located with
 [IP Geolocation by DB-IP](https://db-ip.com) ([CC BY 4.0][cc-by]).
 
 ## Planned
