@@ -87,9 +87,10 @@ section "Create configuration files" shows, and run the notebook
 then through the gateway, and sends each service only its own credentials.
 The file `.env` holds passwords and a token: never commit or share it.
 
-proTES sends each task to one of its TES services at random by default; the
-operator of the gateway can enable [routing by distance to the
-data](https://protes.readthedocs.io/en/latest/plugins/#routing-by-distance-to-the-data-opt-in).
+proTES sends each task to one of its TES services at random by default. At
+the deployment's proTES, a task can also ask for the TES services nearest to
+its input data, or for those with the lowest estimated emissions, first (see
+[Routing presets](../operators/services/protes.md#routing-presets)).
 
 ## Use your own workflow
 

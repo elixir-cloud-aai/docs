@@ -93,6 +93,11 @@ service info lists them under `backends`:
 - since 11 December 2026, the TESK that JAN DIGITRUST operates ([registry
   entry][registry-tesk-jd]).
 
+proTES picks one at random. To prefer the TES services with the lowest
+estimated emissions, or those nearest to your input data, set the tag
+`gateway.pipeline` of your task to `green` or `locality` (see [Routing
+presets](../operators/services/protes.md#routing-presets)).
+
 proTES calls the TESKs with a token of its own LS Login client and the
 Poiesis instances with an API key of its own, not with your token. Get
 your token from [Krini](krini.md#copy-your-access-token): proTES accepts
