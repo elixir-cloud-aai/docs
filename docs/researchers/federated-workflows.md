@@ -90,7 +90,7 @@ The file `.env` holds passwords and a token: never commit or share it.
 proTES sends each task to one of its TES services at random by default. At
 the deployment's proTES, a task can also ask for the TES services nearest to
 its input data, or for those with the lowest estimated emissions, first (see
-[Routing presets](../operators/services/protes.md#routing-presets)).
+[Choose Where Your Jobs Run](routing.md)).
 
 ## Use your own workflow
 

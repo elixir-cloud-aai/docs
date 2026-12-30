@@ -29,6 +29,98 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
   Registry](https://protes.readthedocs.io/en/latest/configuration/)
 - [Plugins](https://protes.readthedocs.io/en/latest/plugins/)
 
+## Offer routing presets
+
+By default, proTES tries its TES services in random order. You can offer your
+users other orders, as presets that they choose by name with the tag
+`gateway.pipeline`. This section is for operators of a proTES of their own, and
+describes version 0.11.0; what the ELIXIR On-Cloud offers is in [Routing
+presets](#routing-presets). For the preset `locality`, which prefers the TES
+services nearest to the input data:
+
+1. **Get a GeoIP database.** proTES needs it to locate the servers of inputs
+   without asking an online service. The image doesn't contain one. Download
+   one in MaxMind DB format, for example, DB-IP's free [IP to City
+   Lite](https://db-ip.com/db/download/ip-to-city-lite), whose license asks
+   you to credit DB-IP. Mount it into the app's pods (see [Volumes of your
+   own][protes-volumes]). proTES doesn't start without the file. Replace it
+   every few months, as addresses move.
+2. **Set the coordinates of each TES service** in the Helm values.
+   Without them, proTES looks up the address of the TES service in the
+   database, which is less exact:
+
+    ```yaml
+    tes:
+      backends:
+        - type: ga4gh-tes
+          url: https://tes.example.org
+          location: {latitude: <LATITUDE>, longitude: <LONGITUDE>}
+    ```
+
+3. **Define the preset**, and let clients choose presets only, not send
+   pipelines of their own. The random order stays the default, and the
+   fallback for jobs whose inputs can't be located:
+
+    ```yaml
+    plugins:
+      available:
+        tes.routing.distance:
+          distribution: foca-plugin-tes-routing-distance
+          config:
+            provider: offline
+            database: <PATH_OF_THE_DATABASE>
+      presets:
+        locality:
+          - id: route
+            alternatives:
+              - plugin: tes.routing.distance
+              - plugin: generic.routing.random
+      clientPipelines:
+        enabled: true
+        allowed: [presets]
+    ```
+
+4. **Decide who may choose it.** With the values above, everyone who may
+   create tasks can. To limit the preset, list `roles` under
+   `tes.routing.distance` (see [Presets for roles][protes-presets]).
+   If a workflow service names the users that it acts for, both the service
+   and the user need the role, and proTES doesn't know roles that users have
+   only through their groups. It then refuses the preset for them (see
+   [Choices forwarded for users][protes-forwarded-choices]).
+5. **Let workflow services pass the choice on.** In [Conquest][conquest-run-tags]
+   (the fork of ELIXIR On-Cloud), list the tag in the settings of the endpoint
+   that is your gateway. Without this setting, Conquest passes on no tags of
+   a run:
+
+    ```yaml
+    federation:
+      config:
+        endpoints:
+          - name: gateway
+            url: https://<HOST>/ga4gh/tes/v1
+            forward_run_tags: ["gateway.pipeline"]
+    ```
+
+    Name single tags rather than a pattern such as `gateway.*`, which would
+    also let users choose TES services with `gateway.backends`. If Conquest
+    copies the inputs of runs to its own storage, `locality` prefers the TES
+    services near that storage, not near the original data.
+
+**Check:** with a user's token, `GET /ga4gh/tes/v1/plugins` lists the preset,
+and a task with the tag `gateway.pipeline` set to `locality` gets the tag
+`gateway.pipeline_source` with the value `preset:locality`.
+
+The plugin can also measure the sizes of inputs (`measure_input_bytes`, off by
+default). proTES then sends requests to addresses that users choose: read the
+warning in the [plugin's README][distance-plugin] before you switch it on.
+
+A preset like `green` uses the plugin `tes.routing.carbon`, which needs the
+carbon intensity of the electricity at each TES service (see [Energy and
+emissions][protes-energy] in the proTES docs).
+
+Tell your users which presets there are, for example, with a page like [Choose
+Where Your Jobs Run](../../researchers/routing.md).
+
 ## In the ELIXIR On-Cloud
 
 As of December 2026:
@@ -124,7 +216,9 @@ another order for a task, with one of two presets
 | `green` | those with the lowest estimated emissions for the CPU cores and memory that the task requests | By the same method, defaults and sources of the carbon intensity as the footprint estimates (see [Configuration](#configuration)), with the values at the time when the task is created. TES services within 10% of the lowest estimate are tried in random order |
 | `locality` | those nearest to the input data of the task | By the distance between the server of each input and the location that is configured for each TES service. proTES looks up the servers' addresses in its own copy of a GeoIP database, not at an online service. TES services at the same distance are tried in random order |
 
-To choose a preset, set the tag in the task, for example:
+To choose a preset, set the tag in the task, as below. How to do so with the
+command line, Nextflow and Conquest is in [Choose Where Your Jobs
+Run](../../researchers/routing.md).
 
 ```json
 {
@@ -277,6 +371,8 @@ To roll back, that is, to take both Poiesis out of the gateway:
    finished: proTES no longer tracks them.
 4. Update this page and [Poiesis](poiesis.md).
 
+[conquest-run-tags]: <https://github.com/elixir-cloud-aai/conquest/blob/07f9fc3/README.md#federation-remote-tes-endpoints>
+[distance-plugin]: <https://github.com/elixir-cloud-aai/foca-plugins/tree/foca-plugin-tes-routing-distance-v0.3.0/plugins/tes/routing/distance#input-bytes-per-location-opt-in>
 [gi-138]: <https://github.com/elixir-cloud-aai/generic-issues/issues/138>
 [gi-163]: <https://github.com/elixir-cloud-aai/generic-issues/issues/163>
 [gi-223]: <https://github.com/elixir-cloud-aai/generic-issues/issues/223>
@@ -289,10 +385,13 @@ To roll back, that is, to take both Poiesis out of the gateway:
 [poiesis-api-keys]: <https://poiesis.jaeaeich.com/docs/concepts/api-keys.html>
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
 [protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
+[protes-energy]: <https://protes.readthedocs.io/en/v0.11.0/configuration/#energy-and-emissions>
+[protes-forwarded-choices]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#choices-forwarded-for-users>
 [protes-pinning]: <https://protes.readthedocs.io/en/latest/plugins/#pinning-tasks-to-a-tes-instance>
 [protes-presets]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#presets-for-roles>
 [protes-tag-contract]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#tag-contract-for-clients>
 [protes-tes-instances]: <https://protes.readthedocs.io/en/v0.11.0/configuration/#tes-instances>
+[protes-volumes]: <https://protes.readthedocs.io/en/v0.11.0/deployment/#volumes-of-your-own>
 
 [registry-poiesis-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/5OW5HQ>
 [registry-poiesis-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/I818QU>

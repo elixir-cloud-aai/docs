@@ -22,6 +22,7 @@ ELIXIR Nodes, and keep sensitive data under the control of its owner.
 | [Tutorial: Federated Learning with NVFlare](tutorial-federated-learning.md) | Train a model at the FI and CZ Nodes with NVIDIA FLARE, from your terminal, through the NVFlare hub's WES, step by step. Synthetic data only. | Python or `ga4gh-cli`, an LS Login account, and compute access. |
 | [Tutorial: End to End Across Nodes](tutorial-end-to-end.md) | Run tasks at the TESK and Poiesis services of the FI and CZ Nodes and the TESK of the DE Node through proTES, a Nextflow and a WDL workflow on Conquest, and a federated learning run from Krini, all on the live services, with `curl` and `ga4gh-cli`, step by step. | `curl`, `jq` and `ga4gh-cli`, a web browser, an LS Login account, and compute access. |
 | [Tutorial: Run a Workflow from Its I/O Schema](tutorial-io-schema.md) | Load a workflow and its GA4GH I/O Schema from the tool registry in Krini, fill in the generated form, run it on Conquest, and read its outputs by their titles, step by step. | A web browser, an LS Login account, and compute access. |
+| [Choose Where Your Jobs Run](routing.md) | Tell the proTES gateway which TES services to try first, for example, those nearest to your input files: from the command line, from Nextflow, or for a workflow run on Conquest. | Compute access, and `ga4gh-cli` or Nextflow. |
 | [Run Workflows Across Nodes](federated-workflows.md) | Run a Snakemake workflow on the TES services of several Nodes, through the proTES gateway. | A Python environment on your computer, and access to proTES or other TES services. |
 | [Sensitive Data in a Secure Processing Environment](spe-with-weskit.md) | Run workflows on sensitive data that you never see, and read the results. | An LS Login account and permission from the operator of the environment. |
 | [Crypt4GH with proTES](crypt4gh-with-protes.md) | Process Crypt4GH-encrypted files in a secure container. Needs an unreleased proTES branch until the Crypt4GH plugin for current proTES is released. | Docker and three virtual machines. |
@@ -95,8 +96,8 @@ service info lists them under `backends`:
 
 proTES picks one at random. To prefer the TES services with the lowest
 estimated emissions, or those nearest to your input data, set the tag
-`gateway.pipeline` of your task to `green` or `locality` (see [Routing
-presets](../operators/services/protes.md#routing-presets)).
+`gateway.pipeline` of your task to `green` or `locality` (see [Choose Where
+Your Jobs Run](routing.md)).
 
 proTES calls the TESKs with a token of its own LS Login client and the
 Poiesis instances with an API key of its own, not with your token. Get

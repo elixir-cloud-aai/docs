@@ -242,7 +242,9 @@ step ends with a check, so that you find a problem where it starts.
    runs a task and a workflow.
 10. **Add the optional parts.** Tools and workflows with TRS-Filer (see
     [Tutorial: Onboard a Data
-    Centre](data-centre-onboarding-tutorial.md)); automatic upgrades with
+    Centre](data-centre-onboarding-tutorial.md)); a choice for users of
+    which TES services the gateway tries first (see [Offer routing
+    presets](services/protes.md#offer-routing-presets)); automatic upgrades with
     a Pubgrade of your own and a sidecar at each Node (see [Automatic
     Upgrades](automatic-upgrades.md)); federated learning with the
     [NVFlare Testbed](../demos/nvflare-wes-testbed.md).
