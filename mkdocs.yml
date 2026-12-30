@@ -145,6 +145,7 @@ nav:
     - "Tutorial: Run a Workflow from Its I/O Schema": "researchers/tutorial-io-schema.md"
     - "Use Krini": "researchers/krini.md"
     - "Use the Command Line": "researchers/cli.md"
+    - "Choose Where Your Jobs Run": "researchers/routing.md"
     - "Run Workflows Across Nodes": "researchers/federated-workflows.md"
     - "Sensitive Data in a Secure Processing Environment": "researchers/spe-with-weskit.md"
     - "Crypt4GH with proTES": "researchers/crypt4gh-with-protes.md"

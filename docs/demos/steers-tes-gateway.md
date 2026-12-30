@@ -92,7 +92,8 @@ routing build on them, so they are estimates, too.
 
 Both routing choices only set the order in which the gateway tries its TES
 services: if the first one refuses a job, the next one gets it. How to
-choose them, and their limits, is in [Routing
+choose them is in [Choose Where Your Jobs Run](../researchers/routing.md),
+and their limits are in [Routing
 presets](../operators/services/protes.md#routing-presets). What they save
 hasn't been measured yet: the comparisons with the random order are open
 ([generic-issues#230][gi-230], [generic-issues#245][gi-245]). The tag
