@@ -27,8 +27,9 @@ You choose with a tag, `gateway.pipeline`, on your job or your workflow run:
 | `green` | the TES services with the lowest estimated emissions (CO2e) |
 | `locality` | the TES services nearest to the input files of the job |
 
-The tag sets an order, not a limit: if the first TES service refuses the job,
-the next one gets it. How the gateway ranks the services, and the limits of
+The tag sets an order, not a limit: if the gateway can't reach the first TES
+service, or the service answers that it is unavailable, the next one gets the
+job. How the gateway ranks the services, and the limits of
 both choices, are in [Routing
 presets](../operators/services/protes.md#routing-presets).
 
@@ -43,8 +44,8 @@ way to travel. The choice doesn't:
   certain TES services, pin the job (see [Pinning tasks to a TES
   instance][protes-pinning] in the proTES docs).
 - **work for every input.** The gateway can only locate files on public
-  servers, for example, with `https` addresses. It can't locate files in
-  buckets (`s3://`), and then the order is random.
+  servers, for example, with `https` addresses, not files in buckets
+  (`s3://`). If it can't locate any input of a job, the order is random.
 - **see the original files of a workflow.** Workflow engines often copy the
   inputs to a storage of their own first. The gateway sees only the copies
   (see [Nextflow](#from-nextflow) and
