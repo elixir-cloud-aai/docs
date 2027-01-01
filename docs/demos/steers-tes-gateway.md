@@ -22,12 +22,13 @@ research and innovation programme under grant agreement No 101131096. See
 
 ## Commitment and delivery
 
-As of December 2026, with the commitments of Task 3.4 as its tracking issue
-([generic-issues#216][gi-216]) quotes them:
+As of December 2026, unless a row gives a later date, with the commitments
+of Task 3.4 as its tracking issue ([generic-issues#216][gi-216]) quotes
+them:
 
 | Commitment | Delivered | Evidence |
 |---|---|---|
-| "Set up a centralised ELIXIR GA4GH TES gateway" | [proTES](https://github.com/elixir-cloud-aai/proTES) 0.11.0 runs at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1`, in front of six TES services: the TESK and the Poiesis of the FI Node, the TESK and the Poiesis of the CZ Node, the TESK of the DE Node and the TESK that JAN DIGITRUST operates. Only members of the LS Login group `ECP_CLN:EOC-Compute` may run jobs, and only the owner of a job can see it | The gateway's public [service info][protes-service-info], which lists its version and its TES services; the [v0.11.0 release][protes-0.11.0]; [proTES](../operators/services/protes.md#in-the-elixir-on-cloud) |
+| "Set up a centralised ELIXIR GA4GH TES gateway" | [proTES](https://github.com/elixir-cloud-aai/proTES) 0.12.0 runs at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1` (as of 2 January 2027), in front of six TES services: the TESK and the Poiesis of the FI Node, the TESK and the Poiesis of the CZ Node, the TESK of the DE Node and the TESK that JAN DIGITRUST operates. Only members of the LS Login group `ECP_CLN:EOC-Compute` may run jobs, and only the owner of a job can see it | The gateway's public [service info][protes-service-info], which lists its version and its TES services; the [v0.12.0 release][protes-0.12.0]; [proTES](../operators/services/protes.md#in-the-elixir-on-cloud) |
 | | Jobs (TES tasks) ran through the gateway at every TES service of the FI and CZ Nodes, pinned and unpinned, with LS Login tokens; members were allowed, others refused | The end-to-end walk of 2026-12-02 ([generic-issues#44][gi-44]); [Tutorial: End to End Across Nodes](../researchers/tutorial-end-to-end.md) |
 | | A federated learning job ran from the Krini portal through the gateway at four sites, the TESK and the Poiesis of the FI and CZ Nodes, one job per site | The four-site run of 2026-12-02 ([generic-issues#193][gi-193]); [NVFlare Testbed](nvflare-wes-testbed.md) |
 | "Help improve TES support in Nextflow" | Nextflow (and WDL and Snakemake) workflows run on Conquest, a GA4GH WES at the CZ Node, which sends every task of a workflow through the gateway. Work on Nextflow's own TES support is planned (see [Planned](#planned)) | A Nextflow run through Conquest and the gateway in the walk of 2026-12-02 ([generic-issues#44][gi-44]); Conquest's public [service info][conquest-service-info] |
@@ -108,14 +109,52 @@ GreenDIGIT project (Horizon Europe, grant agreement No. 101131207). Servers
 of input data are located with
 [IP Geolocation by DB-IP](https://db-ip.com) ([CC BY 4.0][cc-by]).
 
+## Energy label: released, not switched on
+
+proTES 0.12.0, the version that the gateway runs, contains an experimental
+plugin that grades jobs like an energy label ([proTES#592][protes-592]). As
+of 2 January 2027, it is **not switched on** at the gateway, so no job there
+gets a label.
+
+Where an operator switches it on, the usage record of a completed job can
+hold two grades, each from A (lowest) to G (highest):
+
+- **Requested energy:** the energy for the resources that the job asked for,
+  wherever it ran.
+- **CO2e:** the estimated emissions of running the job where it ran.
+
+Each grade compares the job with earlier jobs of the same tool and version
+that belong to other owners. Only the owner of the job can see its grades.
+
+The label has limits:
+
+- **Estimates, not measurements:** the grades build on the resources that a
+  job asked for, not on those that it used. The gateway can't tell whether a
+  job needed what it asked for, and doesn't know how large its inputs were.
+- **Enough other jobs needed:** by default, a grade needs at least 20 earlier
+  jobs of the same tool and version, from at least 5 other owners. All users
+  of a service that submits jobs for them, such as Conquest, count as one
+  owner.
+- **Not for every job:** jobs whose container image isn't from a source that
+  the operator trusts get no label.
+
+The evidence is a local demonstration with made-up users, not a run on the
+gateway ([generic-issues#301][gi-301], 30 December 2026). It used proTES
+0.11.0 with the same version of the plugin and its default limits, and its
+jobs only waited instead of computing. Jobs that asked for more than the
+tools need got worse grades for requested energy than the same jobs with
+smaller requests. This shows how the label works, not that it saves energy:
+the grades depend on what the other users ask for, which was assumed.
+
+How the grades are made, and all limits, are in [Energy
+labels][protes-energy-labels] in the proTES docs.
+
 ## Planned
 
 As of December 2026, the following is planned. It is work in progress,
 not a promise of features or dates; each item links to its issue, where its
 state is kept.
 
-- **Energy labels:** a grade for each job, compared with similar earlier
-  jobs ([proTES#592][protes-592]).
 - **Measured usage:** what a job really used, next to what it asked for
   ([generic-issues#224][gi-224]).
 - **Keeping outputs where they were computed:** the gateway keeps the
@@ -179,8 +218,10 @@ Platform](https://elixir-europe.org/platforms/compute) (see
 [gi-239]: <https://github.com/elixir-cloud-aai/generic-issues/issues/239>
 [gi-245]: <https://github.com/elixir-cloud-aai/generic-issues/issues/245>
 [gi-247]: <https://github.com/elixir-cloud-aai/generic-issues/issues/247>
-[protes-0.11.0]: <https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.11.0>
+[gi-301]: <https://github.com/elixir-cloud-aai/generic-issues/issues/301>
+[protes-0.12.0]: <https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.12.0>
 [protes-592]: <https://github.com/elixir-cloud-aai/proTES/issues/592>
-[protes-tag-contract]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#tag-contract-for-clients>
+[protes-tag-contract]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#tag-contract-for-clients>
+[protes-energy-labels]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#energy-labels-opt-in>
 [protes-service-info]: <https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1/service-info>
 [wattnet]: <https://wattnet.eu>
