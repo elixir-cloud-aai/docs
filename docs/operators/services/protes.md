@@ -261,9 +261,15 @@ What to know before you choose one:
   Conquest's storage at the CZ Node, so for them `locality` prefers the TES
   services of the CZ Node, wherever the original data are
   ([generic-issues#223][gi-223]).
-- **Savings aren't measured yet.** The comparisons with the random order are
-  open ([generic-issues#230][gi-230] for `green`,
-  [generic-issues#245][gi-245] for `locality`).
+- **Savings depend on the tasks and the day.** On 1 January 2027, each
+  preset was compared once with the random order, with small tasks. With
+  `green`, the estimated (not measured) emissions per task were about 93%
+  lower than the average of random routing, but more input data moved
+  between sites; all its tasks ran at the TESK of JAN DIGITRUST in France,
+  which a company runs ([generic-issues#230][gi-230]). With `locality`, all
+  tasks ran at the site of their input data
+  ([generic-issues#243][gi-243]). The numbers and their limits are in
+  [Routing results](../../demos/steers-tes-gateway.md#routing-results).
 
 See [Presets for roles][protes-presets] and [Tag contract for
 clients][protes-tag-contract] in the proTES docs; the contract is
@@ -378,7 +384,7 @@ To roll back, that is, to take both Poiesis out of the gateway:
 [gi-229]: <https://github.com/elixir-cloud-aai/generic-issues/issues/229>
 [gi-230]: <https://github.com/elixir-cloud-aai/generic-issues/issues/230>
 [gi-239]: <https://github.com/elixir-cloud-aai/generic-issues/issues/239>
-[gi-245]: <https://github.com/elixir-cloud-aai/generic-issues/issues/245>
+[gi-243]: <https://github.com/elixir-cloud-aai/generic-issues/issues/243>
 [gi-253]: <https://github.com/elixir-cloud-aai/generic-issues/issues/253>
 [poiesis-208]: <https://github.com/JaeAeich/poiesis/issues/208>
 [poiesis-api-keys]: <https://poiesis.jaeaeich.com/docs/concepts/api-keys.html>

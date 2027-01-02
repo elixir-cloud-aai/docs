@@ -142,7 +142,9 @@ jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)).
 ## What's next
 
 - [Routing presets](../operators/services/protes.md#routing-presets): how the
-  gateway ranks the TES services, and what isn't measured yet.
+  gateway ranks the TES services, and the limits of both presets.
+- [Routing results](../demos/steers-tes-gateway.md#routing-results): how both
+  presets compared with the random order.
 - [Offer routing presets](../operators/services/protes.md#offer-routing-presets):
   for operators who want the same at a gateway of their own.
 - Questions: the [Q&A forum][elixir-on-cloud-forum], or

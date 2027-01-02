@@ -31,7 +31,9 @@ them:
 | "Set up a centralised ELIXIR GA4GH TES gateway" | [proTES](https://github.com/elixir-cloud-aai/proTES) 0.12.0 runs at `https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1` (as of 2 January 2027), in front of six TES services: the TESK and the Poiesis of the FI Node, the TESK and the Poiesis of the CZ Node, the TESK of the DE Node and the TESK that JAN DIGITRUST operates. Only members of the LS Login group `ECP_CLN:EOC-Compute` may run jobs, and only the owner of a job can see it | The gateway's public [service info][protes-service-info], which lists its version and its TES services; the [v0.12.0 release][protes-0.12.0]; [proTES](../operators/services/protes.md#in-the-elixir-on-cloud) |
 | | Jobs (TES tasks) ran through the gateway at every TES service of the FI and CZ Nodes, pinned and unpinned, with LS Login tokens; members were allowed, others refused | The end-to-end walk of 2026-12-02 ([generic-issues#44][gi-44]); [Tutorial: End to End Across Nodes](../researchers/tutorial-end-to-end.md) |
 | | A federated learning job ran from the Krini portal through the gateway at four sites, the TESK and the Poiesis of the FI and CZ Nodes, one job per site | The four-site run of 2026-12-02 ([generic-issues#193][gi-193]); [NVFlare Testbed](nvflare-wes-testbed.md) |
-| "Help improve TES support in Nextflow" | Nextflow (and WDL and Snakemake) workflows run on Conquest, a GA4GH WES at the CZ Node, which sends every task of a workflow through the gateway. Work on Nextflow's own TES support is planned (see [Planned](#planned)) | A Nextflow run through Conquest and the gateway in the walk of 2026-12-02 ([generic-issues#44][gi-44]); Conquest's public [service info][conquest-service-info] |
+| | Jobs ran through the gateway at all six TES services, and both routing choices, by carbon intensity and by data locality, were compared with the default routing | The two comparisons of 2027-01-01 ([Routing results](#routing-results)) |
+| "Help improve TES support in Nextflow" | Nextflow (and WDL and Snakemake) workflows run on Conquest, a GA4GH WES at the CZ Node, which sends every task of a workflow through the gateway | A Nextflow run through Conquest and the gateway in the walk of 2026-12-02 ([generic-issues#44][gi-44]); Conquest's public [service info][conquest-service-info] |
+| | Four fixes by ELIXIR On-Cloud to the TES support of nf-ga4gh, Nextflow's GA4GH plugin, are released: task metrics and `env` outputs are no longer lost, output patterns with alternatives work, optional outputs may be missing, and jobs can create their output directories. More is planned (see [Planned](#planned)) | [nf-ga4gh 1.6.1][nf-ga4gh-1.6.1] (pull requests [38][nf-ga4gh-38] and [42][nf-ga4gh-42]) and [1.7.0][nf-ga4gh-1.7.0] (pull requests [78][nf-ga4gh-78] and [89][nf-ga4gh-89]) |
 
 ## Architecture
 
@@ -95,19 +97,99 @@ Both routing choices only set the order in which the gateway tries its TES
 services: if the first one refuses a job, the next one gets it. How to
 choose them is in [Choose Where Your Jobs Run](../researchers/routing.md),
 and their limits are in [Routing
-presets](../operators/services/protes.md#routing-presets). What they save
-hasn't been measured yet: the comparisons with the random order are open
-([generic-issues#230][gi-230], [generic-issues#245][gi-245]). The tag
+presets](../operators/services/protes.md#routing-presets). How they compare
+with the random order is in [Routing results](#routing-results). The tag
 `gateway.pipeline` is part of an experimental contract between clients and
 the gateway, expressed as TES tags, without a change to the TES
 specification (see [Tag contract for clients][protes-tag-contract] in the
 proTES docs).
+
+### Credits for the data
 
 Live carbon intensity: Data from Wattnet ([wattnet.eu][wattnet]), a service
 of the Spanish National Research Council (CSIC), developed within the
 GreenDIGIT project (Horizon Europe, grant agreement No. 101131207). Servers
 of input data are located with
 [IP Geolocation by DB-IP](https://db-ip.com) ([CC BY 4.0][cc-by]).
+
+## Routing results
+
+On 1 January 2027, both routing choices were compared with the default,
+random routing on the live gateway (proTES 0.11.0, six TES services), with
+the same jobs each time. Each comparison is one short run on one day, with
+small jobs: the results show what the routing choices can do, not what they
+save for other jobs or at other times.
+
+The results use live carbon intensities from Wattnet and server locations
+from DB-IP (see [Credits for the data](#credits-for-the-data)).
+
+### Carbon-aware routing
+
+With `green`, the estimated emissions per job were **about 93% lower** than
+the average that random routing would give: 0.0031 g instead of 0.0418 g
+CO2e ([generic-issues#230][gi-230]). These are **estimates, not
+measurements**. The run sent the same 36 jobs with each routing:
+
+| Routing | Jobs counted | Energy, estimate (kWh) | CO2e, estimate (g) | CO2e per kWh (g) | Mean run time (s) |
+|---|---:|---:|---:|---:|---:|
+| Default (random) | 35 of 36 | 0.007569 | 1.900 | 251.1 | 41 |
+| `green` | 36 of 36 | 0.005088 | 0.111 | 21.8 | 27 |
+
+- **Where the jobs ran:** all 36 `green` jobs ran at the TESK of JAN
+  DIGITRUST in France, which a company runs, not an ELIXIR Node. The
+  electricity there had the lowest carbon intensity at the time, about 22 g
+  CO2e per kWh, against 65 in Finland, 207 in Germany and 367 in the Czech
+  Republic. That is the only reason for this choice, not a more efficient
+  data centre: the estimates use the same default energy overhead (PUE
+  1.52) and power draw for all sites.
+- **Two effects:** compared with the default jobs of this run, the `green`
+  jobs had 91% less CO2e per kWh, and used an estimated 35% less energy per
+  job, because they ran for a shorter time at that site. The second effect
+  has nothing to do with carbon.
+- **Why 93%, not 94%:** against the default jobs of this run, the
+  difference is 94%, but chance sent many of those to Czech sites. The
+  average of random routing is the fairer comparison.
+- **The cost:** no `green` job ran near its data. 3120 MiB of input data
+  moved between sites, against 1980 MiB with the default routing.
+- **What the estimates are based on:** the cores and memory that the jobs
+  asked for, their run time, and the carbon intensity at the time. They
+  leave out moving the data and making the hardware.
+- **Not counted:** one default job failed, for a reason unrelated to
+  routing.
+
+### Routing by data locality
+
+With `locality`, **all jobs ran at the site of their input data**, and no
+input data moved between sites ([generic-issues#243][gi-243]). The run used
+six input files, three in Finland and three in the Czech Republic, each
+twice, and sent 12 jobs with each routing:
+
+| Routing | Jobs completed | Ran at the site of their input | Input data moved between sites |
+|---|---:|---:|---:|
+| Default (random) | 11 of 12 | 7 of 12 | 660 MiB |
+| `locality` | 12 of 12 | 12 of 12 | 0 |
+
+- **Small set:** how many jobs land near their data by chance varies a lot
+  from run to run, so the 660 MiB are no typical value.
+- **Single jobs only:** the jobs went straight to the gateway. Workflows on
+  Conquest read their inputs from its storage at the CZ Node, so the result
+  doesn't hold for them; their comparison is still open
+  ([generic-issues#245][gi-245]).
+- **One failed job:** one default job failed, for a reason unrelated to
+  routing.
+
+### Still running or planned
+
+These runs have no results on this page yet:
+
+- **Benchmark of three workflow engines:** two workflows in Nextflow,
+  Snakemake and WDL at all six TES services, 108 runs in total. It started
+  on 1 January 2027 ([generic-issues#232][gi-232]).
+- **Measured usage:** how the estimates compare with what jobs really use.
+  Planned; the gateway doesn't measure usage yet
+  ([generic-issues#274][gi-274]).
+- **Job cache:** how much computing a cache of results could have saved.
+  Planned; nothing is reused ([generic-issues#234][gi-234]).
 
 ## Energy label: released, not switched on
 
@@ -152,12 +234,14 @@ labels][protes-energy-labels] in the proTES docs.
 
 ## Planned
 
-As of December 2026, the following is planned. It is work in progress,
+As of 2 January 2027, the following is planned. It is work in progress,
 not a promise of features or dates; each item links to its issue, where its
 state is kept.
 
 - **Measured usage:** what a job really used, next to what it asked for
-  ([generic-issues#224][gi-224]).
+  ([generic-issues#224][gi-224]). proTES 0.12.0 contains an experimental
+  [plugin][protes-measured-usage] for it, which is not switched on at the
+  gateway.
 - **Keeping outputs where they were computed:** the gateway keeps the
   outputs of a job at the Node that ran it, sends later jobs to their data,
   and lets data leave a Node only from the steps of a workflow that its
@@ -167,8 +251,10 @@ state is kept.
   to storage, which is still being researched (see [Storage](#storage)).
 - **Job cache:** reuse the results of a job that the same owner already ran
   with the same inputs, instead of running it again
-  ([foca-plugins#108][fp-108]).
-- **Nextflow:** better TES support in Nextflow's GA4GH plugin
+  ([foca-plugins#108][fp-108]). proTES 0.12.0 contains an experimental
+  [plugin][protes-repeated-tasks] that only counts such jobs and reuses
+  nothing; it is not switched on at the gateway.
+- **Nextflow:** further work on the TES support of Nextflow's GA4GH plugin
   ([generic-issues#219][gi-219]), and Nextflow workflows end to end on the
   federated TES services ([generic-issues#218][gi-218]).
 
@@ -215,14 +301,26 @@ Platform](https://elixir-europe.org/platforms/compute) (see
 [gi-224]: <https://github.com/elixir-cloud-aai/generic-issues/issues/224>
 [gi-229]: <https://github.com/elixir-cloud-aai/generic-issues/issues/229>
 [gi-230]: <https://github.com/elixir-cloud-aai/generic-issues/issues/230>
+[gi-232]: <https://github.com/elixir-cloud-aai/generic-issues/issues/232>
+[gi-234]: <https://github.com/elixir-cloud-aai/generic-issues/issues/234>
 [gi-235]: <https://github.com/elixir-cloud-aai/generic-issues/issues/235>
 [gi-239]: <https://github.com/elixir-cloud-aai/generic-issues/issues/239>
+[gi-243]: <https://github.com/elixir-cloud-aai/generic-issues/issues/243>
 [gi-245]: <https://github.com/elixir-cloud-aai/generic-issues/issues/245>
 [gi-247]: <https://github.com/elixir-cloud-aai/generic-issues/issues/247>
+[gi-274]: <https://github.com/elixir-cloud-aai/generic-issues/issues/274>
 [gi-301]: <https://github.com/elixir-cloud-aai/generic-issues/issues/301>
+[nf-ga4gh-1.6.1]: <https://github.com/nextflow-io/nf-ga4gh/releases/tag/1.6.1>
+[nf-ga4gh-1.7.0]: <https://github.com/nextflow-io/nf-ga4gh/releases/tag/1.7.0>
+[nf-ga4gh-38]: <https://github.com/nextflow-io/nf-ga4gh/pull/38>
+[nf-ga4gh-42]: <https://github.com/nextflow-io/nf-ga4gh/pull/42>
+[nf-ga4gh-78]: <https://github.com/nextflow-io/nf-ga4gh/pull/78>
+[nf-ga4gh-89]: <https://github.com/nextflow-io/nf-ga4gh/pull/89>
 [protes-0.12.0]: <https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.12.0>
 [protes-592]: <https://github.com/elixir-cloud-aai/proTES/issues/592>
 [protes-tag-contract]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#tag-contract-for-clients>
 [protes-energy-labels]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#energy-labels-opt-in>
+[protes-measured-usage]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#measured-usage-opt-in>
+[protes-repeated-tasks]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#counting-repeated-tasks-opt-in>
 [protes-service-info]: <https://gateway-tes.elixir-on.cloud/ga4gh/tes/v1/service-info>
 [wattnet]: <https://wattnet.eu>
