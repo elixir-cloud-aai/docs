@@ -26,5 +26,5 @@ exclude = [
   '/ga4gh/[a-z-]+/v[0-9]+/?$',
   # Need a login or reject bots
   '^https://registry\.elixir-on\.cloud/auth/',
-  '^https://join\.slack\.com/',
+  '^https://elixir-on\.cloud/slack$',
 ]
