@@ -148,5 +148,5 @@ jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)).
 - Questions: the [Q&A forum][elixir-on-cloud-forum], or
   [cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
-[protes-pinning]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#pinning-tasks-to-a-tes-instance>
+[protes-pinning]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#pinning-tasks-to-a-tes-instance>
 [registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
