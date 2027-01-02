@@ -34,7 +34,7 @@ upgrade](../using-cloud-registry.md#after-a-deployment-or-an-upgrade)).
 By default, proTES tries its TES services in random order. You can offer your
 users other orders, as presets that they choose by name with the tag
 `gateway.pipeline`. This section is for operators of a proTES of their own, and
-describes version 0.11.0; what the ELIXIR On-Cloud offers is in [Routing
+describes version 0.12.0; what the ELIXIR On-Cloud offers is in [Routing
 presets](#routing-presets). For the preset `locality`, which prefers the TES
 services nearest to the input data:
 
@@ -155,23 +155,22 @@ the task, its provenance and the resources that it used, administrators
 included: admins get only anonymous totals over all tasks and the
 execution reports (see the roles below).
 
-Since 29 December 2026, the gateway runs proTES 0.11.0
-([generic-issues#303][gi-303]). Which of its optional features are on is in
-[Configuration](#configuration).
+Since 1 January 2027, the gateway runs proTES 0.12.0. Which of its optional
+features are on is in [Configuration](#configuration).
 
 ### Configuration
 
 The effective configuration of the ELIXIR On-Cloud's proTES, as of
 18 November 2026 for the token issuer, the audience and the groups, and of
-29 December 2026 (Helm revision 31) for everything else (see [Access
-control in the proTES 0.11.0
-docs](https://protes.readthedocs.io/en/v0.11.0/access-control/#roles) for
+1 January 2027 (Helm revision 32) for everything else (see [Access
+control in the proTES 0.12.0
+docs](https://protes.readthedocs.io/en/v0.12.0/access-control/#roles) for
 what the roles may do):
 
 | Setting | Value |
 |---|---|
-| Deployment | since 29 December 2026 (Helm revision 28): the chart and image of the [v0.11.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.11.0) on CSC's Rahti, image `elixircloud/protes:0.11.0@sha256:1de371d0456b5e1f2b6c5738c0e1447baea9db6d2ab139ef71ee78632cd9c52e` (signed by proTES' release workflow), with MongoDB 7.0 and RabbitMQ 4.3 from the chart; later revisions of the same day, up to 31, switched on the footprint estimates and the routing presets |
-| Earlier versions | the [v0.10.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.10.0), image `elixircloud/protes:0.10.0@sha256:d11c19739a4827ae871c2f84e3f6227b23394a69acaa760c223434695f709e18` (Helm revisions 24 to 27, from 10 December 2026; revisions 25 to 27 changed only the TES services), the [v0.9.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.9.0) (Helm revision 23, from 8 December 2026), the [v0.8.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.8.0) (from Helm revision 18, 1 December 2026), and the chart in `deployment/` of the `dev` commit `8e31da3` with its image (Helm revisions 16 and 17, from 29 November 2026). The upgrades to 0.9.0, 0.10.0 and 0.11.0 stopped all pods of the earlier version before the new ones started, without a rolling update (see the [upgrade notes](https://protes.readthedocs.io/en/latest/upgrading/)) <!-- historical --> |
+| Deployment | since 1 January 2027 (Helm revision 32): the chart and image of the [v0.12.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.12.0) on CSC's Rahti, image `elixircloud/protes:0.12.0@sha256:0ddb1e8979ac3e360fdcb6e0eb05095971c5c908cb3d88d5a55cb7fff1364f0a` (signed by proTES' release workflow), with MongoDB 7.0 and RabbitMQ 4.3 from the chart |
+| Earlier versions | the [v0.11.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.11.0), image `elixircloud/protes:0.11.0@sha256:1de371d0456b5e1f2b6c5738c0e1447baea9db6d2ab139ef71ee78632cd9c52e` (Helm revisions 28 to 31, from 29 December 2026, [generic-issues#303][gi-303]; revisions 29 to 31 switched on the footprint estimates and the routing presets), the [v0.10.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.10.0), image `elixircloud/protes:0.10.0@sha256:d11c19739a4827ae871c2f84e3f6227b23394a69acaa760c223434695f709e18` (Helm revisions 24 to 27, from 10 December 2026; revisions 25 to 27 changed only the TES services), the [v0.9.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.9.0) (Helm revision 23, from 8 December 2026), the [v0.8.0 release](https://github.com/elixir-cloud-aai/proTES/releases/tag/v0.8.0) (from Helm revision 18, 1 December 2026), and the chart in `deployment/` of the `dev` commit `8e31da3` with its image (Helm revisions 16 and 17, from 29 November 2026). The upgrades to 0.9.0, 0.10.0, 0.11.0 and 0.12.0 stopped all pods of the earlier version before the new ones started, without a rolling update (see the [upgrade notes](https://protes.readthedocs.io/en/latest/upgrading/)) <!-- historical --> |
 | Token issuer | LS Login only: `https://login.aai.lifescience-ri.eu/oidc/` |
 | Audience | the LS Login clients of Krini and of the Cloud Registry UI |
 | Groups | read from LS Login's userinfo endpoint, claim `eduperson_entitlement` |
@@ -179,12 +178,12 @@ what the roles may do):
 | Role `admin` | `urn:geant:lifescience-ri.eu:group:elixir:ECP_CLN:ADMIN#aai.lifescience-ri.eu`: anonymous totals of the resources that all tasks used (`GET /usage`, withheld if they cover fewer tasks than `custom.accounting.min_aggregate_tasks`, by default 5; since 29 December 2026, proTES 0.11.0, also single sums that would tell what fewer tasks used) and the execution reports (`GET /usage/reports`), none of them with task content. Since 8 December 2026 (proTES 0.9.0), admins get neither the provenance nor the resource usage of single users' tasks: before, they got the usage per user and the provenance of all tasks. Since 25 November 2026, no added rule gives it the rights of `user`: only members of `ECP_CLN:EOC-Compute` may create tasks (see [Access control for compute](../policies.md#access-control-for-compute)), so admins who run tasks join `ECP_CLN:EOC-Compute`. Since 1 December 2026 (proTES 0.8.0), FOCA's permissions API is off: `/admin/access-control/permissions` returns `404`, so nobody can make themselves the owner of another user's task |
 | Other tokens | valid tokens without either group get `403 Forbidden` when they create tasks or use plugins, and see only their own tasks (none, unless their user created tasks before leaving `ECP_CLN:EOC-Compute`); the service info is public |
 | Own tasks | only the user who created a task can list, read and cancel it and get its provenance (`GET /tasks/{id}/provenance`), also after leaving `ECP_CLN:EOC-Compute`; admins can't, since 8 December 2026 (proTES 0.9.0) not even the provenance. For a task that a service client, such as Conquest, created for a user, the owner is the service client |
-| Usage | since 8 December 2026 (proTES 0.9.0), every authenticated caller gets the totals of the resources of their own tasks with `GET /usage`, including the tasks that service clients ran for them, and nobody else's; since 29 December 2026 (proTES 0.11.0), the owner of a finished task also gets the record of that task with `GET /tasks/{id}/usage` (see [Usage](https://protes.readthedocs.io/en/v0.11.0/api/#usage) in the proTES docs) |
-| Footprint estimates | on since 29 December 2026, 12:41 UTC (Helm revision 29), for tasks that finish from then on: the usage record of a task holds an estimate of its energy and emissions (CO2e), labelled as an estimate, from the resources that the task requested, not from measured use. Only the owner of the task can read it (`GET /tasks/{id}/usage`); admins get only anonymous sums. The PUE (power usage effectiveness) is 1.52 for all sites: a default, the industry average of the [Uptime Institute's 2026 survey](https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf), not the sites' own values. The carbon intensity of the electricity is that of the country of the TES service: the live value from [Wattnet](https://wattnet.eu) if there is one that is at most 3 hours old when the task finishes, otherwise the yearly average of 2025, in gCO2e/kWh: FI 58.75, CZ 400.83, DE 334.12, FR 41.22 (source: [Ember](https://ember-energy.org/data/yearly-electricity-data/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), rounded). Each record names the value that it used, its source (`carbon_intensity_source`: `wattnet` for a live value, `settings` for a yearly one) and the time that it refers to; tasks that finished on 29 December 2026 before the live values were switched on have yearly ones. See [Credits for the data](#credits-for-the-data) and [Energy and emissions](https://protes.readthedocs.io/en/v0.11.0/configuration/#energy-and-emissions) in the proTES docs |
+| Usage | since 8 December 2026 (proTES 0.9.0), every authenticated caller gets the totals of the resources of their own tasks with `GET /usage`, including the tasks that service clients ran for them, and nobody else's; since 29 December 2026 (proTES 0.11.0), the owner of a finished task also gets the record of that task with `GET /tasks/{id}/usage` (see [Usage](https://protes.readthedocs.io/en/v0.12.0/api/#usage) in the proTES docs) |
+| Footprint estimates | on since 29 December 2026, 12:41 UTC (Helm revision 29), for tasks that finish from then on: the usage record of a task holds an estimate of its energy and emissions (CO2e), labelled as an estimate, from the resources that the task requested, not from measured use. Only the owner of the task can read it (`GET /tasks/{id}/usage`); admins get only anonymous sums. The PUE (power usage effectiveness) is 1.52 for all sites: a default, the industry average of the [Uptime Institute's 2026 survey](https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf), not the sites' own values. The carbon intensity of the electricity is that of the country of the TES service: the live value from [Wattnet](https://wattnet.eu) if there is one that is at most 3 hours old when the task finishes, otherwise the yearly average of 2025, in gCO2e/kWh: FI 58.75, CZ 400.83, DE 334.12, FR 41.22 (source: [Ember](https://ember-energy.org/data/yearly-electricity-data/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), rounded). Each record names the value that it used, its source (`carbon_intensity_source`: `wattnet` for a live value, `settings` for a yearly one) and the time that it refers to; tasks that finished on 29 December 2026 before the live values were switched on have yearly ones. See [Credits for the data](#credits-for-the-data) and [Energy and emissions](https://protes.readthedocs.io/en/v0.12.0/configuration/#energy-and-emissions) in the proTES docs |
 | TES services | since 26 November 2026: the TESK of the FI Node ([registry entry][registry-tesk-fi]) and the TESK of the CZ Node ([registry entry][registry-tesk-cz]), both with `auth: client_credentials` (a token of proTES' own LS Login client, client ID above); since 29 November 2026: the Poiesis of the FI Node ([registry entry][registry-poiesis-fi]) and of the CZ Node ([registry entry][registry-poiesis-cz]), both with `auth: api_key` (see [API keys for Poiesis](#api-keys-for-poiesis)); since 3 December 2026: the TESK of the DE Node, at BIH, at `https://eoc-tesk.bihealth.org`, with `auth: client_credentials` (BIH runs it with TESK chart 0.4.0 and tesk-api 2.0.0 and lists proTES' client among its token clients, [generic-issues#170][gi-170]); since 11 December 2026 (Helm revision 26): the TESK that JAN DIGITRUST operates ([registry entry][registry-tesk-jd]), with `auth: client_credentials` ([generic-issues#213][gi-213]). All six with `identityTags: true` |
-| Failover | since 10 December 2026 (proTES 0.10.0), a TES service that answers a new task with `503 Service Unavailable` has refused it, and proTES sends the task to the next TES service (`refusalStatuses`, by default `[503]`; see [TES instances](https://protes.readthedocs.io/en/v0.11.0/configuration/#tes-instances) in the proTES docs): this holds for the TESKs of the FI and CZ Nodes, which answer `503` before a task exists, and since 13 December 2026 (Helm revision 27) for the TESK of JAN DIGITRUST, a standard TESK deployment that does the same. `refusalStatuses: []`, that is, no failover after a `503`, as the task could then run twice: both Poiesis, whose `503` may come after they created part of the task, and the TESK of the DE Node, until its operators have said what a `503` means there. With the default, if the last TES service tried answers `503`, for example the only one that a task is pinned to, `POST /tasks` fails with `503` and the task isn't kept, so the client may submit it again |
-| Stuck tasks | since 10 December 2026 (proTES 0.10.0), proTES cancels a task at its TES service and sets it to `SYSTEM_ERROR`, with a system log that says why, if the TES service keeps it `QUEUED` for more than 6 hours (`max_queued_time: 21600`) or `INITIALIZING` for more than 2 hours (`max_initializing_time: 7200`) in a row; the defaults are 1 hour each. The limit for `QUEUED` is long because TESK reports a task as `QUEUED` again while the pod of a later executor waits for resources. If the cancel doesn't take, proTES retries it for at most 1 hour (`max_cancel_time`, the default). See [Task tracking](https://protes.readthedocs.io/en/v0.11.0/operations/#task-tracking) in the proTES docs |
-| Plugins | proTES' default pipeline tries the TES services in random order (`generic.routing.random`). Since 29 December 2026, clients may choose one of two presets instead, `green` (`tes.routing.carbon`) and `locality` (`tes.routing.distance`), with the tag `gateway.pipeline` (see [Routing presets](#routing-presets)), but can't send pipelines of their own (`clientPipelines` on, for presets only). They may also pin a task to TES services with the tag `gateway.backends` (`clientBackends` on). The plugin for data placement, which the image also has, is not enabled. The service info lists the capabilities `routing-by-carbon-emissions` and `routing-by-data-locality`, `client_backends: true` and `client_pipelines: true` |
+| Failover | since 10 December 2026 (proTES 0.10.0), a TES service that answers a new task with `503 Service Unavailable` has refused it, and proTES sends the task to the next TES service (`refusalStatuses`, by default `[503]`; see [TES instances](https://protes.readthedocs.io/en/v0.12.0/configuration/#tes-instances) in the proTES docs): this holds for the TESKs of the FI and CZ Nodes, which answer `503` before a task exists, and since 13 December 2026 (Helm revision 27) for the TESK of JAN DIGITRUST, a standard TESK deployment that does the same. `refusalStatuses: []`, that is, no failover after a `503`, as the task could then run twice: both Poiesis, whose `503` may come after they created part of the task, and the TESK of the DE Node, until its operators have said what a `503` means there. With the default, if the last TES service tried answers `503`, for example the only one that a task is pinned to, `POST /tasks` fails with `503` and the task isn't kept, so the client may submit it again |
+| Stuck tasks | since 10 December 2026 (proTES 0.10.0), proTES cancels a task at its TES service and sets it to `SYSTEM_ERROR`, with a system log that says why, if the TES service keeps it `QUEUED` for more than 6 hours (`max_queued_time: 21600`) or `INITIALIZING` for more than 2 hours (`max_initializing_time: 7200`) in a row; the defaults are 1 hour each. The limit for `QUEUED` is long because TESK reports a task as `QUEUED` again while the pod of a later executor waits for resources. If the cancel doesn't take, proTES retries it for at most 1 hour (`max_cancel_time`, the default). See [Task tracking](https://protes.readthedocs.io/en/v0.12.0/operations/#task-tracking) in the proTES docs |
+| Plugins | proTES' default pipeline tries the TES services in random order (`generic.routing.random`). Since 29 December 2026, clients may choose one of two presets instead, `green` (`tes.routing.carbon`) and `locality` (`tes.routing.distance`), with the tag `gateway.pipeline` (see [Routing presets](#routing-presets)), but can't send pipelines of their own (`clientPipelines` on, for presets only). They may also pin a task to TES services with the tag `gateway.backends` (`clientBackends` on). The other plugins that the image has are not enabled: those for data placement and, new in 0.12.0, for energy labels, measured usage and the count of repeated tasks. The service info lists the capabilities `routing-by-carbon-emissions` and `routing-by-data-locality`, `client_backends: true` and `client_pipelines: true` |
 
 LS Login releases only the groups assigned to the client's facility, so a
 new client that should reach proTES needs `ECP_CLN:EOC-Compute` (and
@@ -262,9 +261,15 @@ What to know before you choose one:
   Conquest's storage at the CZ Node, so for them `locality` prefers the TES
   services of the CZ Node, wherever the original data are
   ([generic-issues#223][gi-223]).
-- **Savings aren't measured yet.** The comparisons with the random order are
-  open ([generic-issues#230][gi-230] for `green`,
-  [generic-issues#245][gi-245] for `locality`).
+- **Savings depend on the tasks and the day.** On 1 January 2027, each
+  preset was compared once with the random order, with small tasks. With
+  `green`, the estimated (not measured) emissions per task were about 93%
+  lower than the average of random routing, but more input data moved
+  between sites; all its tasks ran at the TESK of JAN DIGITRUST in France,
+  which a company runs ([generic-issues#230][gi-230]). With `locality`, all
+  tasks ran at the site of their input data
+  ([generic-issues#243][gi-243]). The numbers and their limits are in
+  [Routing results](../../demos/steers-tes-gateway.md#routing-results).
 
 See [Presets for roles][protes-presets] and [Tag contract for
 clients][protes-tag-contract] in the proTES docs; the contract is
@@ -379,19 +384,19 @@ To roll back, that is, to take both Poiesis out of the gateway:
 [gi-229]: <https://github.com/elixir-cloud-aai/generic-issues/issues/229>
 [gi-230]: <https://github.com/elixir-cloud-aai/generic-issues/issues/230>
 [gi-239]: <https://github.com/elixir-cloud-aai/generic-issues/issues/239>
-[gi-245]: <https://github.com/elixir-cloud-aai/generic-issues/issues/245>
+[gi-243]: <https://github.com/elixir-cloud-aai/generic-issues/issues/243>
 [gi-253]: <https://github.com/elixir-cloud-aai/generic-issues/issues/253>
 [poiesis-208]: <https://github.com/JaeAeich/poiesis/issues/208>
 [poiesis-api-keys]: <https://poiesis.jaeaeich.com/docs/concepts/api-keys.html>
 [protes-501]: <https://github.com/elixir-cloud-aai/proTES/issues/501>
 [protes-api-keys]: <https://protes.readthedocs.io/en/latest/access-control/#api-keys-of-tes-instances>
-[protes-energy]: <https://protes.readthedocs.io/en/v0.11.0/configuration/#energy-and-emissions>
-[protes-forwarded-choices]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#choices-forwarded-for-users>
+[protes-energy]: <https://protes.readthedocs.io/en/v0.12.0/configuration/#energy-and-emissions>
+[protes-forwarded-choices]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#choices-forwarded-for-users>
 [protes-pinning]: <https://protes.readthedocs.io/en/latest/plugins/#pinning-tasks-to-a-tes-instance>
-[protes-presets]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#presets-for-roles>
-[protes-tag-contract]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#tag-contract-for-clients>
-[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.11.0/configuration/#tes-instances>
-[protes-volumes]: <https://protes.readthedocs.io/en/v0.11.0/deployment/#volumes-of-your-own>
+[protes-presets]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#presets-for-roles>
+[protes-tag-contract]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#tag-contract-for-clients>
+[protes-tes-instances]: <https://protes.readthedocs.io/en/v0.12.0/configuration/#tes-instances>
+[protes-volumes]: <https://protes.readthedocs.io/en/v0.12.0/deployment/#volumes-of-your-own>
 
 [registry-poiesis-cz]: <https://registry.elixir-on.cloud/dashboard/services/view/5OW5HQ>
 [registry-poiesis-fi]: <https://registry.elixir-on.cloud/dashboard/services/view/I818QU>

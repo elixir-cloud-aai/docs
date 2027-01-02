@@ -142,11 +142,13 @@ jobs](tutorial-io-schema.md#7-read-the-logs-and-provenance-of-the-jobs)).
 ## What's next
 
 - [Routing presets](../operators/services/protes.md#routing-presets): how the
-  gateway ranks the TES services, and what isn't measured yet.
+  gateway ranks the TES services, and the limits of both presets.
+- [Routing results](../demos/steers-tes-gateway.md#routing-results): how both
+  presets compared with the random order.
 - [Offer routing presets](../operators/services/protes.md#offer-routing-presets):
   for operators who want the same at a gateway of their own.
 - Questions: the [Q&A forum][elixir-on-cloud-forum], or
   [cloud-service@elixir-europe.org][elixir-on-cloud-email].
 
-[protes-pinning]: <https://protes.readthedocs.io/en/v0.11.0/plugins/#pinning-tasks-to-a-tes-instance>
+[protes-pinning]: <https://protes.readthedocs.io/en/v0.12.0/plugins/#pinning-tasks-to-a-tes-instance>
 [registry-conquest]: <https://registry.elixir-on.cloud/dashboard/services/view/SUAP0W>
