@@ -26,7 +26,7 @@ product docs: they are the reference, and this page doesn't repeat them.
 | [TESP](services/tesp.md) | TESP-src at commit `44d1b5f`, which deploys TESP API at commit `c3a9f23` (TES 1.0.0) | TES service for a batch system behind Pulsar, or one virtual machine (can't join yet, see [step 2](#2-deploy-a-tes-service)) |
 | [Cloud Registry][cr-docs] | 1.0.0rc2 | Registry of the services |
 | [proTES][protes-docs] | 0.12.0 (API keys for Poiesis need 0.8.0 or later), which the ELIXIR On-Cloud's gateway runs since 1 January 2027 (see [step 7](#7-get-added-behind-the-gateway) and [proTES](services/protes.md#in-the-elixir-on-cloud)) | Gateway in front of the TES services |
-| [Pubgrade-Sidecar][sidecar-docs] | 0.3.1 | Automatic upgrades (optional) |
+| [Pubgrade-Sidecar][sidecar-docs] | 0.4.0 | Automatic upgrades (optional) |
 
 !!! note "Before you start"
     A compute Node runs at least one TES or WES service that requires LS
@@ -745,13 +745,13 @@ Kubernetes Deployments when [Pubgrade][pubgrade] notifies it. It runs in the
 namespace of the service, and changes only the image tags of the
 Deployments that it may update. It works for TESK, whose tesk-api images
 are released with version tags; not for Poiesis, which has no released
-images for the commit of [step 2](#install-poiesis). Install version 0.3.1
+images for the commit of [step 2](#install-poiesis). Install version 0.4.0
 into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
 
 1. Check out the release:
 
     ```bash
-    git clone --depth 1 --branch v0.3.1 https://github.com/elixir-cloud-aai/Pubgrade-Sidecar.git
+    git clone --depth 1 --branch v0.4.0 https://github.com/elixir-cloud-aai/Pubgrade-Sidecar.git
     cd Pubgrade-Sidecar
     ```
 
@@ -798,9 +798,10 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
       existingSecret: pubgrade-sidecar
     registryCredentials:
       existingSecret: registry-credentials
-    # Roll out only higher versions, and only patch releases of tesk-api 2.1
+    # Roll out only patch releases of the minor release of tesk-api that runs
+    patchReleasesOnly: true
+    # In case of a sidecar before 0.4.0, which ignores patchReleasesOnly
     refuseDowngrades: true
-    allowedTags: '2\.1\.[0-9]+'
     hostName: sidecar.example.org
     # Only on OpenShift (elsewhere, it fails: no Route API):
     route:
@@ -812,12 +813,13 @@ into the namespace of TESK, as described in [Deployment][sidecar-deployment]:
     #   tlsSecretName: sidecar-tls
     ```
 
-    With `refuseDowngrades` and `allowedTags`, a notification can't roll
-    TESK back to an older release, or out to a tag that moves, such as
-    `latest`; it gets `409 Conflict` instead (see [Refusing
-    downgrades][sidecar-downgrades]). Both need the Deployment's image to
-    have a version tag, such as `2.1.1`. Minor and
-    major releases come with upgrade notes: install them by hand, as below.
+    With `patchReleasesOnly`, a notification can't roll TESK back to an older
+    release, or out to a new minor or major release or a tag that moves, such
+    as `latest`; it gets `409 Conflict` instead (see [Following the running
+    minor version][sidecar-patch-releases]). It needs the Deployment's image
+    to have the tag of a stable release, such as `2.1.1`. Minor and major
+    releases come with upgrade notes: install them by hand, as below. The
+    sidecar then follows the new minor release without any change.
     On clusters that reject pods asking for the `RuntimeDefault` seccomp
     profile (for example, CSC Rahti), add `podSecurityContext: {seccompProfile:
     null}`.
@@ -912,11 +914,11 @@ follow [Tutorial: Onboard a Data Centre](data-centre-onboarding-tutorial.md).
 [protes-docs]: <https://protes.readthedocs.io/en/v0.12.0/>
 [protes-tes-instances]: <https://protes.readthedocs.io/en/v0.12.0/configuration/#tes-instances>
 [pubgrade]: <https://github.com/elixir-cloud-aai/Pubgrade>
-[sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#checking-a-deployed-sidecar>
-[sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md>
-[sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.3.1>
-[sidecar-downgrades]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#refusing-downgrades>
-[sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#registries>
+[sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#checking-a-deployed-sidecar>
+[sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md>
+[sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.4.0>
+[sidecar-patch-releases]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#following-the-running-minor-version>
+[sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#registries>
 [tesk-api]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/api.md>
 [tesk-api-token-validation]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.1/docs/access-control.md#token-validation>
 [tesk-api-trust]: <https://github.com/elixir-cloud-aai/tesk-api/blob/v2.1.1/docs/access-control.md#trust-implications>

@@ -33,8 +33,8 @@ Leave these to Helm:
 
 - **Minor and major releases.** They come with upgrade notes, and often
   with new values. Install them with Helm, as the product's upgrade notes
-  say, and then move the sidecar to the new minor release (see [Move to a
-  new minor or major release](#move-to-a-new-minor-or-major-release)).
+  say; the sidecar then follows the new minor release by itself (see [Move
+  to a new minor or major release](#move-to-a-new-minor-or-major-release)).
 - **Images of other parties**, such as MongoDB or PostgreSQL. Their releases
   don't notify Pubgrade.
 - **The sidecar itself.** Upgrade it with Helm, like any chart.
@@ -47,8 +47,8 @@ yourself, can't use them.
 
 - A service on Kubernetes or OpenShift that you installed with its Helm
   chart from a release, and whose Deployment runs a version tag of that
-  release, for example `2.1.0`. A sidecar that should refuse downgrades
-  can't compare tags such as `latest`, `dev` or `sha-<commit>`.
+  release, for example `2.1.0`. The sidecar can't tell the patch releases
+  of tags such as `latest`, `dev` or `sha-<commit>`.
 - A product whose release workflow notifies Pubgrade, for example tesk-api
   or TRS-Filer. Ask the product's maintainers or the
   [admins][elixir-on-cloud-email] if you aren't sure.
@@ -62,15 +62,13 @@ yourself, can't use them.
 
 ## Install the sidecar
 
-Install [Pubgrade-Sidecar 0.3.1][sidecar-docs] into the namespace of the
+Install [Pubgrade-Sidecar 0.4.0][sidecar-docs] into the namespace of the
 service, as described in [Deployment][sidecar-deployment]. The steps below
 use these placeholders:
 
 - `<NAMESPACE>`: the namespace of the service.
 - `<DEPLOYMENT>`: the Deployment that runs the image, for example
   `tesk-api`.
-- `<ALLOWED_TAGS>`: the tags that the sidecar may roll out (see the next
-  section), for example `2\.1\.[0-9]+`.
 - `<SIDECAR_HOST>`: the address of the sidecar, for example
   `sidecar.example.org`.
 
@@ -80,12 +78,12 @@ shows the same steps with the values for TESK.
 1. Check out the release of the sidecar:
 
     ```sh
-    git clone --depth 1 --branch v0.3.1 https://github.com/elixir-cloud-aai/Pubgrade-Sidecar.git
+    git clone --depth 1 --branch v0.4.0 https://github.com/elixir-cloud-aai/Pubgrade-Sidecar.git
     cd Pubgrade-Sidecar
     ```
 
-2. Check the tag that the Deployment runs. It must be a version, such as
-   `2.1.0`:
+2. Check the tag that the Deployment runs. It must be a stable release with
+   three numbers, such as `2.1.0`:
 
     ```sh
     kubectl -n <NAMESPACE> get deployment <DEPLOYMENT> \
@@ -127,9 +125,10 @@ shows the same steps with the values for TESK.
     # Only with the Secret of step 4:
     registryCredentials:
       existingSecret: registry-credentials
-    # Roll out only higher versions, and only those that match
+    # Roll out only patch releases of the minor release that runs
+    patchReleasesOnly: true
+    # In case of a sidecar before 0.4.0, which ignores patchReleasesOnly
     refuseDowngrades: true
-    allowedTags: '<ALLOWED_TAGS>'
     hostName: <SIDECAR_HOST>
     # On OpenShift:
     route:
@@ -164,12 +163,13 @@ shows the same steps with the values for TESK.
 
     Expect one `ok` line per check, and no `FAIL`.
 
-## Restrict upgrades to allowed tags
+## Restrict upgrades to patch releases
 
-Always set both `refuseDowngrades: true` and `allowedTags`. Without them,
-the sidecar rolls out any tag that a notification names.
+Always set `patchReleasesOnly: true`, which needs version 0.4.0 or later of
+both the sidecar's chart and its image. Without such a limit, the sidecar
+rolls out any tag that a notification names.
 
-!!! warning "Without `allowedTags`, a sidecar can move a service to a new major release"
+!!! warning "Without a limit, a sidecar can move a service to a new major release"
     A notification of a new minor or major release would then be rolled
     out like a patch release, outside Helm and without its upgrade notes:
     the new release may need new values, a migration or other steps, and
@@ -177,25 +177,63 @@ the sidecar rolls out any tag that a notification names.
     a tag that moves, such as `latest`, could also roll the service back to
     an image with known vulnerabilities.
 
-- `allowedTags` is a regular expression that the whole tag must match.
-  Name the patch releases of the minor release that you run: for tesk-api
-  2.1.x, `2\.1\.[0-9]+`; for TRS-Filer 0.6.x, `0\.6\.[0-9]+`. Escape the dots.
-  Keep the expression simple, without nested repetitions.
+- `patchReleasesOnly: true` accepts only a stable release `X.Y.Z` with the
+  same major and minor version as the one that the Deployment runs, and a
+  higher patch version: 2.1.0 gets 2.1.1, but neither 2.2.0 nor 2.1.2-rc.1.
+  The limit follows the service when you upgrade it with Helm (see [Following
+  the running minor version][sidecar-patch-releases]).
 - `refuseDowngrades: true` accepts only a tag that is a higher version than
-  the one the Deployment runs.
+  the one the Deployment runs. `patchReleasesOnly` includes that; keep it as
+  a fallback, because a sidecar before 0.4.0 ignores `patchReleasesOnly`
+  without an error.
+- `allowedTags`, a regular expression that the whole tag must match, is for
+  what `patchReleasesOnly` can't express: tags of another form, for example
+  with a suffix, or a broken release that you want to keep out. If you set
+  both, a tag must pass both, so don't name a fixed minor release in it. For
+  a service with tags of another form, set `allowedTags` and
+  `refuseDowngrades` without `patchReleasesOnly` (see [Refusing
+  downgrades][sidecar-downgrades]).
 
 The sidecar answers a notification that these settings refuse with
-`409 Conflict` and changes nothing (see [Refusing
-downgrades][sidecar-downgrades]). A refused notification of a new minor
+`409 Conflict` and changes nothing. A refused notification of a new minor
 release is expected: it reminds you to install that release with Helm.
+Pubgrade then shows your subscription as `Inactive`, but still notifies it of
+later releases.
+
+### Switch from `allowedTags`
+
+A sidecar that you installed with a fixed minor release in `allowedTags`, for
+example `2\.1\.[0-9]+`, needs two upgrades:
+
+1. Check out release 0.4.0 of the sidecar, and make sure that the Deployment
+   runs a stable release, as in steps 1 and 2 of the [install](#install-the-sidecar).
+2. Add `patchReleasesOnly: true` to `sidecar-values.yaml`, and keep
+   `allowedTags` for now. If the file sets `image.tag`, remove it or set it to
+   `0.4.0`. Then upgrade:
+
+    ```sh
+    helm upgrade pubgrade-sidecar deployment/ -n <NAMESPACE> -f sidecar-values.yaml
+    kubectl -n <NAMESPACE> rollout status deployment/pubgrade-sidecar
+    ```
+
+3. Check that only one pod is left, and that it runs the image 0.4.0 or
+   later:
+
+    ```sh
+    kubectl -n <NAMESPACE> get pods -l app=pubgrade-sidecar \
+      -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.containers[0].image}{"\n"}{end}'
+    ```
+
+4. Remove `allowedTags` from `sidecar-values.yaml`, and run the `helm
+   upgrade` of step 2 again.
 
 ## Get the sidecar subscribed
 
 Pubgrade notifies only the callback URLs that are subscribed to a
 product's repository. The callback URL of the sidecar is
 `https://<SIDECAR_HOST>/deployment`. Subscribe it once per repository, with
-type `tag` and value `*`, so that it gets every release, and let
-`allowedTags` decide what it rolls out.
+type `tag` and value `*`, so that it gets every release, and let its
+[settings](#restrict-upgrades-to-patch-releases) decide what it rolls out.
 
 - **At the ELIXIR On-Cloud:** registration at the central Pubgrade (see
   [Central Addresses](addresses.md)) is closed. Write to the
@@ -293,17 +331,18 @@ upgrade, pause the sidecar for the upgrade:
 2. Upgrade the service with Helm, following the product's upgrade notes,
    for example those of [TESK][tesk-upgrading]. Install the latest patch
    release of the new minor release.
-3. Change `allowedTags` in `sidecar-values.yaml` to the new minor release,
-   for example from `2\.1\.[0-9]+` to `2\.2\.[0-9]+`, and upgrade the
-   sidecar, which starts it again:
+3. Start the sidecar again. With `patchReleasesOnly`, it follows the new minor
+   release without any change to its settings:
 
     ```sh
-    helm upgrade pubgrade-sidecar deployment/ -n <NAMESPACE> -f sidecar-values.yaml
+    kubectl -n <NAMESPACE> scale deployment/pubgrade-sidecar --replicas=1
     ```
 
-4. Check the sidecar again, as in [step 7](#install-the-sidecar) of the
-   install.
-5. Check whether a newer patch release of the new minor release came out
+    If you restrict it with a fixed minor release in `allowedTags` instead,
+    change the pattern and upgrade the sidecar with Helm, which starts it, or
+    [switch](#switch-from-allowedtags).
+
+4. Check whether a newer patch release of the new minor release came out
    since step 2. Pubgrade doesn't notify the sidecar again of releases
    that it refused or missed: install such a release with Helm.
 
@@ -342,8 +381,8 @@ what they already rolled out.
 
 | What you see | Likely cause | What to do |
 |---|---|---|
-| The service still runs the old tag after a release | The release is a new minor or major one, or the tag doesn't match `allowedTags` | Expected for minor and major releases: install them with Helm. Otherwise, check `allowedTags` and the sidecar's log (`kubectl -n <NAMESPACE> logs deployment/pubgrade-sidecar`) |
-| `409` in the sidecar's log or at Pubgrade | The tag isn't allowed, or isn't a higher version than the one that runs | As above; a `409` for an older release is the sidecar doing its job |
+| The service still runs the old tag after a release | The release is a new minor or major one, or the sidecar's settings refuse the tag | Expected for minor and major releases: install them with Helm. Otherwise, check the settings, the tag that runs (a stable release `X.Y.Z`) and the sidecar's log (`kubectl -n <NAMESPACE> logs deployment/pubgrade-sidecar`) |
+| `409` in the sidecar's log or at Pubgrade | The tag isn't a patch release of the one that runs, or `allowedTags` refuses it | As above; the log names the tag. A `409` for an older release is the sidecar doing its job |
 | No notification in the sidecar's log | The sidecar isn't subscribed to the product's repository, wasn't reachable, or the release didn't notify Pubgrade | Check the subscription with the [admins][elixir-on-cloud-email]; check that `https://<SIDECAR_HOST>` is reachable from outside (step 7 of the install) |
 | The delivery failed with "Image not available" | The registry has no such tag yet, refused the sidecar, or rate-limited it | See [Troubleshooting "Image not available"][sidecar-image-wait]; set `registryCredentials` on a shared egress address |
 | The service went back to an older release after a `helm upgrade` | The values file pins the old image | See [Keep upgrades across Helm upgrades](#keep-upgrades-across-helm-upgrades) |
@@ -387,14 +426,15 @@ themselves through the central Pubgrade:
 [pubgrade-closed]: <https://github.com/elixir-cloud-aai/Pubgrade/blob/v0.3.2/docs/usage.md#register-while-registration-is-closed>
 [pubgrade-notify]: <https://pubgrade.readthedocs.io/en/latest/usage/#notify-pubgrade-from-ci>
 [pubgrade-usage]: <https://github.com/elixir-cloud-aai/Pubgrade/blob/v0.3.2/docs/usage.md>
-[sidecar-canary]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/canary.md>
-[sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#checking-a-deployed-sidecar>
-[sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md>
-[sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.3.1>
-[sidecar-downgrades]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#refusing-downgrades>
-[sidecar-helm]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#rollouts-and-helm>
-[sidecar-image-wait]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#troubleshooting-image-not-available>
-[sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#registries>
-[sidecar-resources]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.3.1/docs/deployment.md#resources>
+[sidecar-canary]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/canary.md>
+[sidecar-checking]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#checking-a-deployed-sidecar>
+[sidecar-deployment]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md>
+[sidecar-docs]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/tree/v0.4.0>
+[sidecar-downgrades]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#refusing-downgrades>
+[sidecar-helm]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#rollouts-and-helm>
+[sidecar-image-wait]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#troubleshooting-image-not-available>
+[sidecar-patch-releases]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#following-the-running-minor-version>
+[sidecar-registries]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#registries>
+[sidecar-resources]: <https://github.com/elixir-cloud-aai/Pubgrade-Sidecar/blob/v0.4.0/docs/deployment.md#resources>
 [tesk-354]: <https://github.com/elixir-cloud-aai/TESK/issues/354>
 [tesk-upgrading]: <https://github.com/elixir-cloud-aai/TESK/blob/v0.5.2/docs/upgrading.md>
