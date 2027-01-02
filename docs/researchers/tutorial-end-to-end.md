@@ -229,7 +229,7 @@ Each task runs one command in a small public container image (Alpine
 Linux): it says hello and prints the date. proTES forwards it to one of
 its TES services. By default, proTES chooses; with the tag
 `gateway.backends`, you choose (see [Pinning tasks to a TES
-instance](https://protes.readthedocs.io/en/v0.11.0/plugins/#pinning-tasks-to-a-tes-instance)
+instance](https://protes.readthedocs.io/en/v0.12.0/plugins/#pinning-tasks-to-a-tes-instance)
 in the proTES docs).
 
 ### 5. Pin one task to each TES service
@@ -465,7 +465,7 @@ keep it for next time. Log out of Krini if you share your computer.
 - A Snakemake workflow whose tasks you send through proTES yourself: [Run
   Workflows Across Nodes](federated-workflows.md).
 - How proTES routes tasks, and which tags it sets: the [proTES
-  docs](https://protes.readthedocs.io/en/v0.11.0/).
+  docs](https://protes.readthedocs.io/en/v0.12.0/).
 
 ## How this tutorial was tested
 
