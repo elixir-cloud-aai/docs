@@ -129,8 +129,9 @@ that belong to other owners. Only the owner of the job can see its grades.
 The label has limits:
 
 - **Estimates, not measurements:** the grades build on the resources that a
-  job asked for, not on those that it used. The gateway can't tell whether a
-  job needed what it asked for, and doesn't know how large its inputs were.
+  job asked for, not on those that it used. The grades don't show
+  whether a job needed what it asked for, and don't take the size of its
+  inputs into account.
 - **Enough other jobs needed:** by default, a grade needs at least 20 earlier
   jobs of the same tool and version, from at least 5 other owners. All users
   of a service that submits jobs for them, such as Conquest, count as one
